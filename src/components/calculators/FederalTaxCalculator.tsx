@@ -262,7 +262,7 @@ export default function FederalTaxCalculator() {
                 Automatic Standard Deduction: {formatCurrency(standardDeductions[filingStatus])}
               </div>
               <p>
-                Under Rev. Proc. 2025-32, approximately 90% of filers benefit most by taking this statutory standard deduction without itemizing.
+                This is the amount in Rev. Proc. 2025-32. Itemizing lowers your tax only if your deductions add up to more than this.
               </p>
             </div>
           )}

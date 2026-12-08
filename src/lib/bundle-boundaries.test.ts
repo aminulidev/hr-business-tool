@@ -159,16 +159,18 @@ describe('loaded on first use, not with the page', () => {
     expect(importedPaths(textOf('app/layout.tsx')).filter((p) => /toaster|sonner/.test(p))).toEqual([]);
     expect(textOf('components/layout/ContactForm.tsx')).toContain('<Toaster />');
   });
+});
 
-  it.each(['app/loading.tsx', 'app/calculators/[slug]/loading.tsx'])('%s uses ShellSkeleton, not the client shell', (name) => {
-    const paths = importedPaths(textOf(name));
-    expect(paths).toContain('@/components/layout/ShellSkeleton');
-    expect(paths.filter((p) => /layout\/(AppShell|Header|Footer)$/.test(p))).toEqual([]);
-  });
-
-  it('ShellSkeleton has no client code of its own', () => {
-    const text = textOf('components/layout/ShellSkeleton.tsx');
-    expect(isClient(text)).toBe(false);
-    expect(importedPaths(text)).toEqual(['next/link']);
+// ---------------------------------------------------------------------------
+// Content in the HTML (Dec 2026). A loading.tsx wraps the page in a Suspense
+// boundary. React writes any boundary larger than about 12 kB out of order, even
+// in a page prerendered at build time: the HTML then opens with the gray
+// skeleton, and the heading and article sit in a <div hidden> until a script
+// moves them. Every page of the site was served that way until this rule. All
+// pages are static, so there is nothing to wait for and no skeleton is needed.
+// ---------------------------------------------------------------------------
+describe('page content is in the HTML, not behind a loading state', () => {
+  it('no route has a loading.tsx', () => {
+    expect(files.filter((f) => /(^|[/])loading[.]tsx?$/.test(f.file)).map((f) => f.file)).toEqual([]);
   });
 });

@@ -62,7 +62,7 @@ const seoData = {
     {
       question: 'How can I lower my tax bracket?',
       answer:
-        'There are several strategies to reduce your taxable income and potentially drop into a lower tax bracket: (1) Maximize pre-tax retirement contributions like a 401(k) ($23,500 limit in 2025, $31,000 if age 50+) or traditional IRA. (2) Contribute to a Health Savings Account (HSA) if you have a high-deductible health plan ($4,300 individual / $8,550 family in 2025). (3) Use flexible spending accounts (FSA) for healthcare and dependent care. (4) Harvest tax losses by selling investments at a loss to offset gains. (5) Consider timing — defer income or accelerate deductions if you are close to a bracket threshold. (6) If self-employed, maximize business deductions like the home office deduction, equipment expenses, and retirement plans like a SEP-IRA or Solo 401(k).',
+        'There are several strategies to reduce your taxable income and potentially drop into a lower tax bracket: (1) Maximize pre-tax retirement contributions like a 401(k) ($24,500 limit in 2026, $32,500 if age 50+) or traditional IRA. (2) Contribute to a Health Savings Account (HSA) if you have a high-deductible health plan ($4,400 individual / $8,750 family in 2026). (3) Use flexible spending accounts (FSA) for healthcare and dependent care. (4) Harvest tax losses by selling investments at a loss to offset gains. (5) Consider timing — defer income or accelerate deductions if you are close to a bracket threshold. (6) If self-employed, maximize business deductions like the home office deduction, equipment expenses, and retirement plans like a SEP-IRA or Solo 401(k).',
     },
   ],
 

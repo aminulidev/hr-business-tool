@@ -212,7 +212,7 @@ export default function Calculator1099() {
                 {[
                   { label: 'Net Profit (Schedule C)', value: formatCurrency(result.netSE) },
                   { label: 'Total Taxes (SECA+Fed+State)', value: formatCurrency(result.totalTax), color: 'text-rose-600' },
-                  { label: '20% QBI Tax Savings (est.)', value: formatCurrency(result.qbiDeduction * 0.22), color: 'text-emerald-600' },
+                  { label: 'Business Income Deduction', value: formatCurrency(result.qbiDeduction), color: 'text-emerald-600' },
                   { label: 'Quarterly Form 1040-ES', value: formatCurrency(result.quarterly), highlight: true },
                 ].map((m) => (
                   <div key={m.label} className="rounded-xl bg-background border border-border/50 p-4 text-center shadow-xs">
@@ -265,7 +265,7 @@ export default function Calculator1099() {
                   <div className="flex justify-between px-4 py-2"><span className="text-muted-foreground">SECA Medicare (2.9% on 92.35%):</span><span className="font-semibold">{formatCurrency(result.medicarePortion)}</span></div>
                   <div className="flex justify-between px-4 py-2 text-blue-600"><span className="font-medium">Total SECA Self-Employment Tax:</span><span className="font-bold">-{formatCurrency(result.secaTax)}</span></div>
                   <div className="flex justify-between px-4 py-2 text-emerald-600"><span className="text-muted-foreground">Above-the-Line 50% SECA Deduction:</span><span>-{formatCurrency(result.secaDeduction)}</span></div>
-                  <div className="flex justify-between px-4 py-2 text-emerald-600"><span className="text-muted-foreground">Section 199A QBI Deduction (20%):</span><span>-{formatCurrency(result.qbiDeduction)}</span></div>
+                  <div className="flex justify-between px-4 py-2 text-emerald-600"><span className="text-muted-foreground">Section 199A QBI Deduction:</span><span>-{formatCurrency(result.qbiDeduction)}</span></div>
                   <div className="flex justify-between px-4 py-2"><span className="text-muted-foreground">Federal Income Tax:</span><span className="font-semibold text-blue-600">-{formatCurrency(result.federalTax)}</span></div>
                   <div className="flex justify-between px-4 py-2"><span className="text-muted-foreground">Estimated State Income Tax ({stateTaxName(selectedState)}{selectedState === 'other' ? ` @ ${stateRate}%` : ''}):</span><span className="font-semibold text-purple-600">-{formatCurrency(result.stateTax)}</span></div>
                   <div className="flex justify-between px-4 py-2.5 font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400"><span>Net Take-Home Pay (After All Taxes):</span><span className="font-mono">{formatCurrency(result.afterTax)}</span></div>
@@ -296,7 +296,7 @@ export default function Calculator1099() {
                   <strong>The 15.3% SECA Tax:</strong> 1099 independent contractors pay both the employer (7.65%) and employee (7.65%) shares of Social Security and Medicare. However, you deduct half of SECA tax (7.65%) above-the-line on Form 1040, lowering your federal adjusted gross income.
                 </p>
                 <p className="text-muted-foreground leading-relaxed">
-                  <strong>Section 199A QBI Deduction:</strong> Under the Tax Cuts and Jobs Act, eligible self-employed contractors can deduct up to 20% of their net qualified business income, providing substantial federal income tax savings.
+                  <strong>Section 199A QBI Deduction:</strong> Eligible contractors can deduct 20% of business income (profit less half of SECA tax), but not more than 20% of taxable income. The result also applies the limits for higher incomes, for a contractor without employees.
                 </p>
                 <div className="pt-1 text-[11px] text-muted-foreground">
                   Need to compare 1099 net income against an equivalent W-2 corporate job offer? Use our dedicated <a href="/calculators/contractor-vs-employee-calculator" className="text-amber-600 underline font-medium hover:text-amber-700">1099 vs. W-2 Calculator</a>.

@@ -130,7 +130,7 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
     changes2026: [
       'The minimum wage reached $15.00 on September 30, 2026, the last of the $1-a-year steps approved by voters in Amendment 2 (2020). It was $14.00 for the first nine months of 2026.',
       'Tipped cash wage rose to $11.98 on the same date.',
-      'From September 30, 2027 the rate will be indexed to inflation each year instead of rising by a fixed dollar.',
+      'With the voter-approved steps finished, future changes follow inflation instead of a fixed dollar a year.',
     ],
   },
 
@@ -169,7 +169,7 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
       'Residential (live-in) employees reach overtime at 44 hours instead of 40.',
     ],
     changes2026: [
-      'Minimum wage rose $0.50 on January 1, 2026: $17.00 in NYC, Long Island and Westchester (from $16.50) and $16.00 upstate (from $15.50). From 2027 both rates are indexed to inflation.',
+      'Minimum wage rose $0.50 on January 1, 2026: $17.00 in NYC, Long Island and Westchester (from $16.50) and $16.00 upstate (from $15.50). The planned inflation adjustment was not triggered for January 1, 2027, so both rates stay where they are.',
       `PFL withholding rose to ${pct(NY_PFL_RATE, 3)} of wages (from 0.388%) with a higher annual cap of $${NY_PFL_ANNUAL_CAP.toFixed(2)}.`,
       'State income tax rates for the five lowest brackets were cut by 0.1 percentage point for 2026 under the FY2026 budget, which lowers withholding slightly for most hourly workers.',
     ],
@@ -719,7 +719,7 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
       'Proposition A (2024) also created paid sick leave of 1 hour per 30 worked, which the legislature repealed effective August 28, 2025.',
     ],
     changes2026: [
-      'Minimum wage rose from $13.75 to $15.00 on January 1, 2026, the final step of Proposition A; from 2027 it is indexed to inflation.',
+      'Minimum wage rose from $13.75 to $15.00 on January 1, 2026, the final step of Proposition A. A 2025 law (House Bill 567) removed the yearly inflation adjustment that was due to start in 2027.',
       'The tipped cash wage rose to $7.50 (50% of the minimum).',
       'The 4.70% top income tax rate and the federal-aligned standard deduction continue for 2026.',
     ],

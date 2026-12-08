@@ -108,7 +108,7 @@ const seoData = {
     },
     {
       question: 'Does the 50% SECA deduction interact with the Section 199A QBI deduction?',
-      answer: 'Yes, the two deductions interact systematically. Under Treasury Regulation § 1.199A-3(b)(1)(vi), when determining Qualified Business Income (QBI) for the 20% Section 199A pass-through deduction, your net Schedule C income must be reduced by both the deductible 50% portion of your self-employment tax (Form 1040 Schedule 1, Line 15) and your self-employed health insurance deduction. For example, if you have $100,000 in net Schedule C profit and a $7,065 half-SECA deduction, your tentative QBI base is $92,935, resulting in a maximum potential QBI deduction of $18,587 (20% of $92,935).',
+      answer: 'Yes, the two deductions interact systematically. Under Treasury Regulation § 1.199A-3(b)(1)(vi), when determining Qualified Business Income (QBI) for the 20% Section 199A pass-through deduction, your net Schedule C income must be reduced by both the deductible 50% portion of your self-employment tax (Form 1040 Schedule 1, Line 15) and your self-employed health insurance deduction. For example, if you have $100,000 in net Schedule C profit and a $7,065 half-SECA deduction, your tentative QBI base is $92,935, so 20% of it is $18,587. The deduction also cannot be more than 20% of taxable income: for a single filer with no other income, $92,935 less the $16,100 standard deduction is $76,835, and the deduction is $15,367.',
     },
   ],
   relatedTools: [

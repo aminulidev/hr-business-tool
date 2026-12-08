@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compute1099 } from './form-1099';
+import { compute1099, qbiDeductionFor } from './form-1099';
 import { stateTaxOnWages } from './state-tax';
 import { computeW2 } from './w2';
 
@@ -82,13 +82,31 @@ describe('compute1099', () => {
     expect(r.medicarePortion).toBeCloseTo(2544.24, 2);
     expect(r.secaTax).toBeCloseTo(13423.07, 2);
     expect(r.secaDeduction).toBeCloseTo(6711.54, 2);
-    expect(r.qbiDeduction).toBe(19000);
-    expect(r.taxableIncome).toBeCloseTo(53188.46, 2);
-    expect(r.federalTax).toBeCloseTo(6413.46, 2); // 5,800 + (53,188.46 − 50,400) × 22%
+    // 20% of (95,000 − 6,711.54) is 17,657.69; 20% of (95,000 − 6,711.54 − 16,100) is less
+    expect(r.qbiDeduction).toBeCloseTo(14437.69, 2);
+    expect(r.taxableIncome).toBeCloseTo(57750.77, 2);
+    expect(r.federalTax).toBeCloseTo(7417.17, 2); // 5,800 + (57,750.77 − 50,400) × 22%
     expect(r.stateTax).toBe(0);
-    expect(r.totalTax).toBeCloseTo(19836.53, 2);
-    expect(r.afterTax).toBeCloseTo(75163.47, 2);
-    expect(r.quarterly).toBeCloseTo(4959.13, 2);
+    expect(r.totalTax).toBeCloseTo(20840.24, 2);
+    expect(r.afterTax).toBeCloseTo(74159.76, 2);
+    expect(r.quarterly).toBeCloseTo(5210.06, 2);
+  });
+
+  it('shrinks the business income deduction above the threshold', () => {
+    // 250,000 profit: half of SE tax 14,786.69, taxable 219,113.31 before the deduction,
+    // 17,363.31 of the 75,000 range used up: 235,213.31 × 20% × (1 − 0.2315108)
+    expect(compute1099({ grossIncome: 250000, filingStatus: 'single', state: 'TX' }).qbiDeduction).toBeCloseTo(36151.78, 0);
+    // Past the range only the $400 minimum is left
+    expect(compute1099({ grossIncome: 350000, businessExpenses: 30000, filingStatus: 'single', state: 'FL' }).qbiDeduction).toBe(400);
+    // A joint return at the same income is still below its threshold: 20% of the smaller base
+    const joint = compute1099({ grossIncome: 250000, filingStatus: 'mfj', state: 'TX' });
+    expect(joint.qbiDeduction).toBeCloseTo((250000 - joint.secaDeduction - 32200) * 0.2, 2);
+  });
+
+  it('gives the $400 minimum only against income that is there to deduct it from', () => {
+    expect(qbiDeductionFor(1500, 1500, 'single')).toBe(400);
+    expect(qbiDeductionFor(900, 900, 'single')).toBeCloseTo(180, 6);
+    expect(compute1099({ grossIncome: 5000, filingStatus: 'single', state: 'TX' })).toMatchObject({ qbiDeduction: 0, federalTax: 0 });
   });
 
   it('caps the Social Security part at the wage base', () => {

@@ -1,14 +1,8 @@
 import type { CalculatorSeoData } from './types';
 import { SRC } from './sources';
+import { money, rate, timeAndAHalfTable, weekWithOvertime } from '@/lib/pay-tables';
+
 const seoData = {
-  breadcrumbs: [{ label: 'Calculators' }, { label: 'Time-and-a-Half Calculator' }],
-  tableOfContents: [
-    { id: 'how-to-calculate', label: 'How to Calculate' },
-    { id: 'formula', label: 'Formula' },
-    { id: 'worked-examples', label: 'Worked Examples' },
-    { id: 'frequently-asked-questions', label: 'FAQs' },
-    { id: 'related-calculators', label: 'Related Calculators' },
-  ],
   howToSteps: [
     'Enter your regular hourly rate — the amount you earn for each standard hour worked before any overtime premium applies.',
     'Enter the number of overtime hours you worked in the pay period. Under federal FLSA, any hours worked over 40 in a single workweek qualify for time-and-a-half pay.',
@@ -17,7 +11,7 @@ const seoData = {
     'Review the worked examples below for common scenarios — including California daily overtime, FLSA weekly overtime, and double-time calculation.',
   ],
   formula: 'Overtime Pay Rate = Regular Hourly Rate × 1.5\nOvertime Pay = Overtime Hours × Overtime Pay Rate\nDouble-Time Pay = Double-Time Hours × Regular Rate × 2\nTotal Pay = (Regular Hours × Regular Rate) + Overtime Pay + Double-Time Pay',
-  formulaDescription: "Time-and-a-half means you earn 1.5 times your regular hourly rate for every overtime hour worked. Under the federal Fair Labor Standards Act (FLSA), overtime is owed at 1.5x whenever a non-exempt employee works more than 40 hours in a single workweek. Some states (notably California, Alaska, Nevada, and Colorado) have stricter daily overtime rules that trigger overtime after 8 hours in a single day. California also requires double-time (2x regular rate) after 12 hours in a day or after 8 hours on the 7th consecutive day of work.",
+  formulaDescription: "Time-and-a-half means you earn 1.5 times your regular hourly rate for every overtime hour worked. Under the federal Fair Labor Standards Act (FLSA), overtime is owed at 1.5x whenever a non-exempt employee works more than 40 hours in a single workweek. Some states also have daily overtime: California and Alaska after 8 hours in a day, Nevada after 8 hours for workers paid less than 1.5 times its minimum wage, and Colorado after 12 hours. California also requires double-time (2x regular rate) after 12 hours in a day or after 8 hours on the 7th consecutive day of work.",
   workedExamples: [
     { title: 'Standard FLSA Weekly Overtime', description: 'A warehouse worker earns $20/hour and works 48 hours in a single workweek. The 8 hours over 40 are paid at time-and-a-half: $20 × 1.5 = $30/hour. Regular pay = 40 × $20 = $800. Overtime pay = 8 × $30 = $240. Total pay = $1,040.' },
     { title: 'California Daily Overtime', description: 'A California employee earns $25/hour and works 10 hours in a single day. Under California law, hours worked over 8 in a day are paid at 1.5x: $25 × 1.5 = $37.50/hour. Regular pay = 8 × $25 = $200. Overtime pay = 2 × $37.50 = $75. Total pay for the day = $275.' },
@@ -25,8 +19,21 @@ const seoData = {
     { title: 'Seventh Consecutive Day (California)', description: 'A retail worker in California earns $18/hour and works 7 consecutive days in a workweek. On the 7th day, the first 8 hours are paid at time-and-a-half ($27/hour) and any hours beyond 8 are paid at double time ($36/hour).' },
     { title: 'Bonus-Adjusted Overtime Rate', description: 'A non-exempt employee earns $22/hour base rate and receives a $200 non-discretionary production bonus for the week. Total non-overtime hours = 40, plus 6 overtime hours. The bonus must be allocated across all hours worked (46) to compute the regular rate: $200 / 46 = $4.35/hour additional. New regular rate = $22 + $4.35 = $26.35. Overtime rate = $26.35 × 1.5 = $39.53. The employer must recalculate overtime including the bonus — failure to do so is a wage-theft violation.' },
   ],
+  benchmarkTables: [timeAndAHalfTable()],
   faqs: [
-    { question: 'What is time and a half?', answer: 'Time-and-a-half is overtime pay calculated at 1.5 times an employee\'s regular hourly rate. Under federal FLSA, employers must pay time-and-a-half for any hours worked over 40 in a single workweek by non-exempt employees. Some states have stricter daily overtime rules: California, Alaska, and Nevada require overtime after 8 hours in a day; Colorado requires it after 12 hours in a day.' },
+    {
+      question: 'What is time and a half for $27 an hour?',
+      answer: `${money(27 * 1.5)} an hour ($27 × 1.5). Five overtime hours add ${money(27 * 1.5 * 5)}, so a 45-hour week pays ${money(weekWithOvertime(27, 45))} before taxes.`,
+    },
+    {
+      question: 'What is time and a half for $15.50, $18, $20, $22 or $25 an hour?',
+      answer: `${[15.5, 18, 20, 22, 25].map((r) => `${rate(r)} an hour becomes ${money(r * 1.5)}`).join('; ')}. The chart above has more rates, with double time and the gross pay of a 45-hour and a 50-hour week.`,
+    },
+    {
+      question: 'How do I calculate time and a half in my head?',
+      answer: 'Take half of the hourly rate and add it to the rate. For $24 an hour, half is $12, so time and a half is $36. Multiplying by 1.5 gives the same answer. For the pay, multiply the result by the overtime hours only, not by all the hours in the week.',
+    },
+    { question: 'What is time and a half?', answer: 'Time-and-a-half is overtime pay calculated at 1.5 times an employee\'s regular hourly rate. Under federal FLSA, employers must pay time-and-a-half for any hours worked over 40 in a single workweek by non-exempt employees. Some states have stricter daily overtime rules: California and Alaska require overtime after 8 hours in a day, Nevada does so for lower-paid workers, and Colorado requires it after 12 hours in a day.' },
     { question: 'Who is exempt from overtime pay?', answer: 'The FLSA exempts certain categories of employees: executive employees who manage the enterprise and direct the work of 2+ full-time employees (the "white-collar exemption"), administrative employees performing office/non-manual work directly related to management policies, professional employees requiring advanced specialized education (lawyers, doctors, architects, CPAs), computer professionals earning at least $684/week on a salary basis, and outside sales employees regularly working away from the employer\'s premises.' },
     { question: 'What is the difference between state and federal overtime rules?', answer: 'Federal FLSA requires overtime only after 40 hours in a workweek. State rules may be stricter: California requires daily overtime after 8 hours in a day AND weekly overtime after 40 hours AND double-time after 12 hours in a day or after 8 hours on the 7th consecutive day. When both federal and state law apply, the employer must follow whichever is more favorable to the employee.' },
     { question: 'Does overtime count toward the next workweek?', answer: 'No — overtime is calculated per workweek and cannot be carried over. A workweek is a fixed, recurring 168-hour period (7 consecutive 24-hour days) that the employer establishes. If an employee works 50 hours in week 1 and 30 hours in week 2, the employer owes 10 hours of overtime for week 1 — they cannot "average" the two weeks to avoid overtime. Compensatory time off ("comp time") in lieu of overtime pay is also not allowed for private-sector non-exempt employees.' },

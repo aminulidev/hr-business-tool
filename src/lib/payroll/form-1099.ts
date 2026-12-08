@@ -8,8 +8,9 @@
 //   Medicare, on 92.35% of net profit. The 0.9% Additional Medicare Tax is NOT
 //   included.
 // - Federal income tax: brackets after the standard deduction, half of the
-//   self-employment tax, and a 20% qualified business income deduction taken
-//   on net profit with no income limit or service-business phase-out.
+//   self-employment tax, and the 20% qualified business income deduction
+//   as Form 8995 works it out (qbiDeductionFor below), for a contractor without
+//   employees. A service business with income in the phase-in range gets less.
 // - State income tax: the state's wage withholding formula applied to net
 //   profit after the self-employment tax deduction (an estimate; state returns
 //   have their own rules for business income), or a flat rate for another
@@ -30,6 +31,33 @@ import { stateTaxOnWages, type StateTaxChoice } from './state-tax';
 
 export const QBI_DEDUCTION_RATE = 0.2;
 
+/**
+ * 2026 taxable income at which the deduction starts to shrink and at which it
+ * is gone for a business without employees (Rev. Proc. 2025-32, section 4.26).
+ */
+export const QBI_LIMITS: Record<ReturnFilingStatus, { start: number; end: number }> = {
+  single: { start: 201750, end: 276750 },
+  mfj: { start: 403500, end: 553500 },
+  mfs: { start: 201775, end: 276775 },
+  hoh: { start: 201750, end: 276750 },
+};
+
+/** Section 199A(i), from 2026: at least $400 for $1,000 or more of business income */
+const QBI_MINIMUM = { income: 1000, deduction: 400 };
+
+/**
+ * The smaller of 20% of business income and 20% of taxable income before the
+ * deduction (Form 8995, lines 5, 14 and 15). Business income is profit less the
+ * deductible half of self-employment tax (Form 8995 instructions). Above the
+ * threshold the first amount is limited by wages paid to employees, here none.
+ */
+export function qbiDeductionFor(businessIncome: number, taxableBefore: number, filingStatus: ReturnFilingStatus): number {
+  const { start, end } = QBI_LIMITS[filingStatus];
+  const kept = 1 - Math.min(1, Math.max(0, (taxableBefore - start) / (end - start)));
+  const deduction = Math.min(businessIncome * kept, Math.max(0, taxableBefore)) * QBI_DEDUCTION_RATE;
+  return businessIncome >= QBI_MINIMUM.income ? Math.max(deduction, QBI_MINIMUM.deduction) : deduction;
+}
+
 export interface Form1099Input {
   grossIncome: number;
   businessExpenses?: number;
@@ -37,6 +65,8 @@ export interface Form1099Input {
   state: StateTaxChoice;
   /** 'other' state only: flat rate in percent (5 = 5%) */
   customStateRatePct?: number;
+  /** Take the 20% qualified business income deduction (default true) */
+  qbi?: boolean;
 }
 
 export interface Form1099Result {
@@ -70,10 +100,11 @@ export function compute1099(input: Form1099Input): Form1099Result {
   const medicarePortion = secaTaxable * SECA_MEDICARE_RATE;
   const secaTax = ssPortion + medicarePortion;
   const secaDeduction = secaTax / 2;
-  const qbiDeduction = netSE * QBI_DEDUCTION_RATE;
 
   const standardDeduction = FEDERAL_STANDARD_DEDUCTIONS[input.filingStatus];
-  const taxableIncome = Math.max(0, netSE - secaDeduction - qbiDeduction - standardDeduction);
+  const taxableBefore = Math.max(0, netSE - secaDeduction - standardDeduction);
+  const qbiDeduction = input.qbi === false ? 0 : Math.min(taxableBefore, qbiDeductionFor(netSE - secaDeduction, taxableBefore, input.filingStatus));
+  const taxableIncome = taxableBefore - qbiDeduction;
   const federalTax = federalIncomeTaxOn(taxableIncome, input.filingStatus);
 
   const state = stateTaxOnWages({

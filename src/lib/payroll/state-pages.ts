@@ -125,7 +125,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     allowances: null,
     minimumWage: 15,
     minimumWageNote:
-      "Florida's minimum wage rose to $15.00 per hour on September 30, 2026, the final step of the increases approved by voters in 2020 (it was $14.00 before that). Tipped employees must receive a cash wage of at least $11.98. Starting in 2027, the rate is adjusted for inflation each September 30.",
+      "Florida's minimum wage rose to $15.00 per hour on September 30, 2026, the final step of the increases approved by voters in 2020 (it was $14.00 before that). Tipped employees must receive a cash wage of at least $11.98. From here on the rate follows inflation instead of a fixed yearly step.",
     overtimeRule:
       'Florida has no state overtime law, so the federal FLSA applies: 1.5× the regular rate for hours over 40 in a workweek, with no daily overtime.',
     stateTaxSummary:
@@ -161,7 +161,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     },
     minimumWage: 17,
     minimumWageNote:
-      "New York's minimum wage is $17.00 per hour in New York City, Long Island, and Westchester County, and $16.00 in the rest of the state for 2026. From 2027, both rates rise each year with inflation.",
+      "New York's minimum wage is $17.00 per hour in New York City, Long Island, and Westchester County, and $16.00 in the rest of the state. The state has confirmed that both rates stay the same on January 1, 2027.",
     overtimeRule:
       'New York follows the 40-hour workweek: non-exempt employees earn 1.5× their regular rate for hours over 40. Minimum-wage workers whose workday spans more than 10 hours, including breaks, are owed one extra hour at the minimum wage ("spread of hours" pay).',
     stateTaxSummary:

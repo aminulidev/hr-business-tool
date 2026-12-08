@@ -10,6 +10,7 @@ import { formatCurrency } from '@/lib/utils';
 import { TAX_YEAR, type PayFrequency } from '@/lib/payroll/withholding';
 import { STATE_CODES, STATE_META } from '@/lib/payroll/state-meta';
 import { BULK_COLUMNS, BULK_EXAMPLE_CSV, BULK_MAX_ROWS, bulkToCsv, parseBulkCsv, runBulkPayroll } from '@/lib/payroll/bulk-payroll';
+import { copyText } from '@/lib/copy-text';
 
 const FREQ_LABELS: Record<PayFrequency, string> = {
   weekly: 'Weekly (52 paychecks)',
@@ -58,10 +59,11 @@ export default function BulkPayrollPanel({ initialFrequency = 'bi-weekly' }: { i
   };
 
   const copy = () => {
-    if (!navigator.clipboard) return;
-    navigator.clipboard.writeText(csv());
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    void copyText(csv()).then((ok) => {
+      if (!ok) return;
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
   };
 
   const stateList = [...STATE_CODES].sort().join(', ');

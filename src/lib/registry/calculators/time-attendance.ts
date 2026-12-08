@@ -45,7 +45,7 @@ export const timeAttendanceCalculators = defineCalculators([
     slug: 'business-day-calculator',
     status: 'published',
     title: 'Business Day Calculator',
-    metaTitle: 'Free Business Day Calculator 2026 — Add or Subtract Working Days',
+    metaTitle: 'Business Day Calculator: Add or Count Working Days',
     shortDescription:
       'Calculate business days between two dates, or add/subtract business days from a start date, excluding weekends and holidays.',
     metaDescription:
@@ -72,25 +72,25 @@ export const timeAttendanceCalculators = defineCalculators([
   {
     slug: 'time-to-decimal-calculator',
     status: 'published',
-    title: 'Decimal & Fraction Converter',
-    metaTitle: 'Free Time to Decimal Calculator 2026 — Payroll Hours Conversion',
+    title: 'Time to Decimal Calculator',
+    metaTitle: 'Time to Decimal Calculator: Minutes to Decimal Hours Chart',
     shortDescription:
-      'Convert between decimals, fractions, percentages, and time formats instantly. Essential for payroll and math calculations.',
+      'Convert hours and minutes to decimal hours for payroll, and back. Add up a week of times in one step.',
     metaDescription:
-      'Free time to decimal calculator 2026. Convert clock time (HH:MM) to decimal hours for payroll entry. Batch mode for multiple entries, reverse mode decimal to HH:MM, and minutes-to-decimal tool.',
+      'Convert hours and minutes to decimal hours for payroll, one at a time or in a batch, and decimal hours back to minutes. With a chart for every minute from 1 to 60.',
     keywords: [
       'time to decimal calculator',
-      'decimal calculator',
-      'decimal converter',
-      'fraction to decimal calculator',
-      'decimal to fraction calculator',
-      'decimal to percent calculator',
-      'percent to decimal calculator',
-      'fraction converter',
-      'decimal to fraction converter',
-      'repeating decimal to fraction',
-      'mixed number to decimal',
-      'improper fraction calculator',
+      'time to decimal converter',
+      'hours to decimal calculator',
+      'minutes to decimal',
+      'decimal to time calculator',
+      'hours and minutes to decimal',
+      'decimal hours calculator',
+      'time clock decimal conversion',
+      'convert minutes to decimal hours',
+      'decimal time calculator',
+      'payroll time conversion',
+      'minutes to decimal chart',
     ],
     icon: Hash,
     tier: 'tier2',
@@ -135,7 +135,7 @@ export const timeAttendanceCalculators = defineCalculators([
     slug: 'billable-hours-calculator',
     status: 'published',
     title: 'Billable Hours Calculator',
-    metaTitle: 'Free Billable Hours Calculator 2026 — Utilization & Revenue',
+    metaTitle: 'Billable Hours Calculator: Utilization & 6-Minute Chart',
     shortDescription:
       'Calculate billable hours, utilization rate, and billable revenue from total hours worked and non-billable time.',
     metaDescription:
@@ -267,7 +267,7 @@ export const timeAttendanceCalculators = defineCalculators([
     slug: 'shift-hours-calculator',
     status: 'published',
     title: 'Shift Hours Calculator',
-    metaTitle: 'Free Shift Hours Calculator 2026 — 8/10/12 Hour Shift Tracking',
+    metaTitle: 'Shift Hours Calculator: 8, 10 and 12-Hour Shifts with Breaks',
     shortDescription:
       'Calculate total hours across shift patterns including 8-hour, 10-hour, and 12-hour shifts with weekly totals.',
     metaDescription:

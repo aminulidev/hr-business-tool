@@ -30,6 +30,12 @@ export const SRC = {
     publisher: IRS,
     note: 'FICA rates, supplemental-wage (bonus) withholding and employer deposit rules',
   },
+  irsNotice2026_66: {
+    label: 'IRS Notice 2026-66, 2027 retirement plan limits',
+    url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
+    publisher: IRS,
+    note: '2026 and 2027 limits for 401(k) and other retirement plan contributions',
+  },
   irsRevProc2025_32: {
     label: 'IRS Rev. Proc. 2025-32, 2026 inflation adjustments',
     url: 'https://www.irs.gov/pub/irs-drop/rp-25-32.pdf',
@@ -164,6 +170,18 @@ export const SRC = {
     url: 'https://www.ssa.gov/oact/cola/bendpoints.html',
     publisher: SSA,
     note: '90% / 32% / 15% PIA formula bend points by year',
+  },
+  ssaNotice2026: {
+    label: 'Social Security Administration, Cost-of-Living Increase and Other Determinations for 2026 (90 FR 49047)',
+    url: 'https://www.federalregister.gov/d/2025-19763',
+    publisher: SSA,
+    note: '2026 COLA, wage base, bend points, credit amount and earnings-test limits',
+  },
+  ssaNotice2027: {
+    label: 'Social Security Administration, Cost-of-Living Increase and Other Determinations for 2027',
+    url: 'https://www.federalregister.gov/d/2026-21796',
+    publisher: SSA,
+    note: '2027 COLA, wage base, bend points, credit amount and earnings-test limits',
   },
   ssaRetirementPlanner: {
     label: 'SSA, Retirement Benefits Planner',
@@ -305,6 +323,12 @@ export const SRC = {
     note: 'Rest periods of 5 to 20 minutes are compensable hours worked',
   },
   // ---- Other federal ----
+  massBlueLaws: {
+    label: 'Massachusetts, Working on Sundays and Holidays (Blue Laws)',
+    url: 'https://www.mass.gov/guides/working-on-sundays-and-holidays-blue-laws',
+    publisher: 'Commonwealth of Massachusetts',
+    note: 'Retail premium pay on Sundays and holidays ended on January 1, 2023',
+  },
   opmFederalHolidays: {
     label: 'OPM, Federal Holidays',
     url: 'https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/',

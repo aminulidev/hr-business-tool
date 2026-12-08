@@ -1,79 +1,80 @@
 import type { CalculatorSeoData } from './types';
+import { SRC } from './sources';
+import { minutesToDecimal, minutesToDecimalTable } from '@/lib/pay-tables';
+import { clockDuration, decimalHours, parseBatch, toSeconds } from '@/lib/time/decimal-hours';
+
+// Figures come from the functions the calculator runs (src/lib/time/decimal-hours.ts).
+
+const WEEK = ['8:12', '7:48', '8:30', '7:53', '5:57'];
+const week = parseBatch(WEEK.join('\n'));
+const weekDecimal = decimalHours(week.totalSeconds);
+const usd = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+
+const COMMON: [number, number][] = [[7, 15], [7, 30], [7, 45], [8, 0], [8, 10], [8, 15], [8, 20], [8, 30], [8, 45], [37, 30], [38, 20], [40, 0], [42, 15]];
+
 const seoData = {
-  // ------ SEO content ------
-
   howToSteps: [
-    'Select the conversion mode: "Decimal to Fraction" to convert decimals like 0.75 to fractions like 3/4, "Fraction to Decimal" to convert 5/8 to 0.625, or "Decimal to Percent" to convert 0.375 to 37.5%.',
-    'Enter your value in the input field provided. For fraction-to-decimal mode, enter the numerator and denominator separately.',
-    'Click "Convert" to see the result instantly. For decimals, the calculator finds the simplest fraction equivalent. For fractions, it detects repeating decimals up to 6 decimal places.',
-    'Review the visual bar representation showing the proportion visually. The green portion represents the value relative to 1 (or 100% for percent mode).',
-    'Use the quick reference table at the bottom for common conversions including 1/8, 1/4, 3/8, 1/2, 5/8, 3/4, and 7/8.',
+    'Choose what you need: "Time to decimal" turns hours and minutes into decimal hours, "Decimal to time" goes the other way, and "Add up a list" totals a week of times.',
+    'Enter the hours and minutes, the decimal, or one time per line. The list accepts 7:45, 7h 45m and 7.75.',
+    'Pick a rounding rule if your employer uses one. Most time clocks round to the nearest 5, 6 or 15 minutes, or not at all.',
+    'Add your hourly rate if you want the gross pay for those hours.',
+    'Copy the two-decimal figure into your time sheet or payroll system.',
   ],
-
-  formula: 'Decimal = Numerator / Denominator\nPercent = Decimal × 100',
+  formula: 'Decimal Hours = Hours + (Minutes ÷ 60) + (Seconds ÷ 3,600)\nMinutes = Decimal Part × 60\nGross Pay = Decimal Hours × Hourly Rate',
   formulaDescription:
-    'To convert a fraction to a decimal, divide the numerator by the denominator. For example, 3/4 = 3 ÷ 4 = 0.75. To convert a decimal to a percent, multiply by 100: 0.75 × 100 = 75%. To convert a decimal to a fraction, determine the place value (tenths, hundredths, thousandths, etc.) and simplify using the greatest common divisor (GCD). For example, 0.375 has three decimal places, so it equals 375/1000, which simplifies to 3/8 by dividing numerator and denominator by their GCD of 125. Some fractions produce repeating decimals (like 1/3 = 0.333...), which are denoted with a bar or parentheses over the repeating digits.',
-
+    'An hour has 60 minutes, not 100, so 7 hours 45 minutes is not 7.45 hours. Divide the minutes by 60 and add the result to the whole hours: 45 ÷ 60 = 0.75, so 7:45 is 7.75 hours. To go back, multiply the decimal part by 60: 0.75 × 60 = 45 minutes. Payroll uses decimal hours because they can be multiplied by a pay rate directly.',
   workedExamples: [
     {
-      title: 'Decimal 0.75 to Fraction 3/4',
-      description:
-        'Convert 0.75 to a fraction. The decimal has two places, so it equals 75/100. Find the GCD of 75 and 100, which is 25. Divide both by 25: 75 ÷ 25 = 3, and 100 ÷ 25 = 4. So 0.75 = 3/4 in simplest form. Since 3/4 is a proper fraction (numerator < denominator), there is no whole number part.',
+      title: '7 Hours 45 Minutes to Decimal',
+      description: `45 ÷ 60 = 0.75, so 7:45 is ${decimalHours(toSeconds(7, 45))} hours. At $20 an hour that is 7.75 × $20 = ${usd(155)}. Entering 7.45 by mistake would pay ${usd(149)}, ${usd(6)} too little.`,
     },
     {
-      title: 'Fraction 5/8 to Decimal 0.625',
-      description:
-        'Convert 5/8 to a decimal by dividing 5 by 8: 5 ÷ 8 = 0.625. This is a terminating decimal because 8 (the denominator) has only prime factors of 2. As a percentage: 0.625 × 100 = 62.5%. In mixed number terms, 5/8 is already a proper fraction, so it equals 0 5/8 as a mixed number.',
+      title: '20 Minutes in Decimal',
+      description: `20 ÷ 60 = 0.3333…, which payroll rounds to ${minutesToDecimal(20)}. So 8 hours 20 minutes is ${decimalHours(toSeconds(8, 20))} hours.`,
     },
     {
-      title: 'Decimal 0.375 to Percent 37.5%',
-      description:
-        'Convert 0.375 to a percentage: 0.375 × 100 = 37.5%. To find the fraction: 0.375 has three decimal places, so it equals 375/1000. GCD of 375 and 1000 is 125. Simplified: 375 ÷ 125 = 3, and 1000 ÷ 125 = 8. So 0.375 = 3/8 = 37.5%. This is particularly useful in payroll calculations, where 3/8 of an hour equals 0.375 hours or 22.5 minutes.',
+      title: '6.4 Decimal Hours to Hours and Minutes',
+      description: `The whole number is 6 hours. 0.4 × 60 = 24 minutes. So 6.4 hours is ${clockDuration(6.4 * 3600)}, not 6 hours 40 minutes.`,
+    },
+    {
+      title: 'A Week of Times Added Up',
+      description: `${WEEK.join(', ')} add up to ${clockDuration(week.totalSeconds)}, which is ${weekDecimal} hours. At $21.50 an hour the week pays ${usd(Number(weekDecimal) * 21.5)}. Add the times first and convert once: rounding each day separately can move the total by a hundredth or two.`,
+    },
+    {
+      title: 'Rounding to the Quarter Hour',
+      description: 'A clock that rounds to 15 minutes turns 7:52 into 7:45 (7.75 hours) and 7:53 into 8:00 (8.00 hours). This is the "7-minute rule": up to 7 minutes past the quarter rounds down, 8 minutes or more rounds up.',
     },
   ],
-
+  benchmarkTables: [
+    minutesToDecimalTable(),
+    {
+      title: 'Common Work Times in Decimal Hours',
+      subtitle: 'Shift and weekly totals people enter most often',
+      headers: ['Hours and minutes', 'Decimal hours', 'Pay at $15/hr', 'Pay at $20/hr', 'Pay at $25/hr'],
+      rows: COMMON.map(([h, m]) => {
+        const d = decimalHours(toSeconds(h, m));
+        return [`${h}:${String(m).padStart(2, '0')}`, d, usd(Number(d) * 15), usd(Number(d) * 20), usd(Number(d) * 25)];
+      }),
+      note: 'Gross pay at the regular rate. Weekly hours over 40 earn overtime for non-exempt employees, which this table does not add.',
+    },
+  ],
   faqs: [
-    {
-      question: 'How do I convert a decimal to a fraction?',
-      answer:
-        'To convert a decimal to a fraction: (1) Write the decimal as a fraction with a denominator that is a power of 10. The denominator is 10 for one decimal place, 100 for two places, 1000 for three places, etc. (2) Simplify the fraction by dividing both numerator and denominator by their greatest common divisor (GCD). For example, 0.625 = 625/1000. The GCD of 625 and 1000 is 125. So 625 ÷ 125 = 5, and 1000 ÷ 125 = 8. Therefore, 0.625 = 5/8. For mixed numbers like 2.75: the whole number is 2, and 0.75 = 3/4, so the mixed number is 2 3/4 (or 11/4 as an improper fraction).',
-    },
-    {
-      question: 'What is a repeating decimal?',
-      answer:
-        'A repeating decimal is a decimal number where one or more digits repeat infinitely after the decimal point. For example, 1/3 = 0.333..., 2/3 = 0.666..., and 1/7 = 0.142857142857.... Repeating decimals occur when the denominator of the fraction (in simplest form) has prime factors other than 2 or 5. They are typically written with a bar over the repeating digits: 0.3̄ for 1/3, or with parentheses: 0.(3). Some decimals have a non-repeating part followed by a repeating part, like 1/6 = 0.1(6) where the 6 repeats. This calculator detects repeating patterns up to 6 decimal places.',
-    },
-    {
-      question: 'How do I simplify fractions?',
-      answer:
-        'To simplify a fraction, divide both the numerator and denominator by their greatest common divisor (GCD). The GCD is the largest number that divides both evenly. For example, to simplify 12/18: the factors of 12 are 1, 2, 3, 4, 6, 12. The factors of 18 are 1, 2, 3, 6, 9, 18. The GCD is 6. Divide both by 6: 12 ÷ 6 = 2, 18 ÷ 6 = 3. So 12/18 simplifies to 2/3. A fraction is fully simplified when the GCD of the numerator and denominator is 1 (they are coprime). You can use the Euclidean algorithm to find the GCD: repeatedly divide the larger number by the smaller, then the divisor by the remainder, until the remainder is 0.',
-    },
-    {
-      question: 'What is a mixed number?',
-      answer:
-        'A mixed number combines a whole number and a proper fraction. It represents a quantity greater than 1 but not a whole number. For example, 2 3/4 means 2 wholes plus 3/4 of another. To convert an improper fraction (where the numerator is greater than or equal to the denominator) to a mixed number, divide the numerator by the denominator. The quotient is the whole number, and the remainder becomes the new numerator over the original denominator. For example, 11/4: 11 ÷ 4 = 2 remainder 3, so 11/4 = 2 3/4. To convert a mixed number back to an improper fraction: (whole × denominator) + numerator / denominator = (2 × 4) + 3 / 4 = 11/4.',
-    },
-    {
-      question: 'Why are decimal conversions important in payroll?',
-      answer:
-        'Decimal conversions are essential in payroll because time is often tracked in hours and minutes, but payroll systems require decimal hours. For example, 30 minutes = 0.5 hours, 15 minutes = 0.25 hours, 45 minutes = 0.75 hours, and 22.5 minutes = 0.375 hours. Common payroll time conversions include: 1/4 hour = 0.25 (15 min), 1/2 hour = 0.5 (30 min), 3/4 hour = 0.75 (45 min), 1/8 hour = 0.125 (7.5 min), 1/10 hour = 0.1 (6 min). Understanding these conversions ensures accurate calculation of hourly wages, overtime, and total pay. The military and many organizations also use decimal time for scheduling and timekeeping.',
-    },
-    {
-      question: 'What are common fraction-decimal equivalents I should know?',
-      answer:
-        'Here are the most commonly used fraction-decimal-percent equivalents: 1/8 = 0.125 = 12.5%, 1/4 = 0.25 = 25%, 1/3 ≈ 0.333 = 33.33%, 3/8 = 0.375 = 37.5%, 1/2 = 0.5 = 50%, 5/8 = 0.625 = 62.5%, 2/3 ≈ 0.667 = 66.67%, 3/4 = 0.75 = 75%, 7/8 = 0.875 = 87.5%. These fractions correspond to common measurements in construction, cooking, time tracking, and finance. Memorizing the eighths (1/8, 1/4, 3/8, 1/2, 5/8, 3/4, 7/8) is particularly useful because they appear frequently in real-world measurements and calculations.',
-    },
+    { question: 'What is 20 minutes in decimal?', answer: `${minutesToDecimal(20)} of an hour (20 ÷ 60 = 0.3333). 10 minutes is ${minutesToDecimal(10)}, 30 minutes is ${minutesToDecimal(30)}, 40 minutes is ${minutesToDecimal(40)} and 50 minutes is ${minutesToDecimal(50)}.` },
+    { question: 'How do I convert time to decimal hours?', answer: 'Keep the whole hours and divide the minutes by 60. For 8 hours 15 minutes: 15 ÷ 60 = 0.25, so the answer is 8.25. If there are seconds, divide them by 3,600 and add that too.' },
+    { question: 'How do I convert decimal hours back to minutes?', answer: 'Multiply the part after the decimal point by 60. For 7.6 hours: 0.6 × 60 = 36, so it is 7 hours 36 minutes. A two-decimal figure is already rounded, so the result can be off by a few seconds: 7.33 hours is 7:19:48, which came from 7:20.' },
+    { question: 'Why is 7:30 equal to 7.5 and not 7.3?', answer: 'Because the minutes are parts of 60 and the decimal is parts of 100. Thirty minutes is half of an hour, and half is 0.5. 7.3 hours is 7 hours 18 minutes.' },
+    { question: 'How do I do this in Excel or Google Sheets?', answer: 'If a cell holds a time such as 7:45, multiply it by 24 and format the result as a number: =A1*24 gives 7.75. Spreadsheets store a time as a fraction of a day, which is why the factor is 24. To go back, divide by 24 and format the cell as [h]:mm.' },
+    { question: 'Can my employer round my time?', answer: 'Yes, within limits. Federal rules (29 CFR 785.48) accept rounding to the nearest 5 minutes, tenth of an hour or quarter of an hour, as long as it does not favor the employer over time. Some states and court decisions are stricter, so check the rule where you work.' },
+    { question: 'What is a tenth of an hour?', answer: 'Six minutes. Law firms and other businesses that bill in tenths record 0.1 for each 6 minutes, so 18 minutes is 0.3 and 45 minutes is 0.75, billed as 0.8 when rounded up.' },
   ],
-
   relatedTools: [
-    { slug: 'time-card-calculator', title: 'Time Card Calculator', description: 'Convert clock-in/out times to decimal hours for payroll', icon: 'Clock' },
-    { slug: 'discount-calculator', title: 'Discount Calculator', description: 'Calculate sale prices and percentage discounts', icon: 'Tag' },
-    { slug: 'profit-margin-calculator', title: 'Profit Margin Calculator', description: 'Calculate profit margin percentage from cost and revenue', icon: 'Percent' },
-    { slug: 'payroll-calculator', title: 'Payroll Calculator', description: 'Estimate your take-home pay after taxes and deductions', icon: 'CreditCard' },
-    { slug: 'salary-converter', title: 'Salary Converter', description: 'Convert between hourly, weekly, and annual pay rates', icon: 'ArrowLeftRight' },
+    { slug: 'time-card-calculator', title: 'Time Card Calculator', description: 'Clock-in and clock-out times to weekly hours with overtime', icon: 'Clock' },
+    { slug: 'time-card-calculator-with-lunch', title: 'Time Card Calculator with Lunch', description: 'Take lunch breaks out of each day', icon: 'Clock' },
+    { slug: 'hourly-paycheck-calculator', title: 'Hourly Paycheck Calculator', description: 'Take-home pay for the hours you worked', icon: 'DollarSign' },
+    { slug: 'billable-hours-calculator', title: 'Billable Hours Calculator', description: 'Billing increments and utilization', icon: 'Timer' },
+    { slug: 'overtime-calculator', title: 'Overtime Calculator', description: 'Pay for hours over 40', icon: 'Timer' },
   ],
-
-  
+  sources: [SRC.cfr785_48],
 } satisfies CalculatorSeoData;
 
 export default seoData;

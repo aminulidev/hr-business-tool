@@ -21,7 +21,7 @@ export function generateStaticParams() {
 }
 
 // Only published slugs exist. Unknown, draft, and merged slugs get a real 404
-// status — loading.tsx streams the page, so notFound() inside it would send 200.
+// status — the list of live slugs is fixed at build time, so Next can answer 404 itself.
 export const dynamicParams = false;
 
 export function generateMetadata({

@@ -11,11 +11,11 @@ export const salaryCompensationCalculators = defineCalculators([
     slug: 'salary-converter',
     status: 'published',
     title: 'Salary Converter Calculator',
-    metaTitle: 'Free Salary Converter 2026 — Hourly / Weekly / Monthly / Annual',
+    metaTitle: 'Salary Converter: Hourly to Annual, Monthly and Weekly Pay',
     shortDescription:
       'Convert between hourly, daily, weekly, bi-weekly, semi-monthly, monthly, and annual salary rates instantly.',
     metaDescription:
-      'Free salary converter 2026. Instantly convert pay between hourly, daily, weekly, bi-weekly, semi-monthly, monthly, and annual rates. Includes overtime adjustment and 2,080-hour assumption.',
+      'Convert any pay rate between hourly, daily, weekly, every two weeks, twice a month, monthly and annual. Set your own hours and days per week.',
     keywords: [
       'salary converter',
       'hourly to salary calculator',
@@ -44,7 +44,7 @@ export const salaryCompensationCalculators = defineCalculators([
     slug: 'pro-rata-calculator',
     status: 'published',
     title: 'Pro Rata Salary Calculator',
-    metaTitle: 'Free Pro Rata Salary Calculator 2026 — Mid-Year Start & Part-Time',
+    metaTitle: 'Pro Rata Salary Calculator: Prorated Pay for Part of a Year',
     shortDescription:
       'Calculate prorated salary when an employee starts mid-year, works part-time, or is on a fixed-term contract.',
     metaDescription:
@@ -130,7 +130,7 @@ export const salaryCompensationCalculators = defineCalculators([
     slug: 'wages-calculator',
     status: 'published',
     title: 'Wages Calculator',
-    metaTitle: 'Free Wages Calculator 2026 — Hourly to Annual Pay Conversion',
+    metaTitle: 'Wages Calculator: Hourly, Weekly, Monthly and Annual Pay',
     shortDescription:
       'Calculate gross and net wages from hours worked and hourly rate, including overtime and multiple pay rates.',
     metaDescription:
@@ -158,11 +158,11 @@ export const salaryCompensationCalculators = defineCalculators([
     slug: 'time-and-a-half-calculator',
     status: 'published',
     title: 'Time and a Half Calculator',
-    metaTitle: 'Free Time-and-a-Half Calculator 2026 — Overtime Pay Rate',
+    metaTitle: 'Time and a Half Calculator: 1.5× Pay Chart by Hourly Rate',
     shortDescription:
       'Calculate overtime pay at 1.5× your regular rate. Enter your hourly wage and OT hours to instantly see your time and a half earnings.',
     metaDescription:
-      'Free time-and-a-half calculator. Instantly calculate 1.5x overtime pay for any hourly rate and hours worked. See gross overtime pay, FLSA compliance, and double-time comparison.',
+      'Enter your hourly rate to get your time-and-a-half rate and overtime pay. Includes a chart from $10 to $50 an hour with double time and 45 and 50-hour weeks.',
     keywords: [
       'time and a half calculator',
       'time and a half pay calculator',
@@ -241,11 +241,11 @@ export const salaryCompensationCalculators = defineCalculators([
     slug: 'holiday-pay-calculator',
     status: 'published',
     title: 'Holiday Pay Calculator',
-    metaTitle: 'Free Holiday Pay Calculator 2026 — Time-and-a-Half, Double-Time & Premium',
+    metaTitle: 'Holiday Pay Calculator: Time and a Half and Double Time',
     shortDescription:
       'Calculate holiday pay at time-and-a-half, double-time, or custom premium rates, with regular hours and weekly totals.',
     metaDescription:
-      'Free holiday pay calculator 2026. Calculate holiday pay at 1.5x, 2x, or custom premium multipliers. Enter hourly rate, holiday hours, and regular hours to see total weekly earnings including holiday premium pay.',
+      'See what a holiday shift pays at 1.5×, 2× or your own rate, with a chart for $12 to $50 an hour, weekly totals with overtime, and 2027 federal holiday dates.',
     keywords: [
       'holiday pay calculator',
       'holiday pay rate calculator',

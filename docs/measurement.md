@@ -223,7 +223,7 @@ tenth of a second.
 | The home page's code and the whole calculator registry (71 kB), because Next prefetches the header's home link | The server passes the home page its calculator list (`hub-data.ts`); search keywords load when the search box is first used (`hub-keywords.ts`); links to `/` carry `prefetch={false}` |
 | The toast system (16 kB), for one form | Mounted by the contact form only. The newsletter form shows its error next to the field |
 | On paycheck pages, each state's article text and the employer tax notes (22 kB) | Client code reads the small `state-meta.ts`; the employer view, the pay stub dialog and the bulk table load when first opened |
-| The page shell three times over: both `loading.tsx` files imported the client shell | `ShellSkeleton`, a server component, frames the loading states |
+| The page shell three times over: both `loading.tsx` files imported the client shell | `ShellSkeleton`, a server component, framed the loading states. All three files were deleted in December 2026, see below |
 | Three large blurred, moving background shapes | Not drawn on phones |
 
 `src/lib/bundle-boundaries.test.ts` fails the test run if any of these comes back.
@@ -233,6 +233,25 @@ runs although the real first paint is earlier (0.54 to 0.71 s against 0.72 s on 
 now fades in from the first frame, where it used to stay hidden until the JavaScript had run. And the local test
 server uses HTTP/1.1 and gzip; Vercel uses HTTP/2 and Brotli, so production pages are smaller and load their
 scripts in parallel.
+
+### Loading files removed (December 2026)
+
+With a `loading.tsx`, Next sent the skeleton as the visible page and the real content in a hidden block that a
+script swapped in. Without it, the content is in the page from the first byte. Both builds were measured in turn,
+twice, three runs each:
+
+| Total blocking time, round 1 / round 2 | With loading files | Without |
+|---|---|---|
+| Home | 5,305 / 3,560 ms | 5,472 / 2,376 ms |
+| Hourly paycheck calculator | 3,351 / 2,588 ms | 3,768 / 1,377 ms |
+| Texas paycheck calculator | 2,977 / 2,604 ms | 4,572 / 1,666 ms |
+| $20 an hour salary page | 2,513 / 2,370 ms | 4,003 / 1,856 ms |
+| Payroll & taxes category | 4,841 / 3,643 ms | 5,115 / 2,554 ms |
+
+The build without them was slower in round 1 and faster in round 2, so the difference is noise. Largest paint was
+1.21 to 1.62 s in every run, inside the 2.5 s budget. The laptop was busy with other work: both builds measured far
+slower than in November, so do not compare this table with the one above. The `lighthouse` job in CI is the number to trust;
+look at its total blocking time (warning above 600 ms) on the next pull request.
 
 ### What is still slow
 

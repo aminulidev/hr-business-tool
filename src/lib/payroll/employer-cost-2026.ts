@@ -14,11 +14,11 @@
 // (EMPLOYER_STATE_FIGURES_YEAR) and are applied to any year until the states
 // publish new ones; the UI says so when a later year is selected.
 //
-// Sources (figures as of November 2026):
+// Sources (figures as of December 2026):
 // - FUTA: IRS Tax Topic 759 — 6.0% on the first $7,000, 5.4% credit, 0.6% net.
-//   Credit reduction: U.S. DOL potential 2026 list names California (1.5%) and
-//   the Virgin Islands; the final determination is made after November 10,
-//   2026. The constant below carries the potential rate and the UI says so.
+//   Credit reduction: the final U.S. DOL list for 2026 (November 10, 2026,
+//   oui.doleta.gov/unemploy/docs/final_credit_states_2026.xlsx) has California
+//   alone, at 1.5%. The Virgin Islands repaid its loan and is not on it.
 // - SUI new-employer rates and taxable wage bases: U.S. DOL ETA "Significant
 //   Provisions of State UI Laws" plus each state agency where linked in
 //   STATE_EMPLOYER_TAXES. Cross-checked against the APS Payroll (Oct 20 2026),
@@ -44,9 +44,9 @@ export const FUTA_CREDIT = 0.054;
 export const FUTA_NET_RATE = 0.006;
 export const FUTA_WAGE_BASE = 7000;
 /**
- * Potential 2026 FUTA credit reductions (U.S. DOL, January 2026 list). The
- * final list is published after November 10, 2026; California's 2025 final
- * reduction was 1.2%, so 1.5% is the expected 2026 figure.
+ * Final 2026 FUTA credit reductions (U.S. DOL, November 10, 2026). California
+ * only, up from 1.2% for 2025; its employers pay the extra with the Form 940
+ * due in January 2027.
  */
 export const FUTA_CREDIT_REDUCTION: Partial<Record<StateCode, number>> = { CA: 0.015 };
 

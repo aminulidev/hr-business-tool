@@ -26,6 +26,7 @@ import { Input } from '@/components/ui/input';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { federalHolidays } from '@/lib/time/federal-holidays';
 import {
   Select,
   SelectContent,
@@ -43,44 +44,8 @@ interface HolidayEntry {
   name: string;
 }
 
-/** Nth weekday of a month (month is 0-indexed, weekday 0=Sun..6=Sat, n=1..5) */
-function nthWeekdayOfMonth(year: number, month: number, weekday: number, n: number): Date {
-  const firstDay = new Date(year, month, 1).getDay();
-  const offset = (weekday - firstDay + 7) % 7;
-  const day = 1 + offset + (n - 1) * 7;
-  return new Date(year, month, day);
-}
-
-/** Last weekday of a month */
-function lastWeekdayOfMonth(year: number, month: number, weekday: number): Date {
-  const lastDate = new Date(year, month + 1, 0);
-  const diff = (lastDate.getDay() - weekday + 7) % 7;
-  return new Date(year, month, lastDate.getDate() - diff);
-}
-
-/** Apply US OPM observed rule: Saturday -> Friday, Sunday -> Monday */
-function observedFixedHoliday(year: number, month: number, day: number): Date {
-  const actual = new Date(year, month, day);
-  const dow = actual.getDay();
-  if (dow === 6) return new Date(year, month, day - 1);
-  if (dow === 0) return new Date(year, month, day + 1);
-  return actual;
-}
-
 function getUSFederalHolidaysForYear(year: number): HolidayEntry[] {
-  return [
-    { date: observedFixedHoliday(year, 0, 1), name: `New Year's Day (${year})` },
-    { date: nthWeekdayOfMonth(year, 0, 1, 3), name: `MLK Jr. Day (${year})` },
-    { date: nthWeekdayOfMonth(year, 1, 1, 3), name: `Presidents' Day (${year})` },
-    { date: lastWeekdayOfMonth(year, 4, 1), name: `Memorial Day (${year})` },
-    { date: observedFixedHoliday(year, 5, 19), name: `Juneteenth (${year})` },
-    { date: observedFixedHoliday(year, 6, 4), name: `Independence Day (${year})` },
-    { date: nthWeekdayOfMonth(year, 8, 1, 1), name: `Labor Day (${year})` },
-    { date: nthWeekdayOfMonth(year, 9, 1, 2), name: `Columbus Day (${year})` },
-    { date: observedFixedHoliday(year, 10, 11), name: `Veterans Day (${year})` },
-    { date: nthWeekdayOfMonth(year, 10, 4, 4), name: `Thanksgiving (${year})` },
-    { date: observedFixedHoliday(year, 11, 25), name: `Christmas Day (${year})` },
-  ];
+  return federalHolidays(year).map((h) => ({ date: h.observed, name: `${h.name} (${year})` }));
 }
 
 function getUSFederalHolidaysBetweenYears(startYear: number, endYear: number): HolidayEntry[] {
