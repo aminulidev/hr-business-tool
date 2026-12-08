@@ -322,6 +322,12 @@ export default function HubPage({ calculators: activeCalculators }: { calculator
               <Scale className="h-3 w-3" />
               Compare 2 Job Offers
             </Link>
+            <Link
+              href="/compare/take-home-pay-by-state"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white transition-all shadow-2xs"
+            >
+              Take-Home Pay by State
+            </Link>
           </div>
         </div>
       </div>

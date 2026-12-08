@@ -39,16 +39,19 @@ export const hrAnalyticsCalculators = defineCalculators([
     slug: 'workers-comp-calculator',
     status: 'published',
     title: 'Workers Comp Calculator',
-    metaTitle: 'Free Workers Comp Calculator 2026 — Annual Premium Estimate',
+    metaTitle: 'Workers Comp Insurance Cost Calculator & Rates by State',
     shortDescription:
-      'Estimate your annual workers compensation insurance premium from payroll, class code rate, and experience modification factor.',
+      'Estimate the annual workers comp premium from payroll, class rates and experience mod, and compare rates by state.',
     metaDescription:
-      'Free workers comp calculator 2026. Estimate annual workers compensation premium from payroll and class code rate. See per-$100 payroll cost, experience mod impact, and 5-year projection.',
+      'Estimate workers compensation insurance cost for up to six job classes: premium per year, month and employee, the effect of your experience mod, and a table of rates by state.',
     keywords: [
       'workers comp calculator',
       'workers compensation calculator',
       'workers comp premium calculator',
       'workers comp rate calculator',
+      'workers compensation insurance cost calculator',
+      'workers comp rates by state',
+      'how to calculate workers comp premium',
       'workers compensation insurance calculator',
       'experience mod calculator',
       'EMR workers comp calculator',
@@ -658,6 +661,7 @@ export const hrAnalyticsCalculators = defineCalculators([
     slug: 'employee-utilization-calculator',
     status: 'merged',
     mergedInto: 'billable-hours-calculator',
+    mergedQuery: 'mode=utilization',
     title: 'Employee Utilization Calculator',
     metaTitle: 'Free Employee Utilization Calculator 2026 — Capacity Utilization',
     shortDescription:

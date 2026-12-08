@@ -193,14 +193,15 @@ describe('state engines — hand-computed flat-tax checks on $52,000', () => {
     expect(__test.illinoisIncomeTax(52000, 1)).toBeCloseTo((52000 - 2925) * 0.0495, 2); // 2,429.21
     expect(__test.illinoisIncomeTax(52000, 0)).toBeCloseTo(2574, 2);
   });
-  it('Michigan: 4.25% after $5,800 per exemption', () => {
-    expect(__test.michiganIncomeTax(52000, 1)).toBeCloseTo(1963.5, 2);
+  it('Michigan: 4.25% after $5,900 per exemption', () => {
+    expect(__test.michiganIncomeTax(52000, 1)).toBeCloseTo(1959.25, 2);
   });
   it('Indiana: 2.95% after $1,000 per exemption', () => {
     expect(__test.indianaIncomeTax(52000, 1)).toBeCloseTo(1504.5, 2);
   });
-  it('Colorado: 4.40% after the federal standard deduction', () => {
-    expect(__test.coloradoIncomeTax(52000, 'single', 0)).toBeCloseTo((52000 - 16100) * 0.044, 2); // 1,579.60
+  it('Colorado: 4.40% after the $5,500 that applies without a Form DR 0004', () => {
+    expect(__test.coloradoIncomeTax(52000, 'single')).toBeCloseTo(2046, 2);
+    expect(__test.coloradoIncomeTax(52000, 'married')).toBeCloseTo(1804, 2);
   });
   it('Pennsylvania: 3.07% flat + 0.07% UC employee tax', () => {
     const r = calculatePaycheck(base({ state: 'PA' }));
@@ -211,33 +212,70 @@ describe('state engines — hand-computed flat-tax checks on $52,000', () => {
     const r = calculatePaycheck(base({ state: 'CO' }));
     expect(line(r, 'pfl')!.annual).toBeCloseTo(228.8, 2);
   });
-  // 2026 rate changes verified Nov 6 2026 (state DOR publications / EY payroll alerts)
-  it('Kentucky: 3.50% after the $3,270 standard deduction (H.B. 1)', () => {
-    const r = calculatePaycheck(base({ state: 'KY' }));
-    expect(line(r, 'state')!.annual).toBeCloseTo((52000 - 3270) * 0.035, 2); // 1,705.55
+  it('Kentucky: 3.50% after the $3,360 standard deduction (H.B. 1)', () => {
+    expect(__test.kentuckyIncomeTax(52000)).toBeCloseTo(1702.4, 2);
   });
-  it('North Carolina: withholds at 4.09% (3.99% tax + 0.10) after the $12,750 single deduction', () => {
-    const r = calculatePaycheck(base({ state: 'NC' }));
-    expect(line(r, 'state')!.annual).toBeCloseTo((52000 - 12750) * 0.0409, 2); // 1,605.33
+  it('North Carolina: withholds at 4.09% (3.99% tax + 0.10) after $12,750, also for a married employee', () => {
+    expect(__test.northCarolinaIncomeTax(52000, 'single', 0)).toBeCloseTo(1605.33, 2);
+    expect(__test.northCarolinaIncomeTax(52000, 'married', 0)).toBeCloseTo(1605.33, 2);
+    expect(__test.northCarolinaIncomeTax(52000, 'married', 5)).toBeCloseTo(1094.08, 2); // 26,750 × 4.09%
+    expect(__test.northCarolinaIncomeTax(52000, 'hoh', 0)).toBeCloseTo(1344.59, 2); // 32,875 × 4.09%
   });
-  it('Georgia: 4.99% after the $12,000 single deduction (H.B. 463)', () => {
-    const r = calculatePaycheck(base({ state: 'GA' }));
-    expect(line(r, 'state')!.annual).toBeCloseTo((52000 - 12000) * 0.0499, 2); // 1,996.00
+  it('Georgia: 4.99% after $15,000, $30,000 married, and $5,000 per dependent (H.B. 463)', () => {
+    expect(__test.georgiaIncomeTax(52000, 'single', 0)).toBeCloseTo(1846.3, 2);
+    expect(__test.georgiaIncomeTax(52000, 'married', 1)).toBeCloseTo(848.3, 2); // 17,000 × 4.99%
   });
-  it('Idaho: 5.30% after the federal standard deduction (H.B. 40)', () => {
-    const r = calculatePaycheck(base({ state: 'ID' }));
-    expect(line(r, 'state')!.annual).toBeCloseTo((52000 - 16100) * 0.053, 2); // 1,902.70
+  it('Idaho: 5.30% over $16,100, $32,200 married', () => {
+    expect(__test.idahoIncomeTax(52000, 'single')).toBeCloseTo(1902.7, 2);
+    expect(__test.idahoIncomeTax(52000, 'married')).toBeCloseTo(1049.4, 2);
   });
-  it('Ohio: flat 2.75% above $26,050 and nothing more at $120,000 (H.B. 96)', () => {
-    const r = calculatePaycheck(base({ state: 'OH' }));
-    expect(line(r, 'state')!.annual).toBeCloseTo((52000 - 26050) * 0.0275, 2); // 713.63
-    const high = calculatePaycheck(base({ state: 'OH', hourlyRate: 57.6923 })); // ≈ $120,000
-    expect(line(high, 'state')!.annual).toBeCloseTo((high.grossAnnual - 26050) * 0.0275, 1);
+  it('Ohio: the percentage method in force since August 1, 2026', () => {
+    expect(__test.ohioIncomeTax(52000, 1)).toBeCloseTo(1173.27, 2); // 416.80 + (51,350 − 26,050) × 2.99%
+    expect(__test.ohioIncomeTax(20000, 0)).toBeCloseTo(320, 2);
+    expect(__test.ohioIncomeTax(120000, 0)).toBeCloseTo(3307.91, 2); // 2,627.91 + 20,000 × 3.4%
   });
-  it('Utah: 4.45% less the Publication 14 credit (S.B. 60)', () => {
-    const r = calculatePaycheck(base({ state: 'UT' }));
-    // credit = 446 − (52,000 − 18,278) × 1.3% = 446 − 438.386 = 7.614
-    expect(line(r, 'state')!.annual).toBeCloseTo(52000 * 0.0445 - 7.614, 2); // 2,306.39
+  it('Utah: 4.45% less the Publication 14 allowance, which is gone at this wage', () => {
+    expect(__test.utahIncomeTax(52000, 'single')).toBeCloseTo(2314, 2);
+    expect(__test.utahIncomeTax(20000, 'single')).toBeCloseTo(543.48, 2); // 890 − (485 − 10,652 × 1.3%)
+    expect(__test.utahIncomeTax(52000, 'married')).toBeCloseTo(1776.95, 2); // 2,314 − (970 − 33,304 × 1.3%)
+  });
+  it('Louisiana: withholds 3.09% over $12,875, $25,750 married', () => {
+    expect(__test.louisianaIncomeTax(52000, 'single')).toBeCloseTo(1208.96, 2);
+    expect(__test.louisianaIncomeTax(52000, 'married')).toBeCloseTo(811.13, 2);
+  });
+  it('Arizona: 2.5% after the $15,750 deduction, $100 per dependent', () => {
+    expect(__test.arizonaIncomeTax(52000, 'single', 0)).toBeCloseTo(906.25, 2);
+    expect(__test.arizonaIncomeTax(52000, 'married', 1)).toBeCloseTo(412.5, 2);
+  });
+  it('New Jersey: rate tables A and B, and the worker contributions', () => {
+    // single: 300 + 300 + 195 + (51,000 − 40,000) × 6.1%
+    expect(__test.newJerseyIncomeTax(52000, 'single', 1)).toBeCloseTo(1466, 2);
+    // married: 300 + 30,000 × 2.0%
+    expect(__test.newJerseyIncomeTax(52000, 'married', 2)).toBeCloseTo(900, 2);
+    const r = calculatePaycheck(base({ state: 'NJ' }));
+    expect(line(r, 'sdi')!.annual).toBeCloseTo(190.4 + 98.8, 2); // 44,800 × 0.425% + 52,000 × 0.19%
+    expect(line(r, 'pfl')!.annual).toBeCloseTo(119.6, 2); // 52,000 × 0.23%
+    const high = calculatePaycheck(base({ state: 'NJ', hourlyRate: 100 }));
+    expect(line(high, 'pfl')!.annual).toBeCloseTo(393.53, 2); // stops at $171,100
+  });
+  it('Massachusetts: Circular M after $2,000 of FICA and the M-4 exemptions', () => {
+    expect(__test.massachusettsIncomeTax(52000, 52000, 'single', 1)).toBeCloseTo(2280, 2); // 45,600 × 5%
+    expect(__test.massachusettsIncomeTax(52000, 52000, 'married', 5)).toBeCloseTo(2080, 2); // 41,600 × 5%
+    expect(__test.massachusettsIncomeTax(52000, 52000, 'hoh', 1)).toBeCloseTo(2160, 2);
+    expect(__test.massachusettsIncomeTax(20000, 20000, 'single', 0)).toBeCloseTo(923.5, 2); // FICA 1,530
+    // 1,107,750 × 5% + 92,250 × 9% on 1,200,000 of taxable wages
+    expect(__test.massachusettsIncomeTax(1202000, 1202000, 'single', 0)).toBeCloseTo(63690, 2);
+  });
+  it('Maryland: 4.75% after $3,400 and $3,200 per exemption', () => {
+    expect(__test.marylandStateIncomeTax(52000, 'single', 1)).toBeCloseTo(2156.5, 2); // 45,400 × 4.75%
+    expect(__test.marylandStateIncomeTax(116600, 'single', 1)).toBeCloseTo(5250, 2); // 4,750 + 10,000 × 5%
+  });
+  it('Minnesota: $5,300 per allowance, then the annual chart', () => {
+    expect(__test.minnesotaIncomeTax(52000, 'single', 2)).toBeCloseTo(2012.61, 2); // 1,782.09 + 3,390 × 6.8%
+    expect(__test.minnesotaIncomeTax(52000, 'married', 3)).toBeCloseTo(1144.9, 2); // 21,400 × 5.35%
+  });
+  it('Missouri: eight bands after the federal standard deduction', () => {
+    expect(__test.missouriIncomeTax(52000, 'single')).toBeCloseTo(1506.81, 2); // 263 + (35,900 − 9,436) × 4.7%
   });
   it('Washington: PFML employee share is 0.8072% of wages up to the SS cap, WA Cares 0.58%', () => {
     const r = calculatePaycheck(base({ state: 'WA' }));
@@ -253,6 +291,33 @@ describe('state engines — hand-computed flat-tax checks on $52,000', () => {
       const r = calculatePaycheck(base({ state }));
       expect(r.deductions.map((d) => d.key)).toEqual(['federal', 'social-security', 'medicare']);
     }
+  });
+});
+
+describe('state engines — worked examples printed in the publications', () => {
+  it('South Carolina WH-1603F: $750 a week, three allowances → $549.90 a year', () => {
+    expect(__test.southCarolinaIncomeTax(39000, 3)).toBeCloseTo(549.9, 2);
+  });
+  it('Virginia employer guide: $2,649 semi-monthly, five exemptions → $109.50', () => {
+    expect(Math.abs(__test.virginiaIncomeTax(2649 * 24, 5) / 24 - 109.5)).toBeLessThan(0.05);
+  });
+  it('Wisconsin W-166: $350 and $500 a week', () => {
+    expect(__test.wisconsinIncomeTax(350 * 52, 'single', 1)).toBeCloseTo(394.65, 1);
+    expect(__test.wisconsinIncomeTax(500 * 52, 'single', 3)).toBeCloseTo(745.78, 1);
+    // married, by hand: 26,000 − 9,406.40 − 1,200 = 15,393.60 → 451.70 + 2,633.60 × 4.65%
+    expect(__test.wisconsinIncomeTax(500 * 52, 'married', 3)).toBeCloseTo(574.16, 2);
+    expect(__test.wisconsinIncomeTax(80000, 'single', 0)).toBeCloseTo(3932.48, 2); // no deduction left: 1,045.04 + 54,480 × 5.3%
+  });
+  it('Iowa formula: $2,100 bi-weekly and $5,000 monthly', () => {
+    expect(Math.abs(__test.iowaIncomeTax(2100 * 26, 'single', 1) / 26 - 59.26)).toBeLessThan(0.02);
+    expect(Math.abs(__test.iowaIncomeTax(2100 * 26, 'married', 2) / 26 - 38.72)).toBeLessThan(0.02);
+    expect(Math.abs(__test.iowaIncomeTax(2100 * 26, 'hoh', 4) / 26 - 45.15)).toBeLessThan(0.02);
+    expect(Math.abs(__test.iowaIncomeTax(5000 * 12, 'single', 1) / 12 - 145.5)).toBeLessThan(0.02);
+  });
+  it('Oregon formulas: $25,000, $1,000 of federal tax, no allowance → $1,789', () => {
+    expect(__test.oregonIncomeTax(25000, 'single', 0, 1000)).toBeCloseTo(1789, 0);
+    // $52,000: 4,060 federal, 45,030 base: 678 + 33,630 × 8.75% − 263
+    expect(__test.oregonIncomeTax(52000, 'single', 1)).toBeCloseTo(3357.63, 1);
   });
 });
 

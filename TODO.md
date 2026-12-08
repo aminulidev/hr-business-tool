@@ -534,9 +534,33 @@ Audited, enriched with 2026 `benchmarkTables` & `deepDiveSections`, and publishe
 - [x] Small items from the lists above: copy buttons, ad hosts in the security policy, home page claims, unused `sonner` package.
 - Verified: 824 tests, lint, type check, build (312 pages), and headless-browser checks without console errors.
 
+### Take-home pay by state (Dec 8 2026)
+
+- **New page** `/compare/take-home-pay-by-state`: all 50 states ranked for any wage or salary, single or married with one income, in dollars or at average U.S. prices (BEA price levels for 2024); tile map; tables for $15, $20, $25 and $30; method; CSV at `/data.csv`; source line to copy. Math in `src/lib/payroll/take-home-ranking.ts`, text in `take-home-content.ts`, tests in `take-home-ranking.test.ts`. Linked from the footer, home page, salary pages, state tax calculator and the 30 state paycheck pages.
+- **State withholding corrected.** Building the ranking showed that many 2026 state rules in the engine were out of date or used the tax return's deduction where the withholding formula has another one. Every state was checked against its publication or the federal payroll office's restatement. Largest changes a year on $52,000, single: Wisconsin +$659, Ohio +$525, Colorado +$467, South Carolina +$322, New Jersey +$282, Georgia −$150, Iowa +$118, Massachusetts −$100. For a one-income couple: Wisconsin +$1,210, South Carolina +$1,047, Colorado +$933, Ohio +$572, Virginia +$474. The text, FAQs, allowance defaults and sources of those pages were corrected too. `lastReviewed` is now Dec 8.
+- **Rhode Island** is modeled, so 50 states are covered; only the District of Columbia is not. **South Carolina 2027** is in the 2027 preview.
+- The payroll taxes blog post had an old Georgia rate, a wrong federal figure and old New York and Illinois unemployment rates. All are fixed and tied to the engine by `cost-articles.test.ts`.
+
+### Five pages rebuilt (Dec 8 2026)
+
+Each tool now runs on a tested math module, opens with a result, and shares its functions with its article. Old saved entries still load.
+
+- **Hazard pay, shift pay, night shift differential** (`src/lib/payroll/shift-premium.ts`, charts in `src/lib/shift-tables.ts`): overtime is now calculated on the regular rate with premiums included (the old tools only warned about it); default premiums that were dollars entered as percent are fixed; federal modes for GS night pay, wage grade shifts and the hazard schedule; weekend premium row; charts by hourly rate and for 12-hour shifts.
+- **Workers comp** (`src/lib/payroll/workers-comp.ts`): up to six job classes, mod, insurer credit, fees and the overtime exclusion; state comparison from Oregon's 2024 study. The table of made-up class rates is gone. NCCI's published class tables must not be copied: their license forbids it.
+- **Billable hours** (`src/lib/time/billable.ts`): paste a time log and bill it in 6-, 10-, 15- or 30-minute increments; utilization; yearly target per day. The two merged utilization URLs open the utilization tab.
+- Removed from the articles: unsourced "typical" ranges and benchmarks, a California statute that could not be verified, the wrong U.S. Code section for federal night pay, and gross pay called take-home pay. Three blog posts were rewritten for the same reason and are tied to the modules by `src/lib/cost-articles.test.ts`.
+- **Titles changed Dec 8:** shift pay, night shift differential, workers comp. Hazard pay (already winning clicks) and billable hours (changed earlier) keep theirs. Baseline in the Sep 6 – Dec 5 export: shift pay 1,581 impressions / 8 clicks, workers comp 1,505 / 8, hazard pay 718 / 12.
+
 ### Next
 
-- [ ] **Owner:** commit, push, deploy. Then request indexing for: time to decimal, holiday pay, time and a half, payroll, hourly paycheck, time card with lunch, Social Security, 1099, 1099 vs. W-2, and the 2027 article.
+- **The ranking plan (content, links, weekly routine, targets) is in `docs/seo-plan.md`** (Dec 8 2026). It names the first 12 pages to ask for a link.
+- [x] **Claude:** five pages rebuilt Dec 8 2026 (see "Five pages rebuilt" below).
+- [x] **Claude:** one page ranking take-home pay by state (Dec 8 2026, see "Take-home pay by state" below).
+- [ ] **Owner:** after the deploy, request indexing for `/compare/take-home-pay-by-state` and for the state paycheck pages whose numbers changed most: Ohio, Wisconsin, Colorado, South Carolina, New Jersey, Georgia, Virginia.
+- [ ] **January 2027:** enter the 2027 state withholding tables (`docs/tax-year-rollover.md`, step 3). South Carolina is done.
+- [ ] **Owner:** after the deploy, request indexing for: hazard pay, shift pay, night shift differential, workers comp, billable hours.
+- [ ] **Winter 2026–27:** Oregon's 2026 workers comp ranking is due (even-numbered years; only the 2024 one was posted on Dec 8 2026). Update `WC_STATE_INDEX` and `WC_INDEX_YEAR` in `src/lib/payroll/workers-comp.ts`, the blog post and its test. BLS stops publishing workers comp costs with its December 2026 data, so the $0.43 figure keeps its June 2026 date.
+- [x] **Owner:** committed, pushed and deployed Dec 8 2026. **Still to do:** request indexing for: time to decimal, holiday pay, time and a half, payroll, hourly paycheck, time card with lunch, Social Security, 1099, 1099 vs. W-2, and the 2027 article.
 - [ ] **Owner:** re-apply to AdSense about Dec 15 2026 (four weeks after the Nov 17 deploy; re-indexing is visible now). Checklist: `docs/distribution-kit.md` §4.
 - [ ] **Owner:** confirm seven 2027 minimum wages on the states' own pages so they can be added to the article. Press reports say AZ $15.65, CO $15.71, ME $15.70, MI $15.00, NE $15.26, RI $17.00, VT $14.91; they are not on the site.
 - [ ] **Early January:** new export; compare CTR of the retitled pages with this one. Merged pages carried 48,610 impressions in this export; check whether they have faded.

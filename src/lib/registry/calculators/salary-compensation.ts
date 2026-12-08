@@ -185,11 +185,11 @@ export const salaryCompensationCalculators = defineCalculators([
     slug: 'shift-pay-calculator',
     status: 'published',
     title: 'Shift Pay Calculator',
-    metaTitle: 'Free Shift Pay Calculator 2026 — 1st, 2nd & 3rd Shift Earnings',
+    metaTitle: 'Shift Differential Pay Calculator: 1st, 2nd & 3rd Shift',
     shortDescription:
-      'Calculate total earnings across 1st, 2nd, and 3rd shifts with custom shift differentials and hours per shift.',
+      'Add up a week of day, evening, night and weekend shifts, with each shift differential and overtime on the right rate.',
     metaDescription:
-      'Free shift pay calculator 2026. Calculate total earnings across day, swing, and graveyard shifts with custom shift differential percentages and hours per shift. Includes 5%, 10%, and 15% shift premium presets.',
+      'Work out shift differential pay for a week of day, evening, night and weekend shifts, overtime included. Charts by hourly rate, plus pay for 12-hour shifts.',
     keywords: [
       'shift pay calculator',
       'shift differential calculator',
@@ -198,6 +198,8 @@ export const salaryCompensationCalculators = defineCalculators([
       'graveyard shift pay',
       'swing shift pay calculator',
       'shift premium calculator',
+      '12 hour shift pay calculator',
+      'shift differential chart',
       'shift differential pay',
       'night shift pay calculator',
       'evening shift differential',
@@ -213,17 +215,19 @@ export const salaryCompensationCalculators = defineCalculators([
     slug: 'night-shift-differential-calculator',
     status: 'published',
     title: 'Night Shift Differential Calculator',
-    metaTitle: 'Free Night Shift Differential Calculator 2026 — Swing & Graveyard Pay',
+    metaTitle: 'Night Shift Differential Calculator, Federal Pay Included',
     shortDescription:
-      'Calculate night shift differential pay for hours worked between 6pm and 6am, with multi-tier rates and weekly totals.',
+      'Work out night differential pay for a private job, or federal night pay for General Schedule and wage grade shifts.',
     metaDescription:
-      'Free night shift differential calculator 2026. Calculate additional pay for hours worked on night shifts (6pm-6am). Supports custom differential percentages, multi-tier rates, and weekly totals for healthcare and manufacturing workers.',
+      'Calculate night shift differential as a percentage or dollars per hour, with overtime. Federal mode finds the 10% GS night hours and the 7.5% or 10% wage grade rate.',
     keywords: [
       'night shift differential calculator',
       'night shift pay calculator',
       'shift differential pay calculator',
       'graveyard shift differential',
       'night shift premium calculator',
+      'federal night differential pay calculator',
+      'gs night pay',
       'night shift rate calculator',
       'second shift differential',
       'third shift differential',
@@ -299,9 +303,9 @@ export const salaryCompensationCalculators = defineCalculators([
     title: 'Hazard Pay Calculator',
     metaTitle: 'Free Hazard Pay Calculator 2026 — Hazardous Duty Premium Pay',
     shortDescription:
-      'Calculate hazard pay premium for hazardous duty work, including percentage-based premiums, hourly add-ons, and flat stipends.',
+      'Work out hazard pay as a percentage, dollars per hour or weekly amount, with overtime, or the federal hazard differential.',
     metaDescription:
-      'Free hazard pay calculator 2026. Calculate hazardous duty pay as a percentage premium, hourly add-on rate, or flat stipend. See total hazard pay, regular pay, and combined earnings for high-risk work environments.',
+      'Calculate hazard pay per hour and per week as a percentage, hourly add-on or flat amount, overtime included. With the federal 25%, 8% and 4% rates and a chart by hourly rate.',
     keywords: [
       'hazard pay calculator',
       'hazardous duty pay calculator',
@@ -312,7 +316,8 @@ export const salaryCompensationCalculators = defineCalculators([
       'hazard pay FLSA',
       'hazard pay hourly rate',
       'hazard pay stipend',
-      'covid hazard pay calculator',
+      'how much is hazard pay per hour',
+      'federal hazard pay calculator',
       'hazardous duty pay rate',
       'hazard pay multiplier',
     ],

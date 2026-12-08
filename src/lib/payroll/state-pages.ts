@@ -347,9 +347,9 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     slug: 'north-carolina-hourly-paycheck-calculator',
     allowances: {
       label: 'NC-4 allowances',
-      help: 'Total allowances claimed on your North Carolina Form NC-4 ($2,500 deduction per allowance).',
+      help: 'Allowances from North Carolina Form NC-4, $2,500 each. A married person whose spouse has no income normally has 5.',
       defaultSingle: 0,
-      defaultMarried: 0,
+      defaultMarried: 5,
     },
     minimumWage: 7.25,
     minimumWageNote:
@@ -357,12 +357,12 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     overtimeRule:
       'North Carolina follows federal FLSA overtime rules: non-exempt employees receive 1.5× their regular hourly rate for hours worked over 40 in a workweek.',
     stateTaxSummary:
-      'North Carolina has a flat 3.99% state income tax rate for 2026 (down from 4.25% in 2025 under Session Law 2023-134). Employers withhold at 4.09% — by statute the withholding rate sits 0.10 point above the tax rate — so most workers get a small refund. Before applying the 4.09% rate, employers subtract the NC-4 standard deduction ($12,750 for Single, $25,500 for Married Filing Jointly, or $19,125 for Head of Household) plus $2,500 for each allowance claimed on Form NC-4.',
+      'North Carolina has a flat 3.99% state income tax rate for 2026 (down from 4.25% in 2025 under Session Law 2023-134). Employers withhold at 4.09% — by statute the withholding rate sits 0.10 point above the tax rate — so most workers get a small refund. Before applying the 4.09% rate, employers subtract $12,750 a year ($19,125 for a head of household) plus $2,500 for each allowance on Form NC-4. Married employees also start from $12,750: a couple filing jointly with one income claims five allowances on the NC-4 worksheet to come close to its $25,500 standard deduction.',
     extraFaqs: [
       {
         question: 'What is the North Carolina income tax rate for 2026?',
         answer:
-          'North Carolina uses a flat 4.25% individual income tax rate in 2026, reduced from 4.5% in 2025. For paycheck withholding purposes, North Carolina employers often withhold at 4.35% (0.1% above the statutory rate) as required by NC Department of Revenue tables to prevent under-withholding.',
+          'North Carolina uses a flat 3.99% individual income tax rate in 2026, reduced from 4.25% in 2025. Your paycheck shows a little more: employers withhold at 4.09%, because the state sets the withholding rate 0.10 point above the tax rate.',
       },
       {
         question: 'Do Charlotte or Raleigh have a local city income tax?',
@@ -372,6 +372,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     ],
     sources: [
       { label: 'North Carolina Department of Revenue, Withholding Tax (Form NC-30)', url: 'https://www.ncdor.gov/taxes-forms/withholding-tax', publisher: 'North Carolina Department of Revenue', note: '2026 withholding tables and instructions' },
+      { label: 'USDA National Finance Center, North Carolina State Income Tax Withholding', url: 'https://help.nfc.usda.gov/bulletins/2026/1767633224.htm', publisher: 'U.S. Department of Agriculture', note: 'The 2026 North Carolina formula as the federal payroll office applies it' },
       { label: 'North Carolina Department of Labor, Time Worked and Wages Earned', url: 'https://www.labor.nc.gov/workplace-rights/employee-rights-regarding-time-worked-and-wages-earned', publisher: 'North Carolina Department of Labor', note: 'Wage and Hour Act minimum wage' },
     ],
   },
@@ -381,7 +382,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     slug: 'georgia-hourly-paycheck-calculator',
     allowances: {
       label: 'G-4 dependent allowances',
-      help: 'Dependent allowances from your Georgia Form G-4 ($4,000 deduction per dependent allowance).',
+      help: 'Dependent allowances from your Georgia Form G-4 ($5,000 deduction per dependent allowance).',
       defaultSingle: 0,
       defaultMarried: 0,
     },
@@ -391,12 +392,12 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     overtimeRule:
       'Georgia follows the federal FLSA overtime standard: 1.5× regular pay for all hours worked over 40 in a workweek.',
     stateTaxSummary:
-      'Georgia transitioned from graduated tax brackets to a flat income tax system in 2024. For 2026, Georgia applies a flat 4.99% state income tax rate (cut from 5.19% by House Bill 463, retroactive to January 1, 2026, with revised withholding tables from June 2026) after subtracting the Georgia standard deduction ($12,000 for Single or Head of Household, $24,000 for Married Filing Jointly) and $4,000 per dependent allowance claimed on Form G-4.',
+      'Georgia transitioned from graduated tax brackets to a flat income tax system in 2024. For 2026, Georgia applies a flat 4.99% state income tax rate (cut from 5.19% by House Bill 463, retroactive to January 1, 2026, with revised withholding tables from June 2026) after subtracting the Georgia standard deduction ($15,000 for Single or Head of Household, $30,000 for Married Filing Jointly with one spouse working) and $5,000 per dependent allowance claimed on Form G-4. The same law raised both amounts; they were $12,000, $24,000 and $4,000 before.',
     extraFaqs: [
       {
         question: 'How did Georgia change its paycheck tax brackets?',
         answer:
-          'Under HB 1437 and subsequent rate-cut legislation, Georgia replaced its old six-bracket system (1% to 5.75%) with a single flat tax rate (5.19% in 2026) paired with a larger standard deduction ($12,000 Single / $24,000 Married Filing Jointly) and a $4,000 dependent exemption.',
+          'Under HB 1437 and subsequent rate-cut legislation, Georgia replaced its old six-bracket system (1% to 5.75%) with a single flat tax rate. For 2026 it is 4.99%, with a standard deduction of $15,000 Single / $30,000 Married Filing Jointly and a $5,000 dependent exemption.',
       },
       {
         question: 'Does Atlanta have a city income tax?',
@@ -406,6 +407,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     ],
     sources: [
       { label: 'Georgia Department of Revenue, Employer\'s Tax Guide', url: 'https://dor.georgia.gov/employers-tax-guide', publisher: 'Georgia Department of Revenue', note: '2026 withholding formulas' },
+      { label: 'USDA National Finance Center, Georgia State Income Tax Withholding', url: 'https://help.nfc.usda.gov/bulletins/2026/1784643404.htm', publisher: 'U.S. Department of Agriculture', note: 'The 2026 Georgia formula as the federal payroll office applies it' },
       { label: 'DOL, State Minimum Wage Laws (Georgia)', url: 'https://www.dol.gov/agencies/whd/minimum-wage/state', publisher: 'U.S. Department of Labor, Wage and Hour Division', note: 'Georgia employers covered by the FLSA pay the federal $7.25' },
     ],
   },
@@ -415,7 +417,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     slug: 'michigan-hourly-paycheck-calculator',
     allowances: {
       label: 'MI-W4 exemptions',
-      help: 'Personal and dependent exemptions claimed on your Michigan Form MI-W4 ($5,800 per exemption).',
+      help: 'Personal and dependent exemptions claimed on your Michigan Form MI-W4 ($5,900 per exemption).',
       defaultSingle: 1,
       defaultMarried: 2,
     },
@@ -425,12 +427,12 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     overtimeRule:
       'Michigan requires 1.5× overtime pay for hours worked over 40 in a workweek under the Improved Workforce Opportunity Wage Act and federal FLSA.',
     stateTaxSummary:
-      'Michigan levies a flat 4.25% state income tax on wages after subtracting $5,800 per personal or dependent exemption claimed on Form MI-W4. Michigan has no state disability or paid leave payroll deduction. Note: 24 Michigan cities (including Detroit at 2.4% resident / 1.2% nonresident, and Grand Rapids at 1.5% / 0.75%) levy a separate local city income tax.',
+      'Michigan levies a flat 4.25% state income tax on wages after subtracting $5,900 per personal or dependent exemption claimed on Form MI-W4. Michigan has no state disability or paid leave payroll deduction. Note: 24 Michigan cities (including Detroit at 2.4% resident / 1.2% nonresident, and Grand Rapids at 1.5% / 0.75%) levy a separate local city income tax.',
     extraFaqs: [
       {
         question: 'How much does each MI-W4 exemption save on my Michigan paycheck?',
         answer:
-          'Each exemption on Form MI-W4 shields $5,800 of annual wages from the 4.25% Michigan tax, reducing your annual state withholding by $246.50 (about $9.48 per biweekly paycheck).',
+          'Each exemption on Form MI-W4 shields $5,900 of annual wages from the 4.25% Michigan tax, reducing your annual state withholding by $250.75 (about $9.64 per biweekly paycheck).',
       },
       {
         question: 'Does Detroit or Grand Rapids charge a city income tax?',
@@ -440,6 +442,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     ],
     sources: [
       { label: 'Michigan Department of Treasury, Withholding Tax', url: 'https://www.michigan.gov/taxes/business-taxes/withholding', publisher: 'Michigan Department of Treasury', note: '4.25% flat rate and the personal exemption amount' },
+      { label: 'USDA National Finance Center, Michigan State Income Tax Withholding', url: 'https://help.nfc.usda.gov/bulletins/2026/1781704387.htm', publisher: 'U.S. Department of Agriculture', note: 'The 2026 Michigan formula as the federal payroll office applies it' },
       { label: 'Michigan LEO, Minimum Wage', url: 'https://www.michigan.gov/leo/bureaus-agencies/ber/wage-and-hour/minimum-wage', publisher: 'Michigan Department of Labor and Economic Opportunity', note: 'Minimum wage schedule' },
     ],
   },
@@ -493,7 +496,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     overtimeRule:
       'Arizona follows federal FLSA overtime rules: 1.5× the regular hourly rate for hours worked over 40 in a workweek.',
     stateTaxSummary:
-      'Arizona has a flat 2.50% state income tax rate — the lowest flat income tax rate among states that levy an income tax (alongside North Dakota). After subtracting the standard deduction ($16,100 Single, $32,200 Married Filing Jointly, $24,150 Head of Household), taxable income is taxed at 2.50%. On Form A-4, employees elect a percentage of gross wages to withhold (default 2.0%).',
+      'Arizona has a flat 2.50% state income tax rate — the lowest flat income tax rate among states that levy an income tax (alongside North Dakota). After subtracting the standard deduction ($15,750 Single, $31,500 Married Filing Jointly, $23,625 Head of Household, as enacted in 2026), taxable income is taxed at 2.50%. Arizona has no withholding formula: on Form A-4 you pick a percentage of gross wages (2.0% if you pick none). This calculator shows the tax you will owe for the year, spread over your paychecks.',
     extraFaqs: [
       {
         question: 'How does Arizona Form A-4 work for paycheck withholding?',
@@ -515,34 +518,30 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     code: 'CO',
     name: 'Colorado',
     slug: 'colorado-hourly-paycheck-calculator',
-    allowances: {
-      label: 'DR 0004 dependent allowances',
-      help: 'Optional withholding allowances from Colorado Form DR 0004 (0 if using your federal W-4 default).',
-      defaultSingle: 0,
-      defaultMarried: 0,
-    },
+    allowances: null,
     minimumWage: 15.16,
     minimumWageNote:
       "Colorado's statewide minimum wage is $15.16 per hour in 2026 (adjusted annually for inflation), while Denver ($19.29), Edgewater ($18.17) and Boulder city and county ($16.82) set higher local minimum wages.",
     overtimeRule:
       'Under the Colorado Overtime and Minimum Pay Standards (COMPS) Order, non-exempt employees earn 1.5× overtime pay for hours worked over 40 in a workweek, over 12 in a workday, or over 12 consecutive hours.',
     stateTaxSummary:
-      'Colorado levies a flat 4.40% state income tax on federal taxable income (gross wages minus the $16,100 Single / $32,200 Married standard deduction). Most Colorado employees also have 0.44% deducted for the Colorado Family and Medical Leave Insurance (FAMLI) program (half of the 0.88% 2026 premium) up to the $184,500 Social Security wage cap.',
+      'Colorado levies a flat 4.40% state income tax. Unless you file Form DR 0004 with your own figure, employers subtract only $5,500 a year ($11,000 married filing jointly) before applying 4.40%. That is far less than the standard deduction on your return, so many single employees get a Colorado refund. Most Colorado employees also have 0.44% deducted for the Colorado Family and Medical Leave Insurance (FAMLI) program (half of the 0.88% 2026 premium) up to the $184,500 Social Security wage cap.',
     extraFaqs: [
       {
         question: 'What is the CO FAMLI deduction on my Colorado paycheck?',
         answer:
-          'FAMLI is Colorado’s voter-approved Paid Family and Medical Leave Insurance program, which provides up to 12 weeks of paid leave. The total premium is 0.90% of wages up to the Social Security cap ($184,500 in 2026), split 50/50 between employer and employee — so the employee payroll deduction is 0.45%.',
+          'FAMLI is Colorado’s voter-approved Paid Family and Medical Leave Insurance program, which provides up to 12 weeks of paid leave. The total 2026 premium is 0.88% of wages up to the Social Security cap ($184,500), split 50/50 between employer and employee, so the employee payroll deduction is 0.44%.',
       },
       {
         question: 'Does Denver have an occupational privilege ("head") tax?',
         answer:
-          'Yes. Employees who earn at least $500 in a calendar month working inside the City and County of Denver have $5.75 per month withheld for the Denver Employee Occupational Privilege Tax (Aurora, Greenwood Village, Sheridan, and Glendale have similar $2–$5 monthly head taxes).',
+          'Yes. Employees who earn at least $500 in a calendar month working inside the City and County of Denver have $5.75 per month withheld for the Denver Employee Occupational Privilege Tax (Greenwood Village, Sheridan, and Glendale have similar monthly head taxes; Aurora has repealed its own).',
       },
     ],
     sources: [
       { label: 'Colorado Department of Revenue, Withholding Tax (DR 1098)', url: 'https://tax.colorado.gov/withholding-tax', publisher: 'Colorado Department of Revenue', note: '4.40% withholding worksheet' },
-      { label: 'Colorado FAMLI Division', url: 'https://famli.colorado.gov/', publisher: 'Colorado Department of Labor and Employment', note: '0.45% employee premium' },
+      { label: 'USDA National Finance Center, Colorado State Income Tax Withholding', url: 'https://help.nfc.usda.gov/bulletins/2026/1772551649.htm', publisher: 'U.S. Department of Agriculture', note: 'The 2026 Colorado formula as the federal payroll office applies it' },
+      { label: 'Colorado FAMLI Division', url: 'https://famli.colorado.gov/', publisher: 'Colorado Department of Labor and Employment', note: '0.44% employee premium in 2026' },
       { label: 'Colorado CDLE, Minimum Wage', url: 'https://cdle.colorado.gov/minimum-wage', publisher: 'Colorado Department of Labor and Employment', note: 'Statewide minimum wage (COMPS Order)' },
     ],
   },
@@ -550,24 +549,19 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     code: 'UT',
     name: 'Utah',
     slug: 'utah-hourly-paycheck-calculator',
-    allowances: {
-      label: 'Dependent exemptions',
-      help: 'Number of qualifying dependents for the Utah taxpayer tax credit computation.',
-      defaultSingle: 0,
-      defaultMarried: 0,
-    },
+    allowances: null,
     minimumWage: 7.25,
     minimumWageNote:
       'Utah follows the federal minimum wage of $7.25 per hour ($2.13 per hour cash wage for tipped employees as long as tips bring total hourly earnings to $7.25).',
     overtimeRule:
       'Utah follows federal FLSA overtime rules: non-exempt employees earn 1.5× their regular hourly rate for all hours worked over 40 in a workweek.',
     stateTaxSummary:
-      'Utah levies a flat 4.45% state income tax rate in 2026 (Senate Bill 60 cut it from 4.50%, retroactive to January 1; revised Publication 14 withholding tables apply from June 1, 2026). Rather than subtracting a traditional standard deduction before applying the rate, Utah calculates a 6% Taxpayer Tax Credit based on your federal standard deduction and personal exemptions, which phases out at 1.3 cents per dollar of income above state thresholds.',
+      'Utah levies a flat 4.45% state income tax rate in 2026 (Senate Bill 60 cut it from 4.50%, retroactive to January 1; revised Publication 14 withholding tables apply from June 1, 2026). Employers subtract no standard deduction. They apply 4.45% to the whole wage and then take off an allowance of $485 a year ($970 married), which shrinks by 1.3 cents per dollar of wages above $9,348 ($18,696 married) and is gone at about $46,700 for a single employee.',
     extraFaqs: [
       {
         question: 'Why does Utah use a taxpayer tax credit instead of a standard deduction?',
         answer:
-          'Utah taxes gross wages at a flat 4.50% rate, then subtracts a nonrefundable Taxpayer Tax Credit equal to 6% of your federal standard deduction (plus Utah dependent exemptions). For high-income earners, this credit phases out at 1.3% of income above the Utah baseline threshold, effectively creating a zero-tax bracket for lower earners while keeping a flat 4.50% statutory rate.',
+          'Utah taxes wages at a flat 4.45% rate, then subtracts a nonrefundable Taxpayer Tax Credit equal to 6% of your federal standard deduction (plus Utah dependent exemptions). For high-income earners, this credit phases out at 1.3% of income above the Utah baseline threshold, effectively creating a zero-tax bracket for lower earners while keeping a flat statutory rate.',
       },
       {
         question: 'Do Salt Lake City or Provo charge a local city income tax?',
@@ -577,6 +571,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     ],
     sources: [
       { label: 'Utah State Tax Commission, Withholding Tax (Publication 14)', url: 'https://tax.utah.gov/withholding', publisher: 'Utah State Tax Commission', note: '2026 withholding guide' },
+      { label: 'USDA National Finance Center, Utah State Income Tax Withholding', url: 'https://help.nfc.usda.gov/bulletins/2026/1782763921.htm', publisher: 'U.S. Department of Agriculture', note: 'The 2026 Utah formula as the federal payroll office applies it' },
       { label: 'DOL, State Minimum Wage Laws (Utah)', url: 'https://www.dol.gov/agencies/whd/minimum-wage/state', publisher: 'U.S. Department of Labor, Wage and Hour Division', note: 'Utah follows the federal $7.25 minimum wage' },
     ],
   },
@@ -591,7 +586,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     overtimeRule:
       'Kentucky requires 1.5× overtime pay for hours worked over 40 in a workweek. In addition, Kentucky Revised Statutes §337.285 requires 1.5× overtime pay for all hours worked on the seventh consecutive day of work in any one workweek (if the employee worked at least 40 hours that week).',
     stateTaxSummary:
-      'Kentucky levies a flat 3.50% state income tax in 2026 (reduced from 4.0% in 2025 under HB 1) after subtracting the $3,270 Kentucky standard deduction. Note: most Kentucky cities and counties (including Louisville, Lexington, Covington, and Bowling Green) also withhold a local occupational license fee (payroll tax) ranging from 1.0% to 2.5%.',
+      'Kentucky levies a flat 3.50% state income tax in 2026 (reduced from 4.0% in 2025 under HB 1) after subtracting the $3,360 Kentucky standard deduction. Note: most Kentucky cities and counties (including Louisville, Lexington, Covington, and Bowling Green) also withhold a local occupational license fee (payroll tax) ranging from 1.0% to 2.5%.',
     extraFaqs: [
       {
         question: 'What is the Kentucky state income tax rate in 2026?',
@@ -605,7 +600,8 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
       },
     ],
     sources: [
-      { label: 'Kentucky Department of Revenue, Employer Payroll Withholding', url: 'https://revenue.ky.gov/Business/Pages/Employer-Payroll-Withholding.aspx', publisher: 'Kentucky Department of Revenue', note: '2026 computer formula: 3.50% rate and $3,270 standard deduction' },
+      { label: 'Kentucky Department of Revenue, Employer Payroll Withholding', url: 'https://revenue.ky.gov/Business/Pages/Employer-Payroll-Withholding.aspx', publisher: 'Kentucky Department of Revenue', note: '2026 computer formula: 3.50% rate and $3,360 standard deduction' },
+      { label: 'USDA National Finance Center, Kentucky State Income Tax Withholding', url: 'https://help.nfc.usda.gov/bulletins/2026/1770145550.htm', publisher: 'U.S. Department of Agriculture', note: 'The 2026 Kentucky formula as the federal payroll office applies it' },
       { label: 'Kentucky Education and Labor Cabinet, Wages and Hours', url: 'https://labor.ky.gov/standards/Pages/default.aspx', publisher: 'Kentucky Education and Labor Cabinet', note: 'Minimum wage' },
     ],
   },
@@ -613,24 +609,19 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     code: 'LA',
     name: 'Louisiana',
     slug: 'louisiana-hourly-paycheck-calculator',
-    allowances: {
-      label: 'L-4 dependent exemptions',
-      help: 'Number of dependent exemptions claimed on Louisiana Form L-4 ($1,000 deduction per dependent).',
-      defaultSingle: 0,
-      defaultMarried: 0,
-    },
+    allowances: null,
     minimumWage: 7.25,
     minimumWageNote:
       'Louisiana has no state minimum wage statute, so employers covered by the federal FLSA must pay at least the federal minimum wage of $7.25 per hour ($2.13 for tipped employees).',
     overtimeRule:
       'Louisiana follows federal FLSA overtime rules: non-exempt employees earn 1.5× their regular hourly rate for hours worked over 40 in a workweek.',
     stateTaxSummary:
-      'Following Louisiana’s historic 2024 tax reform (Act 11 of the Third Extraordinary Session), Louisiana replaced its old graduated tax brackets (1.85%, 3.5%, 4.25%) with a single flat 3.00% state income tax rate and tripled its standard deduction to $12,500 for Single filers and $25,000 for Married Filing Jointly / Head of Household.',
+      'Following Louisiana’s historic 2024 tax reform (Act 11 of the Third Extraordinary Session), Louisiana replaced its old graduated tax brackets (1.85%, 3.5%, 4.25%) with a single flat 3.00% state income tax rate and a much larger standard deduction. For 2026 the deduction is $12,875 for Single filers and $25,750 for Married Filing Jointly / Head of Household. Employers withhold at 3.09%, slightly above the tax rate.',
     extraFaqs: [
       {
         question: 'How did Louisiana’s flat 3.0% tax reform change my paycheck?',
         answer:
-          'Starting in 2025 and continuing in 2026, Louisiana eliminated its multi-bracket income tax system in favor of a flat 3.00% tax rate and increased the standard deduction from $4,500 to $12,500 for single filers ($25,000 for married couples), lowering state withholding for most hourly workers.',
+          'Starting in 2025 and continuing in 2026, Louisiana eliminated its multi-bracket income tax system in favor of a flat 3.00% tax rate and raised the standard deduction from $4,500 to $12,500 for single filers in 2025 and $12,875 in 2026 ($25,750 for married couples), lowering state withholding for most hourly workers.',
       },
       {
         question: 'Do New Orleans or Baton Rouge have a city income tax?',
@@ -639,7 +630,8 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
       },
     ],
     sources: [
-      { label: 'Louisiana Department of Revenue, Withholding Tax (Form L-4)', url: 'https://revenue.louisiana.gov/WithholdingTax', publisher: 'Louisiana Department of Revenue', note: '2026 withholding tables (3.00% flat rate)' },
+      { label: 'Louisiana Department of Revenue, Withholding Tax (Form L-4)', url: 'https://revenue.louisiana.gov/WithholdingTax', publisher: 'Louisiana Department of Revenue', note: '2026 withholding formula (3.09% of wages above the standard deduction)' },
+      { label: 'USDA National Finance Center, Louisiana State Income Tax Withholding', url: 'https://help.nfc.usda.gov/bulletins/2026/1767639939.htm', publisher: 'U.S. Department of Agriculture', note: 'The 2026 Louisiana formula as the federal payroll office applies it' },
       { label: 'DOL, State Minimum Wage Laws (Louisiana)', url: 'https://www.dol.gov/agencies/whd/minimum-wage/state', publisher: 'U.S. Department of Labor, Wage and Hour Division', note: 'Louisiana has no state minimum wage law; the federal rate applies' },
     ],
   },
@@ -659,7 +651,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     overtimeRule:
       'Iowa follows federal FLSA overtime rules: 1.5× the regular hourly rate for hours worked beyond 40 in a workweek.',
     stateTaxSummary:
-      'Iowa completed its transition to a flat income tax in 2025. For 2026, all Iowa taxable wage income (after subtracting the federal-aligned standard deduction of $16,100 Single / $32,200 Married) is taxed at a single flat 3.80% rate, minus $40 per personal/dependent exemption credit claimed on Form IA W-4.',
+      'Iowa completed its transition to a flat income tax in 2025. For 2026, employers subtract $13,000 a year ($26,000 married with a spouse who has no earned income, $19,500 head of household), apply the flat 3.80% rate and take off the allowances on Form IA W-4, $40 for each. The withholding deduction is lower than the federal standard deduction.',
     extraFaqs: [
       {
         question: 'What is Iowa’s flat income tax rate in 2026?',
@@ -681,19 +673,14 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     code: 'ID',
     name: 'Idaho',
     slug: 'idaho-hourly-paycheck-calculator',
-    allowances: {
-      label: 'ID W-4 child tax allowances',
-      help: 'Qualifying children claimed on Idaho Form ID W-4 ($2,960 deduction per allowance).',
-      defaultSingle: 0,
-      defaultMarried: 0,
-    },
+    allowances: null,
     minimumWage: 7.25,
     minimumWageNote:
       'Idaho’s state minimum wage is $7.25 per hour, matching the federal minimum wage ($3.35 per hour cash wage for tipped employees).',
     overtimeRule:
       'Idaho follows the federal FLSA overtime rule: 1.5× the regular hourly rate for hours worked over 40 in a workweek.',
     stateTaxSummary:
-      'Idaho levies a flat 5.30% state income tax in 2026 (reduced from 5.695% under recent tax cut legislation) after subtracting the federal-aligned standard deduction ($16,100 for Single, $32,200 for Married Filing Jointly, $24,150 for Head of Household) and $2,960 per allowance claimed on Form ID W-4.',
+      'Idaho levies a flat 5.30% state income tax in 2026 (reduced from 5.695% under recent tax cut legislation) on wages above $16,100 a year ($32,200 on the married table). Since the tables were revised during 2026, allowances on Form ID W-4 no longer reduce the wages that are taxed.',
     extraFaqs: [
       {
         question: 'What is the Idaho state income tax rate for 2026?',
@@ -708,6 +695,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     ],
     sources: [
       { label: 'Idaho State Tax Commission, Withholding', url: 'https://tax.idaho.gov/taxes/withholding/', publisher: 'Idaho State Tax Commission', note: 'A Guide to Idaho Income Tax Withholding (2026)' },
+      { label: 'USDA National Finance Center, Idaho State Income Tax Withholding', url: 'https://help.nfc.usda.gov/bulletins/2026/1786997961.htm', publisher: 'U.S. Department of Agriculture', note: 'The 2026 Idaho formula as the federal payroll office applies it' },
       { label: 'Idaho Department of Labor', url: 'https://www.labor.idaho.gov/', publisher: 'Idaho Department of Labor', note: 'Wage and hour rules; Idaho follows the federal minimum wage' },
     ],
   },
@@ -717,7 +705,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     slug: 'ohio-hourly-paycheck-calculator',
     allowances: {
       label: 'IT 4 exemptions',
-      help: 'Personal and dependent exemptions claimed on Ohio Form IT 4 ($2,400 deduction per exemption).',
+      help: 'Personal and dependent exemptions claimed on Ohio Form IT 4 ($650 a year per exemption).',
       defaultSingle: 1,
       defaultMarried: 2,
     },
@@ -727,12 +715,12 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     overtimeRule:
       'Ohio follows the federal FLSA overtime standard: 1.5× the regular hourly rate for all hours worked over 40 in a workweek.',
     stateTaxSummary:
-      'Ohio has one of the most worker-friendly state tax structures in the Midwest: the first $26,050 of Ohio taxable income is completely exempt (0% state tax), and effective in 2026 Ohio transitioned to a single flat 2.75% rate on all taxable income above $26,050. Note: most Ohio cities and villages also withhold a municipal income tax (typically 1.5% to 2.5%, such as 2.5% in Columbus, Cleveland, and Dayton, and 1.8% in Cincinnati).',
+      'Ohio charges a flat 2.75% on taxable income above $26,050 for 2026 and nothing on income up to that amount. Paychecks work differently: the withholding tables in force since August 1, 2026 take 1.6% from the first dollar, 2.99% on wages above $26,050 a year and 3.4% above $100,000, after $650 for each exemption on Form IT 4. What is withheld above the tax comes back as a refund. Note: most Ohio cities and villages also withhold a municipal income tax (typically 1.5% to 2.5%, such as 2.5% in Columbus, Cleveland, and Dayton, and 1.8% in Cincinnati).',
     extraFaqs: [
       {
-        question: 'Why is my Ohio state income tax $0 if I make under $26,050 a year?',
+        question: 'Why is Ohio tax withheld if I make under $26,050 a year?',
         answer:
-          'Ohio sets a 0% tax bracket on the first $26,050 of taxable income (after subtracting $2,400 per IT 4 exemption). Part-time workers and lower-wage earners often have zero Ohio state income tax withheld from their paychecks.',
+          'The withholding table starts at the first dollar, at 1.6% after $12.50 a week for each IT 4 exemption. On the tax return, taxable income up to $26,050 is not taxed at all, so a part-time or lower-wage worker can get the Ohio withholding back by filing an IT 1040.',
       },
       {
         question: 'Does this calculator include Ohio municipal (RITA / CCA) city income tax?',
@@ -741,7 +729,8 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
       },
     ],
     sources: [
-      { label: 'Ohio Department of Taxation, Employer Withholding', url: 'https://tax.ohio.gov/business/ohio-business-taxes/employer-withholding/employer-withholding', publisher: 'Ohio Department of Taxation', note: '2026 employer withholding tables' },
+      { label: 'Ohio Department of Taxation, Employer Withholding', url: 'https://tax.ohio.gov/business/ohio-business-taxes/employer-withholding/employer-withholding', publisher: 'Ohio Department of Taxation', note: 'Percentage method effective August 1, 2026' },
+      { label: 'USDA National Finance Center, Ohio State Income Tax Withholding', url: 'https://help.nfc.usda.gov/bulletins/2026/1786990318.htm', publisher: 'U.S. Department of Agriculture', note: 'The 2026 Ohio formula as the federal payroll office applies it' },
       { label: 'Ohio Department of Commerce, Minimum Wage', url: 'https://com.ohio.gov/divisions-and-programs/industrial-compliance/bureau-of-wage-and-hour-administration/minimum-wage', publisher: 'Ohio Department of Commerce', note: '2026 minimum wage' },
     ],
   },
@@ -761,12 +750,12 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     overtimeRule:
       'Virginia follows federal FLSA overtime rules: non-exempt employees earn 1.5× their regular hourly rate for hours worked over 40 in a workweek.',
     stateTaxSummary:
-      'Virginia uses four graduated income tax brackets that take effect quickly: 2% on the first $3,000 of taxable income, 3% on $3,000–$5,000, 5% on $5,000–$17,000, and 5.75% on all taxable income over $17,000. Before applying the brackets, employers subtract the Virginia standard deduction ($8,500 for Single, $17,000 for Married Filing Jointly) and $930 per VA-4 exemption.',
+      'Virginia uses four graduated income tax brackets that take effect quickly: 2% on the first $3,000 of taxable income, 3% on $3,000–$5,000, 5% on $5,000–$17,000, and 5.75% on all taxable income over $17,000. Before applying the brackets, employers subtract $8,750 a year and $930 per VA-4 exemption. The formula is the same for single and married employees; the $17,500 standard deduction of a married couple counts in full only on the tax return.',
     extraFaqs: [
       {
         question: 'Why does almost all full-time Virginia pay fall into the 5.75% bracket?',
         answer:
-          'Virginia’s top 5.75% bracket starts at just $17,000 of taxable income (unchanged for decades), though the standard deduction ($8,500 Single / $17,000 Married) shields a substantial portion of your wages before the brackets apply.',
+          'Virginia’s top 5.75% bracket starts at just $17,000 of taxable income (unchanged for decades), though the $8,750 deduction and $930 per exemption come off your wages before the brackets apply.',
       },
       {
         question: 'Do Northern Virginia cities or Richmond have a local income tax?',
@@ -775,7 +764,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
       },
     ],
     sources: [
-      { label: 'Virginia Tax, Withholding Tax', url: 'https://www.tax.virginia.gov/withholding-tax', publisher: 'Virginia Department of Taxation', note: 'Employer income tax withholding formula' },
+      { label: 'Virginia Tax, Income Tax Withholding Guide for Employers', url: 'https://www.tax.virginia.gov/sites/default/files/vatax-pdf/employer-withholding-instructions.pdf', publisher: 'Virginia Department of Taxation', note: 'Employer income tax withholding formula' },
       { label: 'Virginia DOLI, Minimum Wage', url: 'https://www.doli.virginia.gov/labor-law/minimum-wage/', publisher: 'Virginia Department of Labor and Industry', note: 'Virginia Minimum Wage Act' },
     ],
   },
@@ -795,12 +784,12 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     overtimeRule:
       'New Jersey requires 1.5× overtime pay for all hours worked over 40 in a workweek for non-exempt employees.',
     stateTaxSummary:
-      'New Jersey taxes wages progressively from 1.4% up to 10.75% (with no standard deduction, using $1,000 per NJ-W4 allowance). In addition, New Jersey paychecks include mandatory employee payroll deductions for Unemployment Insurance, Workforce Development, and Family Leave Insurance (SUI/FLI, totaling ~0.585% up to $44,800/$165,400 wage caps; TDI employee rate is 0% in 2026).',
+      'New Jersey taxes income progressively from 1.4% up to 10.75%. There is no standard deduction; each NJ-W4 allowance is worth $1,000. The withholding tables use slightly higher rates, starting at 1.5%, 2.0% and 3.9% for a single employee. Paychecks also include employee contributions: 0.425% for unemployment insurance and workforce funds on the first $44,800 of 2026 wages, and 0.19% for temporary disability plus 0.23% for family leave on the first $171,100.',
     extraFaqs: [
       {
         question: 'What are the NJ SUI / FLI / TDI deductions on my New Jersey paycheck?',
         answer:
-          'New Jersey employees contribute to the Unemployment Insurance & Workforce Development fund (0.425% on the first $44,800 of wages) and Family Leave Insurance (FLI, ~0.16% up to $165,400), which provides up to 12 weeks of paid family leave.',
+          'In 2026 New Jersey employees pay 0.425% of the first $44,800 of wages for unemployment insurance and workforce development (at most $190.40), 0.19% of the first $171,100 for Temporary Disability Insurance and 0.23% of the same wages for Family Leave Insurance, which provides up to 12 weeks of paid family leave.',
       },
       {
         question: 'What if I live in New Jersey and work in New York City?',
@@ -811,7 +800,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     sources: [
       { label: 'New Jersey Division of Taxation, Employer Payroll Tax (NJ-WT)', url: 'https://www.nj.gov/treasury/taxation/businesses/payroll/index.shtml', publisher: 'New Jersey Division of Taxation', note: 'Income tax withholding instructions' },
       { label: 'New Jersey Department of Labor, Wage and Hour Laws', url: 'https://www.nj.gov/labor/wageandhour/tools-resources/laws/wageandhourlaws.shtml', publisher: 'New Jersey Department of Labor & Workforce Development', note: '2026 minimum wage' },
-      { label: 'New Jersey myLeaveBenefits', url: 'https://www.nj.gov/labor/myleavebenefits/', publisher: 'New Jersey Department of Labor & Workforce Development', note: 'SUI, FLI and TDI employee rates' },
+      { label: 'New Jersey Department of Labor, Rate Information, Contributions, and Due Dates', url: 'https://www.nj.gov/labor/ea/employer-services/rate-info/', publisher: 'New Jersey Department of Labor & Workforce Development', note: '2026 worker rates and wage bases for unemployment, disability and family leave insurance' },
     ],
   },
   MA: {
@@ -820,9 +809,9 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     slug: 'massachusetts-hourly-paycheck-calculator',
     allowances: {
       label: 'M-4 exemptions',
-      help: 'Total exemptions claimed on Massachusetts Form M-4 ($4,400 personal + $1,000 per additional exemption).',
+      help: 'Total exemptions from Massachusetts Form M-4: $4,400 for the first and $1,000 for each further one. A spouse who does not work counts as 4.',
       defaultSingle: 1,
-      defaultMarried: 2,
+      defaultMarried: 5,
     },
     minimumWage: 15,
     minimumWageNote:
@@ -830,7 +819,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     overtimeRule:
       'Massachusetts requires 1.5× overtime pay for all hours worked over 40 in a workweek for non-exempt employees.',
     stateTaxSummary:
-      'Massachusetts levies a 5.00% flat state income tax on taxable wages (after subtracting M-4 personal exemptions of $4,400 Single / $8,800 Married, plus $1,000 per dependent and a deduction of up to $2,000 for FICA/PFML taxes paid), plus a 4% “Millionaires Tax” surtax on income above $1.08 million. Most employees also have ~0.46% deducted for Massachusetts Paid Family and Medical Leave (MA PFML) up to the $184,500 Social Security wage cap.',
+      'Massachusetts levies a 5.00% flat state income tax on taxable wages (after subtracting up to $2,000 of Social Security and Medicare tax, $4,400 for your own M-4 exemption and $1,000 for each further one), plus a 4% “Millionaires Tax” surtax on income above $1,107,750 in 2026. Form M-4 counts a spouse who is not employed as four exemptions. Most employees also have ~0.46% deducted for Massachusetts Paid Family and Medical Leave (MA PFML) up to the $184,500 Social Security wage cap.',
     extraFaqs: [
       {
         question: 'What is the MA PFML deduction on my Massachusetts paycheck?',
@@ -844,7 +833,8 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
       },
     ],
     sources: [
-      { label: 'Massachusetts DOR, Withholding Taxes on Wages (Circular M)', url: 'https://www.mass.gov/info-details/withholding-taxes-on-wages', publisher: 'Massachusetts Department of Revenue', note: '5.0% withholding tables' },
+      { label: 'Massachusetts DOR, Withholding Taxes on Wages (Circular M)', url: 'https://www.mass.gov/info-details/withholding-taxes-on-wages', publisher: 'Massachusetts Department of Revenue', note: 'Circular M, effective January 1, 2026' },
+      { label: 'USDA National Finance Center, Massachusetts State Income Tax Withholding', url: 'https://help.nfc.usda.gov/bulletins/2026/1769797447.htm', publisher: 'U.S. Department of Agriculture', note: 'The 2026 Massachusetts formula as the federal payroll office applies it' },
       { label: 'Massachusetts law about minimum wage', url: 'https://www.mass.gov/info-details/massachusetts-law-about-minimum-wage', publisher: 'Commonwealth of Massachusetts', note: 'Statewide minimum wage' },
       { label: 'Massachusetts Department of Family and Medical Leave', url: 'https://www.mass.gov/orgs/department-of-family-and-medical-leave', publisher: 'Commonwealth of Massachusetts', note: '2026 PFML contribution rates' },
     ],
@@ -865,21 +855,22 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     overtimeRule:
       'Maryland follows the 40-hour workweek rule: non-exempt employees earn 1.5× their regular hourly rate for all hours worked over 40 in a workweek.',
     stateTaxSummary:
-      'Every Maryland paycheck has two income taxes withheld: Maryland state income tax (graduated from 2.0% to 5.75%) AND a mandatory county/Baltimore City local income tax ranging from 2.25% to 3.20% (averaging ~3.05% statewide; Montgomery, Prince George’s, Baltimore County, Howard County, and Baltimore City all charge 3.20%). Both apply after subtracting the Maryland standard deduction ($2,800 Single / $5,600 Married) and $3,200 per MW507 exemption.',
+      'Every Maryland paycheck has two income taxes withheld: Maryland state income tax (withheld at 4.75% for most employees and up to 6.50% on very high wages) AND a mandatory county/Baltimore City local income tax ranging from 2.25% to 3.30%. Montgomery, Prince George’s, Baltimore County, Howard County, and Baltimore City all charge 3.20%; this calculator uses 3.05%, the average of the 2026 county rates. Both apply after subtracting the $3,400 Maryland standard deduction and $3,200 per MW507 exemption.',
     extraFaqs: [
       {
         question: 'Why is Maryland withholding roughly 7.5% to 8% of my paycheck?',
         answer:
-          'Unlike most states, Maryland requires employers to withhold both the state income tax (mostly 4.75% for middle-income earners) and your county/city local income tax (up to 3.20% in major counties and Baltimore City) together in a single combined state/local tax line on your pay stub.',
+          'Unlike most states, Maryland requires employers to withhold both the state income tax (mostly 4.75% for middle-income earners) and your county/city local income tax (3.20% in the largest counties and Baltimore City) together in a single combined state/local tax line on your pay stub.',
       },
       {
         question: 'Which Maryland counties have the lowest and highest local income tax rates?',
         answer:
-          'Worcester County (2.25%) and Talbot County (2.40%) have the lowest local rates, while Baltimore City, Baltimore County, Montgomery County, Prince George’s County, Howard County, Cecil County, St. Mary’s County, and Wicomico County are at the 3.20% maximum.',
+          'In the 2026 withholding tables Worcester County (2.25%) and Talbot County (2.40%) have the lowest rates. Dorchester and Kent counties have the highest at 3.30%. Baltimore City and Baltimore, Montgomery, Prince George’s, Howard, St. Mary’s and Wicomico counties are at 3.20%, and Anne Arundel and Frederick use graduated rates.',
       },
     ],
     sources: [
       { label: 'Comptroller of Maryland, Employer Withholding', url: 'https://www.marylandtaxes.gov/business/income/withholding/index.php', publisher: 'Comptroller of Maryland', note: '2026 withholding guide, Form MW507 and county rates' },
+      { label: 'USDA National Finance Center, Maryland State Income Tax Withholding', url: 'https://help.nfc.usda.gov/bulletins/2026/1783003892.htm', publisher: 'U.S. Department of Agriculture', note: 'The 2026 Maryland formula as the federal payroll office applies it' },
       { label: 'Maryland Department of Labor, Wage and Hour Facts', url: 'https://labor.maryland.gov/labor/wages/wagehrfacts.shtml', publisher: 'Maryland Department of Labor', note: 'Minimum wage and overtime law' },
     ],
   },
@@ -889,9 +880,9 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     slug: 'minnesota-hourly-paycheck-calculator',
     allowances: {
       label: 'W-4MN allowances',
-      help: 'Withholding allowances claimed on Minnesota Form W-4MN ($5,200 deduction per allowance).',
-      defaultSingle: 0,
-      defaultMarried: 0,
+      help: 'Allowances from Minnesota Form W-4MN, $5,300 each. A single person with one job normally has 2, a married person whose spouse does not work 3.',
+      defaultSingle: 2,
+      defaultMarried: 3,
     },
     minimumWage: 11.41,
     minimumWageNote:
@@ -899,7 +890,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     overtimeRule:
       'Minnesota requires 1.5× overtime pay for hours worked over 48 in a workweek under state law, or over 40 hours in a workweek for employers covered by the federal FLSA (which covers nearly all businesses).',
     stateTaxSummary:
-      'Minnesota taxes wages across four progressive brackets: 5.35%, 6.80%, 7.85%, and 9.85%, after subtracting the Minnesota standard deduction ($14,950 Single / $29,900 Married Filing Jointly) and $5,200 per W-4MN allowance. Starting January 1, 2026, Minnesota employers also withhold up to 0.44% of wages (50% of the 0.88% total premium, up to the $184,500 Social Security cap) for the new Minnesota Paid Leave program.',
+      'Minnesota taxes wages across four progressive brackets: 5.35%, 6.80%, 7.85%, and 9.85%, after subtracting $5,300 for each W-4MN allowance. The first $4,700 a year after allowances is not taxed ($14,700 on the married table). A single employee with one job claims two allowances, so about the first $15,300 of wages is free of Minnesota tax. Starting January 1, 2026, Minnesota employers also withhold up to 0.44% of wages (50% of the 0.88% total premium, up to the $184,500 Social Security cap) for the new Minnesota Paid Leave program.',
     extraFaqs: [
       {
         question: 'What is the new 2026 Minnesota Paid Leave deduction on my paycheck?',
@@ -928,7 +919,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     overtimeRule:
       'Missouri follows federal FLSA overtime rules: non-exempt employees earn 1.5× their regular hourly rate for all hours worked over 40 in a workweek.',
     stateTaxSummary:
-      'Missouri uses graduated income tax brackets topping out at 4.70% in 2026 (down from 4.80% under legislative rate reductions), with the first $1,313 of taxable income exempt and the federal-aligned standard deduction ($16,100 Single / $32,200 Married Filing Jointly) subtracted first. Note: employees who live or work in Kansas City or the City of St. Louis also have a 1.0% local city earnings tax withheld.',
+      'Missouri uses graduated income tax brackets topping out at 4.70% in 2026 (down from 4.80% under legislative rate reductions), with the first $1,348 of taxable income exempt and the federal-aligned standard deduction ($16,100 Single / $32,200 Married Filing Jointly) subtracted first. Note: employees who live or work in Kansas City or the City of St. Louis also have a 1.0% local city earnings tax withheld.',
     extraFaqs: [
       {
         question: 'Did Missouri’s minimum wage increase to $15.00 in 2026?',
@@ -943,6 +934,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     ],
     sources: [
       { label: 'Missouri Department of Revenue, Withholding Tax', url: 'https://dor.mo.gov/taxation/business/tax-types/withholding/', publisher: 'Missouri Department of Revenue', note: '2026 Employer\'s Tax Guide and withholding formula' },
+      { label: 'USDA National Finance Center, Missouri State Income Tax Withholding', url: 'https://help.nfc.usda.gov/bulletins/2026/1773783048.htm', publisher: 'U.S. Department of Agriculture', note: 'The 2026 Missouri formula as the federal payroll office applies it' },
       { label: 'Missouri Department of Labor, Minimum Wage', url: 'https://labor.mo.gov/dls/minimum-wage', publisher: 'Missouri Department of Labor and Industrial Relations', note: '2026 minimum wage' },
     ],
   },
@@ -952,7 +944,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     slug: 'wisconsin-hourly-paycheck-calculator',
     allowances: {
       label: 'WT-4 exemptions',
-      help: 'Total personal and dependent exemptions claimed on Wisconsin Form WT-4 ($700 deduction per exemption).',
+      help: 'Total personal and dependent exemptions claimed on Wisconsin Form WT-4 ($400 deduction per exemption).',
       defaultSingle: 1,
       defaultMarried: 2,
     },
@@ -962,12 +954,12 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     overtimeRule:
       'Wisconsin requires 1.5× overtime pay for all hours worked over 40 in a workweek for non-exempt employees.',
     stateTaxSummary:
-      'Wisconsin taxes wages across four graduated brackets: 3.50%, 4.40%, 5.30%, and 7.65%. Before applying the brackets, Wisconsin uses a sliding-scale standard deduction ($13,560 for Single filers and $25,080 for Married Filing Jointly, which phases out gradually as income rises) plus $700 per exemption claimed on Form WT-4.',
+      'Wisconsin withholds across four brackets: 3.54%, 4.65%, 5.30%, and 7.65%. The withholding tables date from January 2022 and are still in force, so they are a little higher than the rates on the 2026 tax return. Before the brackets, employers subtract a sliding deduction of up to $6,702 a year for single employees and $9,461 for married ones, plus $400 per exemption claimed on Form WT-4.',
     extraFaqs: [
       {
         question: 'Why does Wisconsin’s standard deduction shrink as my hourly wage goes up?',
         answer:
-          'Wisconsin uses a sliding-scale standard deduction designed to target tax relief to low- and middle-income workers. Once your annual wages pass ~$19,530 (Single) or ~$28,150 (Married), the standard deduction phases out by 12% to 19.778% of the excess income until it reaches $0 for higher earners.',
+          'Wisconsin uses a sliding-scale standard deduction designed to target tax relief to low- and middle-income workers. In the withholding tables it starts to shrink at $17,780 of annual wages for a single employee, by 12 cents per dollar, and at $25,727 for a married one, by 20 cents per dollar. It is gone at a little over $73,000.',
       },
       {
         question: 'Do Milwaukee or Madison have a local city income tax?',
@@ -976,7 +968,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
       },
     ],
     sources: [
-      { label: 'Wisconsin Department of Revenue, Withholding Tax (Publication W-166)', url: 'https://www.revenue.wi.gov/Pages/Withholding/home.aspx', publisher: 'Wisconsin Department of Revenue', note: 'Withholding Tax Guide, Alternate Method A' },
+      { label: 'Wisconsin Department of Revenue, Withholding Tax (Publication W-166)', url: 'https://www.revenue.wi.gov/DOR%20Publications/pb166.pdf', publisher: 'Wisconsin Department of Revenue', note: 'Withholding Tax Guide, January 2026; tables in force since January 1, 2022' },
       { label: 'Wisconsin DWD, Minimum Wage', url: 'https://dwd.wisconsin.gov/er/laborstandards/minimumwage.htm', publisher: 'Wisconsin Department of Workforce Development', note: 'Minimum wage and overtime' },
     ],
   },
@@ -985,8 +977,8 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     name: 'Oregon',
     slug: 'oregon-hourly-paycheck-calculator',
     allowances: {
-      label: 'OR-W-4 allowances ($256 credit/ea)',
-      help: 'Total allowances from Oregon Form OR-W-4 ($256 annual personal exemption credit per allowance).',
+      label: 'OR-W-4 allowances ($263 credit/ea)',
+      help: 'Total allowances from Oregon Form OR-W-4 ($263 annual personal exemption credit per allowance).',
       defaultSingle: 1,
       defaultMarried: 2,
     },
@@ -996,12 +988,12 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     overtimeRule:
       'Oregon requires 1.5× overtime pay for hours worked over 40 in a workweek (and has special daily/weekly overtime rules for manufacturing, cannery, and agricultural workers).',
     stateTaxSummary:
-      'Oregon has no state sales tax, so it relies heavily on state income tax: rates start at 4.75%, 6.75%, and 8.75% (applying to taxable income above ~$11,050 Single) and reach 9.90% above $125,000. On top of income tax, Oregon deducts 0.60% for Paid Leave Oregon (up to $184,500) and 0.10% for the Statewide Transit Tax (STT). Note: Oregon lets you deduct up to $8,500 of your federal income tax before computing Oregon tax.',
+      'Oregon has no state sales tax, so it relies heavily on state income tax: rates start at 4.75%, 6.75%, and 8.75% (applying to taxable income above $11,400 Single) and reach 9.90% above $125,000. On top of income tax, Oregon deducts 0.60% for Paid Leave Oregon (up to $184,500) and 0.10% for the Statewide Transit Tax (STT). Note: Oregon lets you deduct up to $8,750 of your federal income tax before computing Oregon tax.',
     extraFaqs: [
       {
         question: 'Why is Oregon paycheck withholding higher than in most other states?',
         answer:
-          'Because Oregon has no general sales tax, its 8.75% income tax bracket kicks in at just $11,050 of taxable income for single filers ($22,100 married). However, Oregon allows a unique "federal tax subtraction" of up to $8,500 of federal income tax paid, which reduces the wages subject to Oregon tax.',
+          'Because Oregon has no general sales tax, its 8.75% income tax bracket kicks in at just $11,400 of taxable income for single filers ($22,800 married). However, Oregon allows a unique "federal tax subtraction" of up to $8,750 of federal income tax paid, which reduces the wages subject to Oregon tax.',
       },
       {
         question: 'What are Paid Leave Oregon and the Statewide Transit Tax (STT)?',
@@ -1010,7 +1002,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
       },
     ],
     sources: [
-      { label: 'Oregon Department of Revenue, Withholding and Payroll Tax', url: 'https://www.oregon.gov/dor/programs/businesses/Pages/withholding-and-payroll-tax.aspx', publisher: 'Oregon Department of Revenue', note: '2026 Oregon withholding tax formulas' },
+      { label: 'Oregon Department of Revenue, Oregon Withholding Tax Formulas (150-206-436)', url: 'https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf', publisher: 'Oregon Department of Revenue', note: '2026 Oregon withholding tax formulas' },
       { label: 'Paid Leave Oregon', url: 'https://paidleave.oregon.gov/', publisher: 'Oregon Employment Department', note: '0.60% employee contribution rate' },
       { label: 'Oregon BOLI, Minimum Wage', url: 'https://www.oregon.gov/boli/workers/pages/minimum-wage.aspx', publisher: 'Oregon Bureau of Labor and Industries', note: 'Regional minimum wage rates' },
     ],
@@ -1021,9 +1013,9 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     slug: 'south-carolina-hourly-paycheck-calculator',
     allowances: {
       label: 'SC W-4 allowances',
-      help: 'Total allowances claimed on South Carolina Form SC W-4 ($4,860 deduction per allowance).',
-      defaultSingle: 1,
-      defaultMarried: 2,
+      help: 'Allowances from South Carolina Form SC W-4, $5,000 each. A single person with one job normally has 2, a married person whose spouse does not work 3.',
+      defaultSingle: 2,
+      defaultMarried: 3,
     },
     minimumWage: 7.25,
     minimumWageNote:
@@ -1031,12 +1023,12 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
     overtimeRule:
       'South Carolina follows federal FLSA overtime rules: non-exempt employees earn 1.5× their regular hourly rate for all hours worked over 40 in a workweek.',
     stateTaxSummary:
-      'South Carolina simplified its income tax into three brackets: 0% on the first $3,560 of taxable income, 3.0% on $3,560 to $17,830, and 6.0% on taxable income over $17,830 (reduced from 7.0% under the Comprehensive Tax Cut Act). If you claim 1 or more allowances on Form SC W-4, your employer subtracts a standard deduction (10% of gross wages up to $7,130) plus $4,860 per allowance.',
+      'South Carolina paychecks in 2026 are withheld in three brackets: 0% on the first $3,640 of taxable wages, 3.0% on $3,640 to $18,230, and 6.0% above that. If you claim 1 or more allowances on Form SC W-4, your employer first subtracts 10% of gross wages up to $7,500, plus $5,000 per allowance. A law signed in March 2026 (H. 4216) cut the tax itself to 1.99% and 5.21% for the whole year, but the 2026 withholding tables were not changed, so the difference is settled on your tax return.',
     extraFaqs: [
       {
         question: 'What is South Carolina’s top income tax rate in 2026?',
         answer:
-          'Under South Carolina’s phased tax reduction law (Senate Bill 1087), the top individual income tax bracket dropped from 7.0% down to 6.0% (after 6.2% in 2024), with the first $3,560 of taxable income taxed at 0% and the middle bracket at 3.0%.',
+          'On the tax return it is 5.21%: H. 4216 replaced the old brackets with 1.99% on the first $30,000 of taxable income and 5.21% above, retroactive to January 1, 2026. Paychecks still use the withholding tables issued in November 2025, with a top rate of 6.0%. The new rates reach withholding in January 2027.',
       },
       {
         question: 'Do Charleston, Columbia, or Greenville have a local city income tax?',
@@ -1045,7 +1037,7 @@ export const STATE_PAYCHECK_PAGES: Record<StateCode, StatePaycheckPage> = {
       },
     ],
     sources: [
-      { label: 'South Carolina Department of Revenue, Withholding (WH-1603F)', url: 'https://dor.sc.gov/tax/withholding', publisher: 'South Carolina Department of Revenue', note: '2026 withholding tax formula' },
+      { label: 'South Carolina Department of Revenue, Withholding (WH-1603F)', url: 'https://dor.sc.gov/sites/dor/files/forms/WH1603F_2026.pdf', publisher: 'South Carolina Department of Revenue', note: '2026 withholding tax formula' },
       { label: 'South Carolina LLR, Wages', url: 'https://llr.sc.gov/wage/', publisher: 'South Carolina Department of Labor, Licensing and Regulation', note: 'South Carolina has no state minimum wage law; the federal rate applies' },
     ],
   },

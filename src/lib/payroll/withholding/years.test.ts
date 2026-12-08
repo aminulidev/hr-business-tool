@@ -162,14 +162,14 @@ describe('choosing the year', () => {
     expect(ca.title).toBe('2027 preview.');
     expect(ca.sentences.join(' ')).toContain('Rev. Proc. 2026-35');
     expect(ca.sentences.join(' ')).toContain('draft');
-    expect(ca.sentences).toContain('California had not published 2027 withholding figures as of November 17, 2026, so the California lines use 2026 rules.');
+    expect(ca.sentences).toContain('The 2027 withholding figures of California are not in the calculator yet, so the California lines use 2026 rules.');
     expect(ca.sources.map((s) => s.url)).toContain('https://www.irs.gov/pub/irs-drop/rp-26-35.pdf');
     expect(stateRulesYear(2027, 'CA')).toBe(2026);
 
     // No state lines (Texas, the generic options): nothing is carried over, the federal draft note remains
     for (const [state, name, lines] of [['TX', 'Texas', false], ['none', null, false], ['other', null, true]] as const) {
       const note = taxYearNote(2027, state, name, lines)!;
-      expect(note.sentences.join(' ')).not.toContain('had not published');
+      expect(note.sentences.join(' ')).not.toContain('not in the calculator yet');
       expect(note.sentences.join(' ')).toContain('draft');
     }
     expect(stateRulesYear(2027, 'none')).toBe(2027);
