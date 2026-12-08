@@ -10,8 +10,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'payroll-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'Federal and state withholding computed by the shared 2026 payroll engine, and the employer-cost view (FICA match, FUTA, state unemployment at the new-employer rate, paid-leave employer shares) by employer-cost-2026.ts; both are covered by hand-computed golden tests.',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'Federal and state withholding computed by the shared 2026 payroll engine (state formulas checked on December 8, 2026), and the employer-cost view (FICA match, FUTA, state unemployment at the new-employer rate, paid-leave employer shares) by employer-cost-2026.ts; both are covered by hand-computed golden tests.',
     title: 'Payroll & Paycheck Calculator',
     metaTitle: 'Payroll & Salary Tax Calculator 2026: Take-Home Pay',
     shortDescription:
@@ -266,8 +266,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'Federal and state withholding computed by the shared 2026 payroll engine, and the employer-cost view (FICA match, FUTA, state unemployment at the new-employer rate, paid-leave employer shares) by employer-cost-2026.ts; both are covered by hand-computed golden tests.',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'Federal and state withholding computed by the shared 2026 payroll engine (state formulas checked on December 8, 2026), and the employer-cost view (FICA match, FUTA, state unemployment at the new-employer rate, paid-leave employer shares) by employer-cost-2026.ts; both are covered by hand-computed golden tests.',
     title: 'Hourly Paycheck Calculator',
     metaTitle: 'Free Hourly Paycheck Calculator 2026 — Take-Home Pay After Taxes',
     shortDescription:
@@ -297,8 +297,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'california-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'California Hourly Paycheck Calculator',
     metaTitle: 'California Hourly Paycheck Calculator 2026 — Take-Home Pay After Taxes',
     shortDescription:
@@ -321,8 +321,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'texas-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Texas Hourly Paycheck Calculator',
     metaTitle: 'Texas Hourly Paycheck Calculator 2026 — Take-Home Pay After Taxes',
     shortDescription:
@@ -345,8 +345,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'florida-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Florida Hourly Paycheck Calculator',
     metaTitle: 'Florida Hourly Paycheck Calculator 2026 — Take-Home Pay After Taxes',
     shortDescription:
@@ -369,8 +369,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'new-york-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'New York Hourly Paycheck Calculator',
     metaTitle: 'New York Hourly Paycheck Calculator 2026 — Take-Home Pay After Taxes',
     shortDescription:
@@ -393,8 +393,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'illinois-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Illinois Hourly Paycheck Calculator',
     metaTitle: 'Illinois Hourly Paycheck Calculator 2026 — Take-Home Pay After Taxes',
     shortDescription:
@@ -417,8 +417,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'washington-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Washington Hourly Paycheck Calculator',
     metaTitle: 'Washington Hourly Paycheck Calculator 2026 — No State Tax + WA Cares & PFML',
     shortDescription:
@@ -441,8 +441,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'tennessee-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Tennessee Hourly Paycheck Calculator',
     metaTitle: 'Tennessee Hourly Paycheck Calculator 2026 — Take-Home Pay (0% State Tax)',
     shortDescription:
@@ -465,8 +465,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'nevada-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Nevada Hourly Paycheck Calculator',
     metaTitle: 'Nevada Hourly Paycheck Calculator 2026 — Take-Home Pay (0% State Tax)',
     shortDescription:
@@ -489,8 +489,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'pennsylvania-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Pennsylvania Hourly Paycheck Calculator',
     metaTitle: 'Pennsylvania Hourly Paycheck Calculator 2026 — 3.07% State Tax & PA UC',
     shortDescription:
@@ -513,8 +513,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'north-carolina-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'North Carolina Hourly Paycheck Calculator',
     metaTitle: 'North Carolina Hourly Paycheck Calculator 2026 — 3.99% Flat State Tax',
     shortDescription:
@@ -537,14 +537,14 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'georgia-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Georgia Hourly Paycheck Calculator',
     metaTitle: 'Georgia Hourly Paycheck Calculator 2026 — 4.99% Flat State Tax',
     shortDescription:
       'Take-home pay for hourly workers in Georgia using 2026 federal withholding and the 4.99% flat Georgia state income tax.',
     metaDescription:
-      'Free Georgia hourly paycheck calculator for 2026. Calculate net take-home pay after federal tax, FICA, and the 4.99% flat Georgia state tax ($12,000 Single / $24,000 Married standard deduction).',
+      'Free Georgia hourly paycheck calculator for 2026. Calculate net take-home pay after federal tax, FICA, and the 4.99% flat Georgia state tax ($15,000 Single / $30,000 Married standard deduction).',
     keywords: [
       'georgia hourly paycheck calculator',
       'georgia paycheck calculator',
@@ -561,8 +561,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'michigan-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Michigan Hourly Paycheck Calculator',
     metaTitle: 'Michigan Hourly Paycheck Calculator 2026 — 4.25% State Tax ($13.73 Min Wage)',
     shortDescription:
@@ -585,8 +585,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'indiana-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Indiana Hourly Paycheck Calculator',
     metaTitle: 'Indiana Hourly Paycheck Calculator 2026 — 2.95% Flat State Tax',
     shortDescription:
@@ -609,8 +609,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'arizona-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Arizona Hourly Paycheck Calculator',
     metaTitle: 'Arizona Hourly Paycheck Calculator 2026 — 2.5% Flat Tax ($15.15 Min Wage)',
     shortDescription:
@@ -633,8 +633,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'colorado-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Colorado Hourly Paycheck Calculator',
     metaTitle: 'Colorado Hourly Paycheck Calculator 2026 — 4.40% Tax & CO FAMLI ($15.16 Min)',
     shortDescription:
@@ -657,8 +657,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'utah-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Utah Hourly Paycheck Calculator',
     metaTitle: 'Utah Hourly Paycheck Calculator 2026 — 4.45% Flat Tax & Credit',
     shortDescription:
@@ -681,14 +681,14 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'kentucky-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Kentucky Hourly Paycheck Calculator',
     metaTitle: 'Kentucky Hourly Paycheck Calculator 2026 — 3.50% Flat State Tax',
     shortDescription:
       'Take-home pay for hourly workers in Kentucky using 2026 federal withholding and the reduced 3.50% flat Kentucky state income tax.',
     metaDescription:
-      'Free Kentucky hourly paycheck calculator for 2026. Calculate net take-home pay after federal tax, FICA, and the reduced 3.50% flat Kentucky state income tax ($3,270 standard deduction).',
+      'Free Kentucky hourly paycheck calculator for 2026. Calculate net take-home pay after federal tax, FICA, and the reduced 3.50% flat Kentucky state income tax ($3,360 standard deduction).',
     keywords: [
       'kentucky hourly paycheck calculator',
       'kentucky paycheck calculator',
@@ -705,14 +705,14 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'louisiana-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Louisiana Hourly Paycheck Calculator',
     metaTitle: 'Louisiana Hourly Paycheck Calculator 2026 — 3.00% Flat State Tax',
     shortDescription:
       'Take-home pay for hourly workers in Louisiana using 2026 federal withholding and the 3.00% flat Louisiana state income tax.',
     metaDescription:
-      'Free Louisiana hourly paycheck calculator for 2026. Enter your hourly wage and hours to see net take-home pay after federal tax, FICA, and the 3.00% flat LA state tax ($12,500 standard deduction).',
+      'Free Louisiana hourly paycheck calculator for 2026. Enter your hourly wage and hours to see net take-home pay after federal tax, FICA, and the 3.00% flat LA state tax ($12,875 standard deduction).',
     keywords: [
       'louisiana hourly paycheck calculator',
       'louisiana paycheck calculator',
@@ -729,8 +729,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'iowa-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Iowa Hourly Paycheck Calculator',
     metaTitle: 'Iowa Hourly Paycheck Calculator 2026 — 3.80% Flat State Tax',
     shortDescription:
@@ -753,8 +753,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'idaho-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Idaho Hourly Paycheck Calculator',
     metaTitle: 'Idaho Hourly Paycheck Calculator 2026 — 5.30% Flat State Tax',
     shortDescription:
@@ -777,14 +777,14 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'ohio-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Ohio Hourly Paycheck Calculator',
-    metaTitle: 'Ohio Hourly Paycheck Calculator 2026 — 0% Up to $26,050 & 2.75% Flat Rate',
+    metaTitle: 'Ohio Hourly Paycheck Calculator 2026 — Take-Home Pay After Tax',
     shortDescription:
-      'Take-home pay for hourly workers in Ohio using 2026 federal withholding and Ohio state tax (0% up to $26,050, 2.75% above).',
+      'Take-home pay for hourly workers in Ohio using 2026 federal withholding and the Ohio withholding tables of August 2026.',
     metaDescription:
-      'Free Ohio hourly paycheck calculator for 2026. Enter your hourly wage ($11.00+ min wage) and hours to see net take-home pay with 0% Ohio state tax up to $26,050 and 2.75% above.',
+      'Free Ohio hourly paycheck calculator for 2026. Enter your hourly wage ($11.00+ min wage) and hours to see net take-home pay after federal tax, FICA and Ohio tax under the August 2026 withholding tables.',
     keywords: [
       'ohio hourly paycheck calculator',
       'ohio paycheck calculator',
@@ -801,14 +801,14 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'virginia-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Virginia Hourly Paycheck Calculator',
     metaTitle: 'Virginia Hourly Paycheck Calculator 2026 — VA-4 & $12.77 Min Wage',
     shortDescription:
       'Take-home pay for hourly workers in Virginia using 2026 federal withholding and Virginia state tax brackets (2% to 5.75%).',
     metaDescription:
-      'Free Virginia hourly paycheck calculator for 2026. Enter your hourly wage ($12.77+ min wage) and hours to see take-home pay after federal tax, FICA, and Virginia state tax ($8,500/$17,000 standard deduction).',
+      'Free Virginia hourly paycheck calculator for 2026. Enter your hourly wage ($12.77+ min wage) and hours to see take-home pay after federal tax, FICA, and Virginia state tax (2% to 5.75%).',
     keywords: [
       'virginia hourly paycheck calculator',
       'virginia paycheck calculator',
@@ -825,14 +825,14 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'new-jersey-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'New Jersey Hourly Paycheck Calculator',
-    metaTitle: 'New Jersey Hourly Paycheck Calculator 2026 — NJ Tax & SUI/FLI ($15.92 Min)',
+    metaTitle: 'New Jersey Hourly Paycheck Calculator 2026 — NJ Tax, TDI & FLI ($15.92 Min)',
     shortDescription:
-      'Take-home pay for hourly workers in New Jersey using 2026 federal withholding, NJ graduated state tax, and NJ SUI/FLI.',
+      'Take-home pay for hourly workers in New Jersey using 2026 federal withholding, NJ graduated state tax, and NJ unemployment, disability and family leave contributions.',
     metaDescription:
-      'Free New Jersey hourly paycheck calculator for 2026. Enter your hourly wage ($15.92+ min wage) and hours to see net take-home pay after federal tax, NJ state tax, and NJ SUI/FLI payroll deductions.',
+      'Free New Jersey hourly paycheck calculator for 2026. Enter your hourly wage ($15.92+ min wage) and hours to see net take-home pay after federal tax, NJ state tax, and NJ unemployment, disability (TDI) and family leave (FLI) deductions.',
     keywords: [
       'new jersey hourly paycheck calculator',
       'new jersey paycheck calculator',
@@ -849,8 +849,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'massachusetts-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Massachusetts Hourly Paycheck Calculator',
     metaTitle: 'Massachusetts Hourly Paycheck Calculator 2026 — 5.0% Tax & MA PFML',
     shortDescription:
@@ -873,8 +873,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'maryland-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Maryland Hourly Paycheck Calculator',
     metaTitle: 'Maryland Hourly Paycheck Calculator 2026 — State + County Local Tax',
     shortDescription:
@@ -897,8 +897,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'minnesota-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Minnesota Hourly Paycheck Calculator',
     metaTitle: 'Minnesota Hourly Paycheck Calculator 2026 — MN Tax & New Paid Leave (0.44%)',
     shortDescription:
@@ -921,8 +921,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'missouri-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Missouri Hourly Paycheck Calculator',
     metaTitle: 'Missouri Hourly Paycheck Calculator 2026 — $15.00 Min Wage & 4.70% Top Rate',
     shortDescription:
@@ -945,14 +945,14 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'wisconsin-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Wisconsin Hourly Paycheck Calculator',
     metaTitle: 'Wisconsin Hourly Paycheck Calculator 2026 — WI Tax & Sliding Deduction',
     shortDescription:
       'Take-home pay for hourly workers in Wisconsin using 2026 federal withholding and Wisconsin graduated tax with sliding-scale deduction.',
     metaDescription:
-      'Free Wisconsin hourly paycheck calculator for 2026. Calculate net take-home pay after federal tax, FICA, and Wisconsin state tax (3.50% to 7.65% brackets with sliding-scale standard deduction).',
+      'Free Wisconsin hourly paycheck calculator for 2026. Calculate net take-home pay after federal tax, FICA, and Wisconsin state tax (3.54% to 7.65% withholding brackets with a sliding deduction).',
     keywords: [
       'wisconsin hourly paycheck calculator',
       'wisconsin paycheck calculator',
@@ -969,8 +969,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'oregon-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'Oregon Hourly Paycheck Calculator',
     metaTitle: 'Oregon Hourly Paycheck Calculator 2026 — OR Tax, Paid Leave & Transit Tax',
     shortDescription:
@@ -993,8 +993,8 @@ export const payrollTaxesCalculators = defineCalculators([
   {
     slug: 'south-carolina-hourly-paycheck-calculator',
     status: 'published',
-    lastReviewed: '2026-11-06',
-    reviewNotes: 'State withholding verified by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
+    lastReviewed: '2026-12-08',
+    reviewNotes: 'State withholding checked on December 8, 2026 against the 2026 formula of the state or its restatement by the federal payroll office (USDA National Finance Center), and covered by the payroll engine tests; worked examples, benchmark tables and the employer-cost section (new-employer SUI rate, FUTA, paid-leave employer share) are generated from the same engines (state-pages.test.ts, employer-cost-2026.test.ts).',
     title: 'South Carolina Hourly Paycheck Calculator',
     metaTitle: 'South Carolina Hourly Paycheck Calculator 2026 — SC W-4 & 6.0% Top Bracket',
     shortDescription:
@@ -1133,9 +1133,9 @@ export const payrollTaxesCalculators = defineCalculators([
     title: 'State Tax Calculator',
     metaTitle: 'State Tax Calculator 2026: Income Tax by State, Compared',
     shortDescription:
-      "See what a state takes from your wages in 2026: income tax for 40 states under each state's own withholding rules, the nine states with no tax on wages, and any two compared side by side.",
+      "See what a state takes from your wages in 2026: income tax for 41 states under each state's own withholding rules, the nine states with no tax on wages, and any two compared side by side.",
     metaDescription:
-      'State income tax calculator for 2026: see the tax on your wages in 49 states, the effective rate, and how two states compare, such as California and Texas.',
+      'State income tax calculator for 2026: see the tax on your wages in 50 states, the effective rate, and how two states compare, such as California and Texas.',
     keywords: [
       'state tax calculator',
       'state income tax calculator',

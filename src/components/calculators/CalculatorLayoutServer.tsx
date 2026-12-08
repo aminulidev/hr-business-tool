@@ -359,6 +359,8 @@ export default function CalculatorLayoutServer({
             if (/Department of Labor/i.test(p)) return 'DOL';
             if (/Code of Federal Regulations/i.test(p)) return 'CFR';
             if (/Office of Personnel Management/i.test(p)) return 'OPM';
+            if (/^Oregon Department of Consumer/i.test(p)) return 'Oregon DCBS';
+            if (/^Texas Department of Insurance/i.test(p)) return 'Texas TDI';
             if (/Bureau of Labor Statistics/i.test(p)) return 'BLS';
             return p.split(',')[0];
           }),

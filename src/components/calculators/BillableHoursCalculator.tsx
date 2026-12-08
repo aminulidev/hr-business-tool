@@ -1,256 +1,182 @@
 'use client';
 
-import { useState } from 'react';
-import { motion } from '@/components/motion';
-import { Hourglass } from 'lucide-react';
-import TryExample from './TryExample';
-import { BarChart as RechartsBarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip as RechartsTooltip, Cell } from 'recharts';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import ComparePanel, { CompareRow } from './ComparePanel';
-import { useCalcHistory } from '@/hooks/useCalcHistory';
-import CalcHistoryPanel from './CalcHistoryPanel';
-import { formatCurrency, formatPercent } from '@/lib/utils';
+/** Billable hours: time entries in billing increments, utilization, and a yearly target. The math is in src/lib/time/billable.ts. */
 
-interface BhSnap { totalHours: number; billableHours: number; utilizationRate: number; billableRevenue: number; label: string; }
+import { useMemo, useState } from 'react';
+import { Gauge, ListPlus, Target } from 'lucide-react';
+import CalcHistoryPanel from './CalcHistoryPanel';
+import { Actions, Field, Headline, Kpi, ModeTabs, Note, Result, Th, int, pct, usd } from './suite-ui';
+import { SelectField, hoursText, pos } from './premium-ui';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { useCalcHistory } from '@/hooks/useCalcHistory';
+import { useSearchParam } from '@/hooks/useSearchParam';
+import { CLIO_2025, INCREMENTS, billEntries, billableTarget, computeUtilization, type Period } from '@/lib/time/billable';
+
+type Mode = 'entries' | 'utilization' | 'target';
+const MODES: { value: Mode; label: string; short: string }[] = [
+  { value: 'entries', label: 'Time entries', short: 'Entries' },
+  { value: 'utilization', label: 'Utilization rate', short: 'Utilization' },
+  { value: 'target', label: 'Yearly target', short: 'Target' },
+];
+const ICONS = { entries: ListPlus, utilization: Gauge, target: Target };
+const isMode = (m: string | null | undefined): m is Mode => MODES.some((x) => x.value === m);
+
+const INCREMENT_OPTIONS = INCREMENTS.map((i) => ({ value: String(i), label: i === 1 ? 'Exact minutes' : `${i} minutes (${hoursText(i / 60)} hour)` }));
+const PERIODS = [{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }];
+const toPeriod = (p: string): Period => (p === 'month' || p === 'year' ? p : 'week');
+
+// totalHours, nonBillableHours, billingRate and period are the names of the older calculator, so saved entries still load
+const DEFAULTS = {
+  mode: 'entries', billingRate: '250',
+  log: '4 email to client\n17 phone call\n1:10 draft agreement\n35 research\n8 review changes', increment: '6',
+  totalHours: '40', nonBillableHours: '12', period: 'week', weeks: '48', collected: '100',
+  target: '1800', vacation: '15', holidays: '10', utilization: '75',
+};
+const EXAMPLE: Partial<typeof DEFAULTS> = {
+  billingRate: '180', log: '9 kickoff call\n2h 20m site audit\n22 status email\n1:35 report\n3 reply to question', increment: '15',
+  totalHours: '45', nonBillableHours: '16', weeks: '46', collected: '92', target: '1500', vacation: '20', holidays: '10', utilization: '70',
+};
+type Inputs = typeof DEFAULTS;
 
 export default function BillableHoursCalculator() {
-  const [totalHours, setTotalHours] = useState('40');
-  const [nonBillableHours, setNonBillableHours] = useState('0');
-  const [billingRate, setBillingRate] = useState('150');
-  const [period, setPeriod] = useState('week');
-  const [targetUtilization, setTargetUtilization] = useState('75');
-  const [calculated, setCalculated] = useState(true);
-  const [compareA, setCompareA] = useState<BhSnap | null>(null);
-  const [compareB, setCompareB] = useState<BhSnap | null>(null);
-  const { history, saveEntry, clearHistory, deleteEntry } = useCalcHistory<{ totalHours: string; nonBillableHours: string; billingRate: string; period: string }>('billable-hours-calculator');
+  const [v, setV] = useState<Inputs>(DEFAULTS);
+  const [picked, setPicked] = useState<Mode | null>(null);
+  const urlMode = useSearchParam('mode');
+  const mode: Mode = picked ?? (isMode(urlMode) ? urlMode : 'entries');
+  const set = (key: keyof Inputs) => (value: string) => setV((prev) => ({ ...prev, [key]: value }));
+  const { history, saveEntry, clearHistory, deleteEntry } = useCalcHistory<Partial<Inputs>>('billable-hours-calculator');
 
-  const totalNum = parseFloat(totalHours) || 0;
-  const nonBillNum = parseFloat(nonBillableHours) || 0;
-  const rateNum = parseFloat(billingRate) || 0;
-  const targetPct = parseFloat(targetUtilization) / 100;
+  const rate = pos(v.billingRate);
+  const increment = INCREMENTS.find((i) => String(i) === v.increment) ?? 6;
+  const bill = useMemo(() => billEntries(v.log, INCREMENTS.find((i) => String(i) === v.increment) ?? 6, pos(v.billingRate)), [v.log, v.increment, v.billingRate]);
+  const period = toPeriod(v.period);
+  const use = computeUtilization({ totalHours: pos(v.totalHours), nonBillableHours: pos(v.nonBillableHours), rate, period, weeks: pos(v.weeks), collectedPct: pos(v.collected) });
+  const goal = billableTarget({ target: pos(v.target), vacationDays: pos(v.vacation), holidays: pos(v.holidays), utilizationPct: pos(v.utilization), rate });
 
-  const billableHours = Math.max(totalNum - nonBillNum, 0);
-  const utilizationRate = totalNum > 0 ? (billableHours / totalNum) * 100 : 0;
-  const billableRevenue = billableHours * rateNum;
-  const targetBillableHours = totalNum * targetPct;
-  const revenueLost = rateNum > 0 ? Math.max(targetBillableHours - billableHours, 0) * rateNum : 0;
-
-  // Annualized estimates (period multipliers)
-  const PERIOD_MULT: Record<string, number> = { week: 50, 'bi-week': 25, month: 12, year: 1 };
-  const PERIOD_LABELS: Record<string, string> = { week: 'Weekly', 'bi-week': 'Bi-Weekly', month: 'Monthly', year: 'Annual' };
-  const mult = PERIOD_MULT[period] || 50;
-  const annualRevenue = billableRevenue * mult;
-  const annualHours = billableHours * mult;
-
-    const handleTryExample = () => {
-    setBillingRate('150');
-    setTotalHours('40');
-    setNonBillableHours('0');
-    setCalculated(true);
-  };
-
-  const handleCalculate = () => {
-    if (totalNum > 0) {
-      setCalculated(true);
-      saveEntry({ totalHours, nonBillableHours, billingRate, period }, `${billableHours}h billable · ${utilizationRate.toFixed(1)}% utilization${rateNum > 0 ? ` · ${formatCurrency(billableRevenue)}/${period}` : ''}`);
-    }
-  };
-  const handleReset = () => { setTotalHours(''); setNonBillableHours(''); setBillingRate(''); setPeriod('week'); setTargetUtilization('75'); setCalculated(false); };
-  const handleRestore = (i: { totalHours: string; nonBillableHours: string; billingRate: string; period: string }) => {
-    setTotalHours(i.totalHours); setNonBillableHours(i.nonBillableHours); setBillingRate(i.billingRate); setPeriod(i.period); setCalculated(true);
-  };
-  const snap = (): BhSnap => ({ totalHours: totalNum, billableHours, utilizationRate, billableRevenue, label: `${billableHours}h · ${utilizationRate.toFixed(1)}%` });
-
-  const getUtilColor = (u: number) => u >= 80 ? '#10b981' : u >= 65 ? '#f59e0b' : '#ef4444';
-
-  const chartData = [
-    { name: 'Billable Hours', hours: billableHours, fill: '#10b981' },
-    { name: 'Non-Billable', hours: nonBillNum, fill: '#f59e0b' },
-    { name: 'Target Billable', hours: targetBillableHours, fill: '#6366f1' },
-  ].filter(d => d.hours > 0);
+  const ready = mode === 'entries' ? bill.billedHours > 0 : mode === 'utilization' ? pos(v.totalHours) > 0 : pos(v.target) > 0 && goal.days > 0;
+  const summary = mode === 'entries'
+    ? `${hoursText(bill.billedHours)} billable h · ${usd(bill.fee, 2)} at ${usd(rate, 2)}/hr`
+    : mode === 'utilization'
+      ? `${hoursText(use.billable)} of ${hoursText(pos(v.totalHours))} h · ${pct(use.utilization)} utilization`
+      : `${int(pos(v.target))} h a year · ${goal.perDay.toFixed(1)} a day, ${goal.perWeek.toFixed(1)} a week`;
 
   return (
     <div className="w-full">
       <div className="p-4 sm:p-6 space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="period-select">Time Period</Label>
-            <Select value={period} onValueChange={(v) => { setPeriod(v); setCalculated(true); }}>
-              <SelectTrigger id="period-select"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="week">Weekly (per week)</SelectItem>
-                <SelectItem value="bi-week">Bi-Weekly (per 2 weeks)</SelectItem>
-                <SelectItem value="month">Monthly (per month)</SelectItem>
-                <SelectItem value="year">Annual (full year)</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="target-util">Target Utilization Rate</Label>
-            <Select value={targetUtilization} onValueChange={(v) => { setTargetUtilization(v); setCalculated(true); }}>
-              <SelectTrigger id="target-util"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="60">60% — Freelancer / Solo</SelectItem>
-                <SelectItem value="65">65% — Consulting baseline</SelectItem>
-                <SelectItem value="70">70% — Consulting target</SelectItem>
-                <SelectItem value="75">75% — Law / Advisory target</SelectItem>
-                <SelectItem value="80">80% — High performance</SelectItem>
-                <SelectItem value="85">85% — Top performer</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="total-hours">Total Working Hours ({PERIOD_LABELS[period]})</Label>
-            <Input id="total-hours" type="number" step="0.5" min="0" placeholder="40"
-              value={totalHours} onChange={(e) => { setTotalHours(e.target.value); setCalculated(true); }} />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="non-billable-hours">Non-Billable Hours</Label>
-            <Input id="non-billable-hours" type="number" step="0.5" min="0" placeholder="10"
-              value={nonBillableHours} onChange={(e) => { setNonBillableHours(e.target.value); setCalculated(true); }} />
-            <p className="text-xs text-muted-foreground">Admin, meetings, training, proposals</p>
-          </div>
-          <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="billing-rate">Hourly Billing Rate <span className="text-muted-foreground font-normal">optional</span></Label>
-            <div className="relative max-w-xs">
-              <span className="absolute left-3 top-[18px] -translate-y-1/2 text-muted-foreground text-sm">$</span>
-              <Input id="billing-rate" type="number" step="5" min="0" placeholder="150"
-                value={billingRate} onChange={(e) => { setBillingRate(e.target.value); setCalculated(true); }} className="pl-7" />
-            </div>
-            <p className="text-xs text-muted-foreground">Leave blank to calculate hours and utilization only</p>
-          </div>
-        </div>
+        <ModeTabs modes={MODES} mode={mode} onChange={setPicked} label="What to calculate" icons={ICONS} />
 
-        {totalNum > 0 && nonBillNum >= 0 && (
-          <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
-            className="rounded-lg border border-border/50 bg-muted/20 p-3 text-sm">
-            <span style={{ color: getUtilColor(utilizationRate) }} className="font-semibold">
-              {billableHours}h billable
-            </span>
-            <span className="text-muted-foreground"> of {totalNum}h total · </span>
-            <span style={{ color: getUtilColor(utilizationRate) }} className="font-semibold">{utilizationRate.toFixed(1)}% utilization</span>
-          </motion.div>
+        {mode === 'entries' && (
+          <>
+            <div className="space-y-1.5">
+              <Label htmlFor="bh-log" className="text-xs text-muted-foreground">Time entries, one per line</Label>
+              <Textarea id="bh-log" rows={6} value={v.log} onChange={(e) => set('log')(e.target.value)} className="font-mono text-sm" />
+              <p className="text-xs text-muted-foreground">Start with the time: 12 (minutes), 1:10, 1h 10m or 1.2 (hours). Anything after it is a note.</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <SelectField id="bh-increment" label="Round each entry up to" value={String(increment)} onChange={set('increment')} options={INCREMENT_OPTIONS} />
+              <Field id="bh-rate" label="Hourly rate" prefix="$" value={v.billingRate} onChange={set('billingRate')} />
+            </div>
+          </>
         )}
 
-        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 mt-6">
-          <TryExample onClick={handleTryExample} />
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            <Button onClick={handleCalculate} disabled={totalNum <= 0}
-              className="bg-gradient-to-r from-teal-500 to-teal-700 hover:from-teal-600 hover:to-teal-800 text-white shadow-lg shadow-teal-500/25 flex-1 sm:flex-none">
-              Calculate Billable Hours
-            </Button>
-            <Button variant="outline" onClick={handleReset} className="shrink-0">Reset</Button>
+        {mode === 'utilization' && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <SelectField id="bh-period" label="Hours are for a" value={period} onChange={set('period')} options={PERIODS} />
+            <Field id="bh-total" label="Hours worked" value={v.totalHours} onChange={set('totalHours')} suffix="hours" />
+            <Field id="bh-nonbillable" label="Non-billable hours" value={v.nonBillableHours} onChange={set('nonBillableHours')} suffix="hours" help="Admin, meetings, training, sales" />
+            <Field id="bh-rate" label="Hourly rate" prefix="$" value={v.billingRate} onChange={set('billingRate')} />
+            <Field id="bh-collected" label="Share you invoice and collect" suffix="%" value={v.collected} onChange={set('collected')} help="100 if nothing is written off or left unpaid" />
+            {period !== 'year' && <Field id="bh-weeks" label="Weeks worked a year" value={v.weeks} onChange={set('weeks')} suffix="weeks" help="52 less vacation and holidays" />}
           </div>
-        </div>
-
-        {calculated && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}
-            className="result-display" aria-live="polite">
-            <div className="rounded-2xl border border-teal-500/20 bg-teal-500/5 p-6 space-y-6">
-              <div className="text-center space-y-2">
-                <p className="text-sm text-muted-foreground font-medium">Utilization Rate</p>
-                <p className="text-4xl font-bold" style={{ color: getUtilColor(utilizationRate) }}>
-                  {formatPercent(utilizationRate)}
-                </p>
-                <div className="flex justify-center gap-2 flex-wrap">
-                  <Badge variant="outline" className="bg-teal-500/10 border-teal-500/30 text-teal-600">
-                    {billableHours}h billable
-                  </Badge>
-                  {rateNum > 0 && (
-                    <Badge variant="outline" className="bg-emerald-500/10 border-emerald-500/30 text-emerald-600">
-                      {formatCurrency(billableRevenue)} / {period}
-                    </Badge>
-                  )}
-                  {utilizationRate < parseFloat(targetUtilization) && (
-                    <Badge variant="outline" className="bg-amber-500/10 border-amber-500/30 text-amber-600">
-                      {(parseFloat(targetUtilization) - utilizationRate).toFixed(1)}% below target
-                    </Badge>
-                  )}
-                </div>
-                <div className="flex justify-center gap-2 pt-2">
-                  <Button variant="outline" size="sm" onClick={() => setCompareA(snap())} className="h-7 text-[10px] px-2 border-primary/30 bg-primary/5 text-primary">{compareA ? '↺ Set A' : '+ Save A'}</Button>
-                  <Button variant="outline" size="sm" onClick={() => setCompareB(snap())} className="h-7 text-[10px] px-2 border-amber-500/30 bg-amber-500/5 text-amber-600">{compareB ? '↺ Set B' : '+ Save B'}</Button>
-                </div>
-              </div>
-
-              {/* Utilization Progress Bar */}
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>Utilization: {utilizationRate.toFixed(1)}%</span>
-                  <span>Target: {targetUtilization}%</span>
-                </div>
-                <div className="h-3 bg-muted rounded-full overflow-hidden">
-                  <div className="h-full rounded-full transition-all duration-500"
-                    style={{ width: `${Math.min(utilizationRate, 100)}%`, backgroundColor: getUtilColor(utilizationRate) }} />
-                </div>
-                <div className="h-1 bg-muted rounded-full overflow-hidden">
-                  <div className="h-full rounded-full bg-indigo-500/40 transition-all"
-                    style={{ width: `${Math.min(parseFloat(targetUtilization), 100)}%` }} />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                {[
-                  { label: 'Billable Hours', value: `${billableHours}h` },
-                  { label: 'Non-Billable Hours', value: `${nonBillNum}h` },
-                  { label: 'Target Billable', value: `${targetBillableHours.toFixed(1)}h` },
-                  ...(rateNum > 0
-                    ? [{ label: 'Annual Revenue Est.', value: formatCurrency(annualRevenue) }]
-                    : [{ label: 'Annual Billable Hours', value: `${annualHours.toFixed(0)}h` }]),
-                ].map((m) => (
-                  <div key={m.label} className="rounded-xl bg-background border border-border/50 p-4 text-center">
-                    <p className="text-xs text-muted-foreground mb-1">{m.label}</p>
-                    <p className="text-lg font-bold">{m.value}</p>
-                  </div>
-                ))}
-              </div>
-
-              {chartData.length > 0 && (
-                <div className="h-52 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <RechartsBarChart data={chartData} margin={{ top: 8, right: 8, left: 8, bottom: 8 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                      <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                      <YAxis tick={{ fontSize: 11 }} label={{ value: 'Hours', angle: -90, position: 'insideLeft', style: { fontSize: 11 } }} />
-                      <RechartsTooltip formatter={(v: number) => [`${v.toFixed(1)}h`]} contentStyle={{ borderRadius: '8px', border: 'none' }} />
-                      <Bar dataKey="hours" radius={[4, 4, 0, 0]}>
-                        {chartData.map((e, i) => <Cell key={i} fill={e.fill} />)}
-                      </Bar>
-                    </RechartsBarChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-
-              {revenueLost > 0 && rateNum > 0 && (
-                <div className="rounded-lg bg-amber-500/5 border border-amber-500/20 p-3 text-xs text-amber-700 dark:text-amber-300">
-                  💡 Reaching your {targetUtilization}% target would generate an additional <strong>{formatCurrency(revenueLost)}/{period}</strong> in billable revenue (<strong>{formatCurrency(revenueLost * mult)}/year</strong>).
-                </div>
-              )}
-            </div>
-          </motion.div>
         )}
+
+        {mode === 'target' && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field id="bh-target" label="Billable hours required a year" value={v.target} onChange={set('target')} suffix="hours" />
+            <Field id="bh-utilization" label="Share of your day that is billable" value={v.utilization} onChange={set('utilization')} suffix="%" />
+            <Field id="bh-vacation" label="Vacation and sick days" value={v.vacation} onChange={set('vacation')} suffix="days" step="1" />
+            <Field id="bh-holidays" label="Holidays" value={v.holidays} onChange={set('holidays')} suffix="days" step="1" />
+            <Field id="bh-rate" label="Hourly rate" prefix="$" value={v.billingRate} onChange={set('billingRate')} />
+          </div>
+        )}
+
+        <Actions onExample={() => setV((prev) => ({ ...prev, ...EXAMPLE }))} onSave={() => saveEntry({ ...v, mode }, summary)} disabled={!ready} />
+
+        {ready && mode === 'entries' && (
+          <Result>
+            <Headline label="Billable hours" value={hoursText(bill.billedHours)}>
+              {usd(bill.fee, 2)} at {usd(rate, 2)} an hour
+            </Headline>
+            <div className="grid grid-cols-3 gap-3">
+              <Kpi label="Time worked" value={`${hoursText(bill.actualMinutes / 60)} h`} sub={`${hoursText(bill.actualMinutes)} minutes`} />
+              <Kpi label="Added by rounding" value={`${hoursText(Math.max(0, bill.roundingHours))} h`} sub={usd(Math.max(0, bill.roundingHours) * rate, 2)} />
+              <Kpi label="Total to bill" value={usd(bill.fee, 2)} color="text-emerald-600" />
+            </div>
+            <div className="overflow-x-auto rounded-xl border border-border/50 bg-background">
+              <table className="w-full text-sm">
+                <thead className="bg-muted/50 text-xs text-muted-foreground"><tr><Th>Entry</Th><Th right>Worked</Th><Th right>Billed</Th><Th right>Fee</Th></tr></thead>
+                <tbody>
+                  {bill.lines.map((l, i) => (
+                    <tr key={i} className="border-t border-border/40">
+                      <td className="px-3 py-2">{l.minutes === null ? l.text : l.note || `Entry ${i + 1}`}</td>
+                      {l.minutes === null ? (
+                        <td className="px-3 py-2 text-right text-red-600" colSpan={3}>No time at the start of the line</td>
+                      ) : (
+                        <>
+                          <td className="px-3 py-2 text-right whitespace-nowrap">{hoursText(l.minutes)} min</td>
+                          <td className="px-3 py-2 text-right whitespace-nowrap">{hoursText(l.billedHours)} h</td>
+                          <td className="px-3 py-2 text-right">{usd(l.fee, 2)}</td>
+                        </>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <Note>{increment === 1 ? 'Entries are billed for the exact minutes.' : `Each entry is rounded up to the next ${increment} minutes by itself, which is how billing increments normally work.`} Your engagement letter or contract decides the increment.</Note>
+          </Result>
+        )}
+
+        {ready && mode === 'utilization' && (
+          <Result>
+            <Headline label="Utilization rate" value={pct(use.utilization)}>
+              {hoursText(use.billable)} billable hours of {hoursText(pos(v.totalHours))} worked
+            </Headline>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <Kpi label={`Billable value a ${period}`} value={usd(use.value)} sub={`at ${usd(rate, 2)}/hr`} />
+              <Kpi label={`Collected a ${period}`} value={usd(use.collected)} sub={pct(pos(v.collected), 0)} color="text-emerald-600" />
+              <Kpi label="Earned per hour worked" value={usd(use.effectiveRate, 2)} sub="billable or not" />
+              <Kpi label="Over the year" value={usd(use.yearCollected)} sub={`${int(use.yearHours)} billable hours`} />
+            </div>
+            <Note>
+              One more billable hour a {period} adds {usd((rate * pos(v.collected)) / 100, 2)}. For comparison, the average lawyer in Clio&apos;s 2025 report spends {CLIO_2025.utilizationPct}% of an eight-hour day on billable work. {CLIO_2025.realizationPct}% of it is invoiced, and {CLIO_2025.collectionPct}% of the invoices are paid.
+            </Note>
+          </Result>
+        )}
+
+        {ready && mode === 'target' && (
+          <Result>
+            <Headline label="Billable hours a day" value={goal.perDay.toFixed(1)}>
+              {goal.perWeek.toFixed(1)} a week over {int(goal.days)} working days
+            </Headline>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <Kpi label="Per month" value={`${goal.perMonth.toFixed(0)} h`} sub="a twelfth of the year" />
+              <Kpi label="Hours at work a day" value={goal.atWorkPerDay > 0 ? goal.atWorkPerDay.toFixed(1) : '—'} sub={`if ${pct(pos(v.utilization), 0)} is billable`} color={goal.atWorkPerDay > 10 ? 'text-red-600' : 'text-foreground'} />
+              <Kpi label="Hours at work a week" value={goal.atWorkPerWeek > 0 ? goal.atWorkPerWeek.toFixed(1) : '—'} />
+              <Kpi label="Value at your rate" value={usd(goal.value)} color="text-emerald-600" />
+            </div>
+            <Note>Working days are 260 weekdays less your days off. Every extra day off raises the daily number, so plan vacation into the target.</Note>
+          </Result>
+        )}
+
+        <CalcHistoryPanel
+          history={history}
+          onRestore={(i) => { setV({ ...DEFAULTS, ...i }); setPicked(isMode(i.mode) ? i.mode : 'utilization'); }}
+          onClear={clearHistory}
+          onDelete={deleteEntry}
+        />
       </div>
-
-      {compareA && compareB && (() => {
-        const rows: CompareRow[] = [
-          { label: 'Billable Hours', valueA: `${compareA.billableHours}h`, valueB: `${compareB.billableHours}h`, numA: compareA.billableHours, numB: compareB.billableHours },
-          { label: 'Utilization Rate', valueA: formatPercent(compareA.utilizationRate), valueB: formatPercent(compareB.utilizationRate), numA: compareA.utilizationRate, numB: compareB.utilizationRate },
-          ...(compareA.billableRevenue > 0 ? [{ label: 'Billable Revenue', valueA: formatCurrency(compareA.billableRevenue), valueB: formatCurrency(compareB.billableRevenue), numA: compareA.billableRevenue, numB: compareB.billableRevenue }] : []),
-        ];
-        return (
-          <div className="px-4 pb-6 sm:px-6">
-            <ComparePanel rows={rows} labelA={compareA.label} labelB={compareB.label}
-              onClear={() => { setCompareA(null); setCompareB(null); }}
-              onSwap={() => { const t = compareA; setCompareA(compareB); setCompareB(t); }} />
-          </div>
-        );
-      })()}
-      <CalcHistoryPanel history={history} onRestore={handleRestore} onClear={clearHistory}
-          onDelete={deleteEntry} />
     </div>
   );
 }

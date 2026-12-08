@@ -1,107 +1,60 @@
 import type { CalculatorSeoData } from './types';
 import { SRC } from './sources';
+import { money } from '@/lib/pay-tables';
+import { federalHazardPay, premiumWeek, type PremiumHours } from '@/lib/payroll/shift-premium';
+import { federalHazardTable, hazardPayTable } from '@/lib/shift-tables';
+
+// Every worked figure is computed by the functions the calculator runs.
+
+const week = (baseRate: number, rows: PremiumHours[], lumpSum = 0) => premiumWeek({ baseRate, rows, lumpSum });
+const percent = week(26, [{ hours: 24, premium: 15, kind: 'percent' }, { hours: 16, premium: 0, kind: 'percent' }]);
+const overtime = week(25, [{ hours: 30, premium: 4, kind: 'hourly' }, { hours: 18, premium: 0, kind: 'hourly' }]);
+const stipend = week(30, [{ hours: 45, premium: 0, kind: 'hourly' }], 270);
+const fire = federalHazardPay(24, 14, 16, 25);
+const oneHour = federalHazardPay(32, 1, 8, 25);
+
 const seoData = {
-  breadcrumbs: [{ label: 'Calculators' }, { label: 'Hazard Pay Calculator' }],
-  tableOfContents: [
-    { id: 'how-to-calculate', label: 'How to Calculate' },
-    { id: 'formula', label: 'Formula & Compensation Models' },
-    { id: 'worked-examples', label: 'Worked Examples' },
-    { id: 'frequently-asked-questions', label: 'FAQs' },
-    { id: 'statutory-sources', label: 'Statutory Sources' },
-    { id: 'related-calculators', label: 'Related Calculators' },
-  ],
   howToSteps: [
-    'Enter your base hourly wage — your standard straight-time compensation rate before hazard premiums.',
-    'Enter the number of hours worked under hazardous duty or dangerous workplace conditions during the pay period.',
-    'Optionally, enter standard safe hours worked in the same workweek to compute total blended gross compensation.',
-    'Select your hazard compensation method: Percentage Premium (% of base), Hourly Flat Add-On ($/hr), or Fixed Periodic Stipend ($).',
-    'Input the corresponding premium value (e.g. 15% percentage addition, +$3.50/hr flat rate, or $250 weekly allowance).',
-    'Click "Calculate Hazard Pay" to view regular wages, hazard duty premium bonus, effective hazard rate, and total gross earnings.',
-    'If total weekly hours exceed 40, check the FLSA Overtime Threshold alert to understand how non-discretionary hazard pay affects 1.5× regular rate overtime.',
+    'Choose who you work for. Private employers set their own hazard pay; federal General Schedule employees have a fixed schedule of duties and rates.',
+    'Private employer: enter your base hourly rate and how hazard pay is set, as a percentage, dollars per hour or a flat amount per week.',
+    'Enter the hazardous hours and the other hours you worked in the week. Hours over 40 get overtime on the average rate, with the hazard pay included.',
+    'Federal employee: choose the duty, then enter your hourly rate, the days you did it and the paid hours on those days. The differential covers the whole day.',
+    'Read the hazard pay, what it adds to each hour and the gross pay, and compare them with your pay stub.',
   ],
-  formula: 'Method 1: Percentage Premium\nHazard Hourly Rate = Base Hourly Rate x (1 + Hazard% / 100)\nHazard Duty Premium = (Base Hourly Rate x Hazard% / 100) x Hazardous Hours\n\nMethod 2: Hourly Flat Add-On\nHazard Hourly Rate = Base Hourly Rate + Hourly Hazard Premium ($/hr)\nHazard Duty Premium = Hourly Hazard Premium x Hazardous Hours\n\nMethod 3: Fixed Periodic Stipend\nHazard Duty Premium = Flat Stipend Amount\n\nTotal Workweek Compensation:\nTotal Gross Pay = (Base Rate x Standard Hours) + (Base Rate x Hazardous Hours) + Hazard Duty Premium',
-  formulaDescription: 'Hazard pay represents supplemental compensation paid to employees performing duties involving physical hardship, environmental toxicity, infectious disease exposure, or severe workplace danger. Under the Fair Labor Standards Act (FLSA 29 U.S.C. § 207), private employers are not federally required to offer hazard pay. However, when an employer or collective bargaining agreement (CBA) provides hazard pay for hours worked, federal law (29 C.F.R. § 778.207) mandates that all hazard premiums must be incorporated into the employee\'s "regular rate of pay" when computing 1.5× overtime.',
+  formula:
+    'Hazard Pay = Base Rate × Hazard % × Hazardous Hours   or   $/hr × Hazardous Hours   or   Flat Amount\n' +
+    'Straight-Time Pay = Base Rate × All Hours + Hazard Pay\n' +
+    'Regular Rate = Straight-Time Pay ÷ All Hours\n' +
+    'Gross Pay = Straight-Time Pay + Hours over 40 × Regular Rate × 0.5\n\n' +
+    'Federal (GS): Hazard Pay = Basic Rate × 25%, 8% or 4% × All Paid Hours on the Days the Duty Is Performed',
+  formulaDescription:
+    'Hazard pay is extra pay for work that is dangerous or physically hard. Private employers are not required to offer it, but when they do it counts in the regular rate, so it also raises overtime. Federal hazard pay works differently: one hour of the duty earns the differential for every paid hour of that day.',
   workedExamples: [
-    {
-      title: 'Healthcare ICU Nurse (Infectious Disease Percentage Premium)',
-      description: 'A registered critical care nurse earns $38.00/hr base rate and works 36 hours in an infectious disease isolation unit with a 15% hazard premium. Hazardous hourly rate = $38.00 × 1.15 = $43.70/hr. Total weekly gross wages = 36 × $43.70 = $1,573.20. Standard straight pay would be $1,368.00; the 15% hazard differential delivers an extra $205.20 in weekly danger compensation ($10,670.40 annually).',
-    },
-    {
-      title: 'Offshore Petroleum Drilling Tech (Hourly Flat Add-On)',
-      description: 'An offshore oil rig technician earns $32.00/hr straight time plus a flat +$5.00/hr hazard duty add-on for open-ocean platform operations. Effective hazard rate = $32.00 + $5.00 = $37.00/hr. In a 40-hour workweek on the rig: Gross earnings = 40 × $37.00 = $1,480.00, generating a $200.00 weekly hazard premium.',
-    },
-    {
-      title: 'Chemical Manufacturing Technician with Mixed Hours & FLSA Overtime',
-      description: 'A chemical plant operator earning $25.00/hr works 48 total hours: 30 hazardous hours with a +$4.00/hr premium ($29.00/hr = $870.00) plus 18 standard safe facility hours ($25.00/hr = $450.00). Total straight-time earnings = $870 + $450 = $1,320.00. Blended regular rate = $1,320 ÷ 48h = $27.50/hr. Overtime premium (half-time for 8 OT hours) = 8 × ($27.50 × 0.5) = $110.00. Total gross wages = $1,320 + $110 = $1,430.00.',
-    },
-    {
-      title: 'Nuclear Facility Remediation (Fixed Weekly Radiation Stipend)',
-      description: 'A radiation safety technician earns $40.00/hr and receives a contractual $300.00 weekly environmental hazard stipend during reactor vessel decontamination. For 40 hours worked: Base wages = 40 × $40.00 = $1,600.00. Adding the $300.00 stipend produces total weekly gross earnings of $1,900.00, yielding an effective hourly compensation rate of $47.50/hr.',
-    },
-    {
-      title: 'Commercial High-Angle Ironworker (Height Hazard Premium)',
-      description: 'A structural ironworker earns $35.00/hr base rate. The union collective bargaining agreement mandates a 20% hazard premium for all hours worked on scaffolding or beams exceeding 100 feet. In a workweek with 24 hours of high-altitude erection ($35 × 1.20 = $42.00/hr = $1,008.00) and 16 ground fabrication hours ($35 × 16 = $560.00), total weekly earnings equal $1,568.00.',
-    },
+    { title: '15% Hazard Pay for Part of the Week', description: `$26 an hour, 24 hazardous hours and 16 ordinary ones. 15% is $3.90, so hazardous hours pay $29.90. Hazard pay is 24 × $3.90 = ${money(percent.premiumPay)} and the week pays ${money(percent.total)}.` },
+    { title: '$4 an Hour Extra in a 48-Hour Week', description: `A chemical plant operator at $25 works 30 hazardous hours and 18 others. Straight time: 48 × $25 + 30 × $4 = ${money(overtime.straightTime)}. Regular rate: ${money(overtime.straightTime)} ÷ 48 = ${money(overtime.regularRate)}. The 8 overtime hours add ${money(overtime.overtimePremium)}. Total: ${money(overtime.total)}.` },
+    { title: 'A Flat $270 a Week', description: `$30 an hour for 45 hours plus a $270 stipend. The stipend counts in the regular rate: (45 × $30 + $270) ÷ 45 = ${money(stipend.regularRate)}. The 5 overtime hours add ${money(stipend.overtimePremium)}, so the week pays ${money(stipend.total)}. Leaving the stipend out of overtime would underpay by ${money(stipend.overtimePremium - 75)}.` },
+    { title: 'Federal Wildland Fire Crew, 14-Day Assignment', description: `A GS crew member at $24 an hour spends 14 days on the fireline with 16 paid hours a day. The 25% differential is $6 an hour for all ${fire.hours} hours: ${money(fire.differential)}. Overtime and other premiums are separate.` },
+    { title: 'Federal Engineer, One Hour at Height', description: `A GS engineer at $32 an hour inspects an unguarded structure 60 feet up for one hour of an 8-hour day. The 25% applies to the whole day: 8 × $8 = ${money(oneHour.differential)}.` },
   ],
+  benchmarkTables: [hazardPayTable(), federalHazardTable()],
   faqs: [
-    {
-      question: 'Is hazard pay mandated under federal labor law?',
-      answer: 'No. The Fair Labor Standards Act (FLSA 29 U.S.C. § 207) does not require private-sector employers to provide hazard pay. Employers may choose to offer hazard pay voluntarily, or it may be established through union collective bargaining agreements (CBAs) or employment contracts. For federal government employees, hazard duty pay is authorized under 5 U.S.C. § 5545(d) and 5 C.F.R. § 550.901–907.',
-    },
-    {
-      question: 'What types of workplace conditions typically qualify for hazard pay?',
-      answer: 'Common hazardous duty categories include: (1) Toxic chemical and asbestos remediation; (2) Extreme height work (scaffolding, structural steel, communications towers); (3) Deep underground mining and tunneling; (4) High-voltage electrical power grid restoration; (5) Infectious disease healthcare units; (6) Extreme temperature or offshore ocean environments; and (7) Active combat and civil conflict zones.',
-    },
-    {
-      question: 'How does hazard pay affect overtime calculations under the FLSA?',
-      answer: 'Under 29 C.F.R. § 778.207, hazard pay paid for hours worked represents non-discretionary compensation and CANNOT be excluded from an employee\'s "regular rate of pay." If a worker performs hazardous duties and exceeds 40 hours in a workweek, total straight-time pay (including hazard premiums) must be divided by total hours worked to establish the true regular rate. Overtime hours must then be compensated at 1.5× this blended regular rate.',
-    },
-    {
-      question: 'What are typical hazard pay percentages and hourly add-ons in the US?',
-      answer: 'Typical private-sector benchmarks: (1) Moderate Hazard: 5%–10% or $1.50–$3.00/hr extra (confined spaces, basic chemical handling); (2) High Hazard: 15%–20% or $3.50–$6.00/hr extra (severe heights, high-risk healthcare, offshore platforms); (3) Extreme Hazard: 25% or $7.00–$15.00+/hr extra (demolition, radiation remediation, combat or deep diving). In the federal schedule (5 C.F.R. § 550.904), statutory differentials range from 4% to 25%.',
-    },
-    {
-      question: 'Is hazard pay taxable on IRS Form W-2?',
-      answer: 'Yes. For civilian employees in both private and public sectors, hazard pay is treated as regular earned income. It is fully subject to federal income tax withholding, state income tax, and FICA payroll taxes (6.2% Social Security + 1.45% Medicare). The sole primary exception is military combat zone tax exclusion (CZTE) under Internal Revenue Code 26 U.S.C. § 112, which exempts qualifying military combat earnings.',
-    },
-    {
-      question: 'Can employers cancel or revoke hazard pay?',
-      answer: 'Unless guaranteed by an active union collective bargaining agreement, individual employment contract, or state emergency proclamation, private employers generally have the legal discretion to initiate, alter, or terminate voluntary hazard pay policies when working conditions normalize, provided that worked hours are compensated as promised.',
-    },
+    { question: 'How much is hazard pay per hour?', answer: 'There is no set amount for private employers; it is whatever the policy or contract says. For federal General Schedule employees it is 25%, 8% or 4% of basic pay, depending on the duty. At $20 an hour, 25% is $5 more per hour and 10% is $2 more.' },
+    { question: 'How do you calculate hazard pay?', answer: 'Multiply your base rate by the hazard percentage, then by the hazardous hours. For example, $26 × 15% = $3.90, and 24 hours × $3.90 = $93.60. Add it to your normal pay. If the week is over 40 hours, work out overtime on the average rate with the hazard pay included.' },
+    { question: 'Is hazard pay required by law?', answer: 'Not for private employers. The Fair Labor Standards Act does not address hazard pay, except to require that it be included in the regular rate for overtime. It comes from company policy, an employment contract or a union contract. Federal employees are covered by 5 U.S.C. 5545(d) and 5 CFR Part 550, Subpart I.' },
+    { question: 'Does hazard pay count toward overtime?', answer: 'Yes. Under 29 CFR 778.207, premiums for hazardous, arduous or dirty work must be included in the regular rate, whether they are paid per hour or as a lump sum. Overtime is then 1.5 times that higher rate.' },
+    { question: 'Which jobs get hazard pay?', answer: 'The federal schedule lists duties one by one: wildland firefighting, unstable explosives, toxic chemicals, virulent biologicals, diving, tunneling, deep trenches, work at height and others. Private employers choose for themselves, so check whether your job description or contract names the conditions.' },
+    { question: 'Do federal employees always get hazard pay for dangerous work?', answer: 'No. The duty has to be in the schedule, and the differential is normally not paid when the hazard was already taken into account in setting the grade of the position. An agency also stops it when safety measures bring the risk down to an insignificant level.' },
+    { question: 'Is hazard pay taxable?', answer: 'Yes. It is wages: income tax, plus 7.65% for Social Security and Medicare. Military pay for service in a combat zone is a separate case with its own exclusion.' },
+    { question: 'Can an employer stop paying hazard pay?', answer: 'For future work, usually yes, unless a union or employment contract guarantees it. It still has to be paid for hours already worked while the promise was in place.' },
   ],
   relatedTools: [
-    {
-      slug: 'shift-pay-calculator',
-      title: 'Shift Pay Calculator',
-      description: 'Calculate differential earnings across 1st, 2nd, and 3rd shifts',
-      icon: 'CalendarClock',
-    },
-    {
-      slug: 'night-shift-differential-calculator',
-      title: 'Night Shift Differential Calculator',
-      description: 'Calculate supplemental pay for graveyard hours (6 PM to 6 AM)',
-      icon: 'Moon',
-    },
-    {
-      slug: 'overtime-calculator',
-      title: 'Overtime Calculator',
-      description: 'Compute FLSA statutory overtime with blended regular rates',
-      icon: 'Timer',
-    },
-    {
-      slug: 'double-time-calculator',
-      title: 'Double Time Calculator',
-      description: 'Calculate 2.0x premium wage rates under California Labor Code 510',
-      icon: 'Zap',
-    },
-    {
-      slug: 'workers-comp-calculator',
-      title: 'Workers Comp Calculator',
-      description: 'Estimate workers compensation insurance premiums for dangerous roles',
-      icon: 'Shield',
-    },
+    { slug: 'shift-pay-calculator', title: 'Shift Pay Calculator', description: 'A week across day, evening, night and weekend shifts', icon: 'CalendarClock' },
+    { slug: 'night-shift-differential-calculator', title: 'Night Shift Differential Calculator', description: 'Night pay, private or federal', icon: 'Moon' },
+    { slug: 'overtime-calculator', title: 'Overtime Calculator', description: 'Overtime pay after 40 hours', icon: 'Timer' },
+    { slug: 'workers-comp-calculator', title: 'Workers Comp Calculator', description: 'What insurance costs the employer of risky jobs', icon: 'Shield' },
+    { slug: 'hourly-paycheck-calculator', title: 'Hourly Paycheck Calculator', description: 'What the week leaves after taxes', icon: 'Wallet' },
   ],
-  sources: [SRC.dolHazardPay, SRC.cfr778],
+  sources: [SRC.cfr550SubpartI, SRC.dolHazardPay, SRC.cfr778_207],
 } satisfies CalculatorSeoData;
 
 export default seoData;

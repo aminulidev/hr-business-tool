@@ -426,6 +426,9 @@ export default function StateTaxCalculator() {
                       {result.b.name} paycheck calculator <ArrowRight className="h-3 w-3" />
                     </Link>
                   )}
+                  <Link href="/compare/take-home-pay-by-state" className="text-cyan-600 font-medium hover:underline inline-flex items-center gap-1">
+                    Take-home pay in all 50 states, ranked <ArrowRight className="h-3 w-3" />
+                  </Link>
                   <Link href="/calculators/payroll-calculator" className="text-cyan-600 font-medium hover:underline inline-flex items-center gap-1">
                     Full paycheck with federal tax and FICA <ArrowRight className="h-3 w-3" />
                   </Link>

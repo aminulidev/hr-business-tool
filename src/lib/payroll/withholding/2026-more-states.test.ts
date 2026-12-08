@@ -361,6 +361,21 @@ describe('North Dakota (Withholding Rates & Instructions for 2026, Forms W-4 fro
   });
 });
 
+describe('Rhode Island (NFC bulletin for pay period 03, 2026)', () => {
+  it('one schedule for every status after $1,000 per exemption', () => {
+    expect(t.rhodeIslandIncomeTax(60000, 1)).toBeCloseTo(2212.5, 2); // 59,000 × 3.75%
+    expect(t.rhodeIslandIncomeTax(100000, 1)).toBeCloseTo(3882.01, 1); // 3,076.88 + 16,950 × 4.75%
+    expect(t.rhodeIslandIncomeTax(300000, 2)).toBeCloseTo(14837.53, 2); // no exemption above $290,800
+  });
+
+  it('temporary disability insurance: 1.1% of the first $100,000', () => {
+    const tdi = (wages: number) =>
+      MORE_STATE_RULES_2026.RI!({ taxableWages: wages, ficaWages: wages, filingStatus: 'single', allowances: 1, nycResident: false }).find((l) => l.key === 'sdi')!.annual;
+    expect(tdi(60000)).toBeCloseTo(660, 2);
+    expect(tdi(150000)).toBeCloseTo(1100, 2);
+  });
+});
+
 describe('Vermont (GB-1210-2026)', () => {
   it('agrees with the guide’s example: married, $1,800 weekly, two allowances → $45.77', () => {
     expect(Math.abs(t.vermontIncomeTax(1800 * 52, 'married', 2) / 52 - 45.77)).toBeLessThan(0.05);

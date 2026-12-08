@@ -1,85 +1,90 @@
 ---
 title: "How to Calculate Workers' Compensation Insurance Costs: Rates, Class Codes & EMR"
-date: "2026-07-25"
-excerpt: "Learn the statutory formula for calculating workers' comp premiums, how NCCI class codes affect pricing, how your Experience Modification Rating (EMR) works, and ways to lower costs."
+date: "2026-12-08"
+excerpt: "How workers' comp premiums are worked out, what class codes and the experience mod do, which payroll counts, how states compare, and how to lower the cost."
 author: "QuickBizCalc Team"
 category: "HR Analytics"
 ---
 
-Workers' compensation insurance is a mandatory statutory operating cost for almost every employer in the United States. It provides medical benefits, disability income, and death benefits to employees who suffer job-related injuries or illnesses, in exchange for mandatory relinquishment of the employee's right to sue their employer for negligence (the "exclusive remedy" doctrine).
+Workers' compensation insurance pays for medical care and part of the lost wages when an employee is hurt at work. Nearly every state requires employers to have it. The price depends on three things you can look up: your payroll, the rate for each kind of work, and your claims history.
 
-For small and medium-sized businesses, workers' comp premiums can range from hundreds of dollars to hundreds of thousands of dollars each year. 
+## The Formula
 
-Understanding how workers' compensation insurance is calculated, how class codes are assigned, and how your claims history directly influences your rates is essential for financial forecasting.
+> **Premium = (Payroll ÷ 100) × Class Rate × Experience Mod**
 
----
+Work out payroll times rate for each job class and add the classes together. Then multiply by the mod. The insurer may add a credit or debit and fees.
 
-## 1. The Standard Workers' Compensation Premium Formula
+For example, $300,000 of payroll at a rate of $2.00 with a mod of 0.90 is 3,000 × $2.00 × 0.90 = **$5,400 a year**.
 
-Workers' compensation insurance premiums are calculated using a standardized mathematical formula established by the National Council on Compensation Insurance (NCCI) and independent state rating bureaus (such as California's WCIRB):
+The [workers comp calculator](/calculators/workers-comp-calculator) does this for up to six job classes.
 
-$$\text{Estimated Premium} = \left( \frac{\text{Gross Annual Payroll}}{100} \right) \times \text{Classification Rate} \times \text{Experience Modification Rating (EMR)}$$
+## Which Payroll Counts
 
-```
-Gross Payroll (per $100)  ───►  Multiplied by Class Code Base Rate  ───►  Adjusted by EMR  ───►  Final Premium
-```
+Insurers rate what they call remuneration. It is close to gross payroll, but not the same.
 
-### The Three Fundamental Variables:
-1. **Gross Payroll:** The total compensable payroll for employees within each specific job category. Overtime premiums (the "half-time" extra) are generally excluded from payroll base calculations in most NCCI states.
-2. **Classification Rate:** A dollar rate assigned per $100 of payroll based on the historical risk and injury severity of the specific job duties.
-3. **Experience Modification Rating (EMR / Mod Factor):** A multiplier that reflects your company’s claims history compared to industry peers.
+| Usually counted | Usually left out |
+|---|---|
+| Wages and salaries | The extra pay for overtime |
+| Commissions and bonuses | Tips |
+| Holiday, vacation and sick pay | Severance pay |
+| The straight-time part of overtime | Sick pay from a third party |
 
-> **Calculate Workers' Comp:** Estimate your annual insurance premium across multiple payroll codes with our free [Workers' Comp Calculator](/calculators/workers-comp-calculator).
+If an employee earns $20 an hour and $30 for overtime, only $20 of each overtime hour is rated. Your records have to show overtime separately. Some states have different rules.
 
----
+## Class Codes and Rates
 
-## 2. Sample Class Code Rates: Clerical vs. High-Risk Labor
+Every kind of work has a class code, usually of four digits. Code 8810, for example, is clerical office work. Each code has a rate per $100 of payroll that reflects how often and how badly people are hurt in that work. Office rates are a small fraction of a dollar, while roofing rates are many times higher.
 
-Rates vary substantially between low-hazard and high-hazard occupations:
+Rates also differ by state and by insurer, so a "typical rate" from a website is not a good basis for a budget. Use the rate on your quote or on the information page of your policy.
 
-| NCCI Code | Job Classification | Typical Base Rate (per $100 Payroll) | Annual Premium for $500,000 Payroll |
-| :---: | :--- | :---: | :---: |
-| **8810** | Clerical Office Employees / Software | **$0.15 – $0.35** | $750 – $1,750 |
-| **8742** | Outside Sales & Traveling Representatives | **$0.40 – $0.85** | $2,000 – $4,250 |
-| **8008** | Retail Store Employees | **$1.50 – $2.50** | $7,500 – $12,500 |
-| **9014** | Janitorial & Commercial Cleaning Services | **$3.50 – $6.00** | $17,500 – $30,000 |
-| **5403** | Carpentry & Commercial Construction | **$8.00 – $14.00** | $40,000 – $70,000 |
-| **5551** | Roofing (High-Hazard Labor) | **$15.00 – $28.00** | $75,000 – $140,000 |
+## How States Compare
 
----
+Every two years the state of Oregon compares premium rates for the same 50 job classes in every state. In the 2024 study, the latest published, the middle state had an index rate of $1.09 per $100 of payroll.
 
-## 3. How the Experience Modification Rating (EMR) Works
+| Highest | Index rate | Lowest | Index rate |
+|---|---|---|---|
+| Hawaii | $2.52 | North Dakota | $0.50 |
+| New Jersey | $2.16 | Arkansas | $0.53 |
+| New York | $1.98 | West Virginia | $0.54 |
+| California | $1.86 | Utah | $0.63 |
+| Vermont | $1.60 | Ohio | $0.68 |
 
-The EMR acts as a risk multiplier applied to your base premium:
+The index compares states. It is not the average rate paid in a state. The [full table of all states](/calculators/workers-comp-calculator) is on the calculator page, and the source is the [Oregon Department of Consumer and Business Services](https://www.oregon.gov/dcbs/reports/cost/Pages/oregon-vs-nation.aspx).
 
-* **EMR of 1.00 (Industry Benchmark):** Your company has an average loss history. You pay exactly the standard base rate.
-* **EMR below 1.00 (Credit Mod):** Your company experienced fewer or less severe claims than the industry average. If your EMR is **0.80**, you receive a **20% discount** on your workers' comp premium!
-* **EMR above 1.00 (Debit Mod):** Your company had worse-than-average claims. If your EMR is **1.35**, you pay a **35% surcharge** on your insurance policy!
+Two other differences between states matter:
 
-### Practical Financial Example:
-A construction firm with $1,000,000 in carpentry payroll (Class Code 5403 @ $10.00 / $100):
-* **Base Manual Premium:** $(\$1,000,000 \div 100) \times \$10.00 = \$100,000$
-* **Firm with 0.82 EMR:** $\$100,000 \times 0.82 = \mathbf{\$82,000\text{ annual premium}}$
-* **Firm with 1.30 EMR:** $\$100,000 \times 1.30 = \mathbf{\$130,000\text{ annual premium}}$
-* **Annual Difference:** **$48,000 cash saved every single year** solely through workplace safety practices!
+- In North Dakota, Ohio, Washington and Wyoming, coverage comes from the state fund and not from private insurers.
+- [Texas does not require](https://www.tdi.texas.gov/pubs/consumer/cb030.html) most private employers to have coverage. An employer without it loses protection from most injury lawsuits.
 
----
+## The Experience Mod (EMR)
 
-## 4. Key Strategies to Reduce Workers' Comp Expenses
+The experience modification rating compares your past claims with those expected of a business like yours.
 
-1. **Conduct an Annual Class Code Audit:** Ensure administrative workers aren't mistakenly grouped under general warehouse or field codes.
-2. **Implement an Active Return-to-Work Program:** Providing light-duty assignments reduces indemnity (lost-wage) claims, which hurt your EMR far more than medical-only claims.
-3. **Exclude Overtime Premium Pay from Audits:** Verify that your payroll software separates overtime premium hours from straight-time wages during your end-of-year insurance audit.
+| Mod | Effect on a $100,000 premium |
+|---|---|
+| 0.80 | $80,000 |
+| 1.00 | $100,000 |
+| 1.30 | $130,000 |
 
-Monitor your overall compensation and payroll liabilities with our [Payroll Calculator](/calculators/payroll-calculator) and [Cost Per Hire Calculator](/calculators/cost-per-hire-calculator).
+It normally uses three years of claims and leaves out the current policy year. One bad year therefore affects several renewals. Small and new businesses often have no mod, and then the factor is 1.00.
 
----
+## What It Costs on Average
+
+Private employers paid an average of $0.43 per hour worked for workers' compensation in June 2026, according to the [Bureau of Labor Statistics](https://www.bls.gov/news.release/pdf/ecec.pdf). For a full-time year of 2,080 hours that is about $894 per employee. A company with mostly office staff pays far less, and a contractor pays far more.
+
+## How to Lower the Cost
+
+1. **Check the class of every employee.** One job in the wrong class can change the premium more than any discount.
+2. **Record overtime separately,** so the extra half is not rated.
+3. **Keep the payroll estimate current.** It avoids a large bill after the year-end audit.
+4. **Prevent injuries and offer light duty.** Fewer and shorter claims bring the mod down.
+5. **Compare quotes before renewal.** Insurers file different rates and credits for the same work.
+
+For a full calculation with two classes, overtime and an audit, see the [worked example for a small contractor](/blog/worked-example-workers-comp-premium).
 
 ## Related Calculators
 
-Apply what you've just learned with these free, instant calculators:
-
 - [Workers Comp Calculator](/calculators/workers-comp-calculator)
+- [Labor Cost Calculator](/calculators/labor-cost-calculator)
 - [Payroll Calculator](/calculators/payroll-calculator)
-- [Employee Turnover Calculator](/calculators/employee-turnover-calculator)
 - [Overtime Calculator](/calculators/overtime-calculator)

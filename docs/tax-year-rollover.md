@@ -39,7 +39,8 @@ all article content.
 | Federal withholding method | Same method as 2026 with the new brackets | IRS early-release draft of Publication 15-T for 2027, Nov 9, 2026 | Draft |
 | Social Security wage base | $192,300 | SSA notice, Federal Register document 2026-21796 | Final |
 | Form W-4 Step 3 child amount | $2,300 | The 2027 child tax credit in Rev. Proc. 2026-35. The draft 2027 form prints "$X,XXX". | Not confirmed on the form |
-| State income tax, disability and paid-leave lines | 2026 rules | No state had published 2027 withholding figures on Nov 17, 2026 | Carried over |
+| South Carolina income tax | 1.99% to $19,000, 5.21% above; $2,250 per allowance | WH-1603F for 2027, rev. 10/28/26 | Final |
+| All other state income tax, disability and paid-leave lines | 2026 rules | Not yet entered; check each state from December on | Carried over |
 | Employer side: FUTA credit reduction, state unemployment rates and wage bases, paid-leave employer shares | 2026 figures | Same reason | Carried over |
 
 The draft Publication 15-T tables were checked row by row: `2027.test.ts` holds the tables from the workbook
@@ -56,7 +57,9 @@ Do each item when its source appears. After any change run `npm test`.
    link at `https://www.irs.gov/publications/p15t`. If a row differs, fix `FEDERAL_2027` first.
 2. **Final 2027 Form W-4.** Read the Step 3 child amount. If it is $2,300, delete the second sentence from
    `federalPending`. If not, change `w4ChildCredit`.
-3. **Each state, as it publishes.** In `2027.ts` write the state's 2027 rule (copy its 2026 function from
+3. **Each state, as it publishes.** Read the state's own publication. When its site refuses automated requests, the
+   USDA National Finance Center restates the formula (`https://help.nfc.usda.gov/systems/taxes/`). Also check whether
+   the state revised its tables during the year: Georgia, Idaho, Ohio and Utah did in 2026. In `2027.ts` write the state's 2027 rule (copy its 2026 function from
    `2026.ts` and change the figures), put it in `stateRules`, and add the state code to `statesPublished`. Add a
    hand-computed test for it in `2027.test.ts`. The tests refuse a state that is listed as published but still
    runs the 2026 rule object, and the note under the result stops saying "2026 rules" for that state on its own.

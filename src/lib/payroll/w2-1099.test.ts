@@ -123,7 +123,7 @@ describe('compute1099', () => {
     expect(other.stateTax).toBeCloseTo(0.05 * (60000 - 8477.73 / 2), 1); // 2,788.06
 
     const ky = compute1099({ grossIncome: 65000, businessExpenses: 5000, filingStatus: 'single', state: 'KY' });
-    expect(ky.stateTax).toBeCloseTo((60000 - 8477.73 / 2 - 3270) * 0.035, 1); // 1,837.19
+    expect(ky.stateTax).toBeCloseTo((60000 - 8477.73 / 2 - 3360) * 0.035, 1); // 1,834.04
   });
 
   it('leaves employee payroll programs out: California has income tax but no SDI', () => {

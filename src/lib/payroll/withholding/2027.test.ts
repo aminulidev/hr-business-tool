@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FEDERAL_2027, YEAR_2027 } from './2027';
+import { FEDERAL_2027, YEAR_2027, southCarolinaIncomeTax2027 } from './2027';
 import { calculatePaycheck, federalIncomeTax, type FilingStatus, type PaycheckInput, type W4Adjustments } from './index';
 import { STATE_CODES } from '../state-pages';
 
@@ -200,5 +200,13 @@ describe('2027 state lines are the 2026 rules until a state publishes', () => {
         expect(line(b, 'federal')!.annual).toBeLessThanOrEqual(line(a, 'federal')!.annual);
       }
     }
+  });
+});
+
+describe('states that have published 2027 formulas', () => {
+  it('South Carolina WH-1603F for 2027: $1,000 a week, three allowances → $1,550.35', () => {
+    expect(southCarolinaIncomeTax2027(52000, 3)).toBeCloseTo(1550.35, 2);
+    const r = calculatePaycheck(input({ state: 'SC', stateAllowances: 3 }));
+    expect(line(r, 'state')!.annual).toBeCloseTo(1550.35, 2);
   });
 });

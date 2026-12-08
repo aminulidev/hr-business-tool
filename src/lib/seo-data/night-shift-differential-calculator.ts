@@ -1,106 +1,71 @@
 import type { CalculatorSeoData } from './types';
 import { SRC } from './sources';
+import { money } from '@/lib/pay-tables';
+import { gsNightHours, premiumWeek, type PremiumHours } from '@/lib/payroll/shift-premium';
+import { federalNightTable } from '@/lib/shift-tables';
+
+// Every worked figure is computed by the functions the calculator runs.
+
+const week = (baseRate: number, rows: PremiumHours[]) => premiumWeek({ baseRate, rows });
+const nurse = week(38, [{ hours: 36, premium: 5, kind: 'hourly' }]);
+const plant = week(24, [{ hours: 40, premium: 15, kind: 'percent' }]);
+const mixed = week(20, [{ hours: 36, premium: 10, kind: 'percent' }, { hours: 10, premium: 0, kind: 'percent' }]);
+const gsHours = gsNightHours(19 * 60, 7 * 60 + 30, 30);
+
+const EXTRA = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8];
+
 const seoData = {
-  breadcrumbs: [{ label: 'Calculators' }, { label: 'Night Shift Differential Calculator' }],
-  tableOfContents: [
-    { id: 'how-to-calculate', label: 'How to Calculate' },
-    { id: 'formula', label: 'Formula & Night Pay Rates' },
-    { id: 'worked-examples', label: 'Worked Examples' },
-    { id: 'frequently-asked-questions', label: 'FAQs' },
-    { id: 'statutory-sources', label: 'Statutory Sources' },
-    { id: 'related-calculators', label: 'Related Calculators' },
-  ],
   howToSteps: [
-    'Enter your base hourly wage — the standard straight-time rate earned during daytime hours.',
-    'Select your differential structure: Percentage (%) or Flat Dollar addition ($/hr). Common industry rates: 10%–15% or $2.50–$5.00/hr extra.',
-    'Enter the number of hours worked during third-shift / graveyard hours (commonly between 6:00 PM and 6:00 AM).',
-    'Optionally, add any day-shift hours worked in the same workweek to compute total combined gross earnings.',
-    'Click "Calculate Night Shift Pay" to view regular pay, night straight base, night differential premium, and total weekly earnings.',
-    'If total hours exceed 40, check the FLSA Overtime Threshold alert to understand how night differentials affect regular rate overtime calculations.',
+    'Choose who you work for. Private employers set their own night differential; federal employees have one fixed by law.',
+    'Private employer: enter your base hourly rate and the night differential, as a percentage or as dollars per hour.',
+    'Enter the night hours your employer pays the differential for, and any other hours you worked in the same week.',
+    'Federal employee: choose General Schedule or wage grade, enter your hourly rate and the times your shift starts and ends. The calculator finds the hours that qualify.',
+    'Read the night pay, the total for the week or pay period, and the regular rate that overtime is paid on.',
   ],
-  formula: 'Percentage Differential:\nNight Rate = Base Rate x (1 + Differential% / 100)\nNight Premium ($/hr) = Base Rate x (Differential% / 100)\n\nFixed Dollar Differential:\nNight Rate = Base Rate + Fixed Differential ($/hr)\nNight Premium ($/hr) = Fixed Differential ($/hr)\n\nTotal Night Pay = Night Rate x Night Hours\nTotal Gross Earnings = (Base Rate x Regular Day Hours) + Total Night Pay\nNight Shift Differential Total = Premium per Hour x Night Hours',
-  formulaDescription: 'A night shift differential (NSD) is a supplemental wage premium paid to employees for working during undesirable, biologically taxing overnight hours (typically 6:00 PM to 6:00 AM or 11:00 PM to 7:00 AM). While private-sector employers are not federally required by the FLSA to pay shift differentials, employers who offer them must legally treat them as non-discretionary wage additions and incorporate them into the statutory regular rate when calculating 1.5× overtime.',
+  formula:
+    'Night Rate = Base Rate × (1 + Differential %)   or   Base Rate + Differential in $/hr\n' +
+    'Night Differential = (Night Rate − Base Rate) × Night Hours\n' +
+    'Regular Rate = All Straight-Time Pay ÷ All Hours\n' +
+    'Gross Pay = Straight-Time Pay + Hours over 40 × Regular Rate × 0.5\n\n' +
+    'Federal, General Schedule: Night Pay = Basic Rate × 10% × Hours between 6 p.m. and 6 a.m.\n' +
+    'Federal, wage grade: Differential = Basic Rate × 7.5% or 10% × All Hours of the Shift',
+  formulaDescription:
+    'A night shift differential is extra pay for working nights. In a private company the employer decides the amount and which hours count. Because it is part of your pay for hours worked, it goes into the regular rate that overtime is based on.',
   workedExamples: [
+    { title: 'Hospital Nurse with $5 an Hour Extra', description: `$38 an hour and three 12-hour night shifts. Nights pay $43, so the week is 36 × $43 = ${money(nurse.total)}. The differential is ${money(nurse.premiumPay)} a week, or ${money(nurse.premiumPay * 52)} over 52 such weeks before taxes.` },
+    { title: 'Plant Worker with a 15% Differential', description: `$24 an hour on the overnight shift. 15% is $3.60, so nights pay $27.60. A 40-hour week pays ${money(plant.total)} instead of ${money(plant.withoutPremium)}: ${money(plant.premiumPay)} more.` },
+    { title: 'Nights Plus an Extra Day Shift, 46 Hours', description: `$20 an hour, 36 night hours at 10% extra and 10 day hours. Straight time: 36 × $22 + 10 × $20 = ${money(mixed.straightTime)}. Regular rate: ${money(mixed.straightTime)} ÷ 46 = ${money(mixed.regularRate)}. The 6 overtime hours add half of that each, ${money(mixed.overtimePremium)} in all. Total: ${money(mixed.total)}.` },
+    { title: 'Federal GS Employee, 7 p.m. to 7:30 a.m.', description: `$30 an hour with locality pay and a 30-minute unpaid meal during the night. The hours between 7 p.m. and 6 a.m. count, less the meal: ${gsHours} hours. Night pay is ${gsHours} × $3.00 = ${money(gsHours * 3)} a shift.` },
+    { title: 'Federal Wage Grade Employee, 3 p.m. to 11 p.m.', description: `$28 an hour. All 8 hours fall between 3 p.m. and midnight, so the whole shift earns 7.5%: 8 × $2.10 = ${money(8 * 28 * 0.075)}. A GS employee on the same shift and rate would be paid only for 6 p.m. to 11 p.m.: 5 × $2.80 = ${money(5 * 2.8)}.` },
+  ],
+  benchmarkTables: [
+    federalNightTable(),
     {
-      title: 'Hospital Emergency Room Nurse (Flat $/hr Differential)',
-      description: 'A registered nurse earns a base straight rate of $38.00/hr. The hospital union contract grants a +$5.00/hr night shift differential for 12-hour shifts worked between 7:00 PM and 7:00 AM. In a 36-hour workweek (three 12-hour shifts): Night rate = $38.00 + $5.00 = $43.00/hr. Weekly gross pay = 36 × $43.00 = $1,548.00. Base earnings would have been $1,368.00; the $5.00/hr night differential adds $180.00 in weekly premium pay ($9,360.00 annually).',
-    },
-    {
-      title: 'Automotive Manufacturing 3rd Shift (Percentage Differential)',
-      description: 'An assembly line specialist earns $24.00/hr base rate on graveyard shift with a 15% night differential. Night hourly rate = $24.00 × 1.15 = $27.60/hr (a $3.60/hr premium). For a full 40-hour workweek: Total gross pay = 40 × $27.60 = $1,104.00. Straight base pay is $960.00, yielding $144.00 per week in night differential compensation ($7,488.00/year).',
-    },
-    {
-      title: 'Night Shift + Daytime Hours with FLSA Overtime',
-      description: 'A forklift operator earning $20.00/hr base works 36 night hours (+10% differential = $22.00/hr) plus an extra 10 day hours ($20.00/hr), totaling 46 hours. Straight-time pay = (36 × $22) + (10 × $20) = $792 + $200 = $992.00. Regular rate of pay = $992 ÷ 46h = $21.57/hr. Overtime premium (half-time on 6 OT hours) = 6 × ($21.57 × 0.5) = $64.71. Total weekly gross wages = $992.00 + $64.71 = $1,056.71.',
-    },
-    {
-      title: 'California State Hospital Personnel (Statutory Differential)',
-      description: 'A psychiatric technician employed by a California state facility earns $32.00/hr. Under California Welfare and Institutions Code § 14685.5, workers receive a statutory 8% night differential for shifts between 6:00 PM and 6:00 AM. Effective night rate = $32.00 × 1.08 = $34.56/hr. For 40 hours worked, total gross pay is $1,382.40, providing an extra $102.40 per week in statutory differential pay.',
-    },
-    {
-      title: 'Weekend Night Security Specialist (Compounded Premiums)',
-      description: 'A facility security guard earns $19.00/hr base. The company provides a 12% night differential and an additional $2.00/hr weekend shift bonus. Effective rate for a 10-hour Saturday overnight shift = ($19.00 × 1.12) + $2.00 = $21.28 + $2.00 = $23.28/hr. Total earnings for the shift are $232.80 versus $190.00 straight daytime pay.',
+      title: 'What a Dollar Differential Adds',
+      subtitle: 'Extra gross pay per shift, week and year for amounts per hour',
+      headers: ['Extra per hour', '8-hour shift', '12-hour shift', '36-hour week', '40-hour week', 'Year of 36-hour weeks', 'Year of 40-hour weeks'],
+      rows: EXTRA.map((x) => [money(x), money(x * 8), money(x * 12), money(x * 36), money(x * 40), money(x * 36 * 52), money(x * 40 * 52)]),
+      note: 'Before taxes, with every hour at night and no weeks off. For percentages by hourly rate, see the chart on the shift pay calculator.',
     },
   ],
   faqs: [
-    {
-      question: 'What qualifies as night shift differential hours?',
-      answer: 'Under standard human resources conventions and collective bargaining agreements, night shift hours generally span 6:00 PM to 6:00 AM or 7:00 PM to 7:00 AM. In the federal government sector (5 U.S.C. § 5345), night shift differential officially applies to regularly scheduled non-overtime work performed between 6:00 PM and 6:00 AM.',
-    },
-    {
-      question: 'Is night shift differential required under federal law?',
-      answer: 'No. The Fair Labor Standards Act (FLSA 29 U.S.C. § 207) does not mandate premium pay or differentials for working nights, evenings, or weekends. Private employers offer night differentials voluntarily or pursuant to collective bargaining agreements (CBAs) to recruit and retain workers for difficult overnight hours.',
-    },
-    {
-      question: 'How does night shift differential affect overtime pay under the FLSA?',
-      answer: 'Under 29 C.F.R. § 778.207, night shift differentials cannot be excluded from the "regular rate of pay." When a non-exempt employee works more than 40 hours in a workweek, the employer must compute a weighted average hourly rate including all night differentials. Overtime hours must then be compensated at 1.5× this blended regular rate.',
-    },
-    {
-      question: 'What is the average night shift differential in healthcare and nursing?',
-      answer: 'In US hospitals, night shift differentials for registered nurses (RNs), LPNs, and respiratory therapists typically range from $3.00 to $6.00 per hour flat, or 12% to 18% of base wages. Weekend night shifts frequently command combined premiums exceeding $7.00 to $10.00 per hour.',
-    },
-    {
-      question: 'Are night shift differentials taxed differently from regular wages?',
-      answer: 'No. Night shift differentials are treated as taxable compensation. They are subject to regular federal and state income tax withholding, as well as statutory FICA payroll taxes (6.2% Social Security + 1.45% Medicare). They are reported in Box 1 (Wages, tips, other comp) on your annual W-2 form.',
-    },
-    {
-      question: 'Do salaried employees receive night shift differentials?',
-      answer: 'Generally, exempt salaried employees do not receive night shift differentials because their compensation is fixed regardless of hours or shifts. However, in mission-critical industries (such as healthcare IT, air traffic control, or clinical supervision), employers may provide shift stipends, additional paid leave, or shift allowances.',
-    },
+    { question: 'How is night shift differential calculated?', answer: 'Multiply the differential by the night hours and add it to your normal pay. At $25 an hour with 10% extra, each night hour adds $2.50, so a 12-hour night adds $30. With overtime in the week, the differential also raises the rate that overtime is paid on.' },
+    { question: 'What hours count as night shift?', answer: 'For private employers, whatever the policy or contract says; 11 p.m. to 7 a.m. and 7 p.m. to 7 a.m. are common shifts. For federal General Schedule employees the law sets it: regularly scheduled work between 6 p.m. and 6 a.m.' },
+    { question: 'How much is federal night differential pay?', answer: 'General Schedule employees get 10% of basic pay, locality pay included, for regularly scheduled hours between 6 p.m. and 6 a.m. Wage grade employees get 7.5% when most of the shift falls between 3 p.m. and midnight and 10% when most of it falls between 11 p.m. and 8 a.m., paid for the whole shift.' },
+    { question: 'Is night shift differential required by law?', answer: 'Federal law does not require it from private employers. The Fair Labor Standards Act sets minimum wage and overtime after 40 hours, not extra pay for nights. Policies, employment contracts and union contracts create the right to it.' },
+    { question: 'Does night differential count in overtime?', answer: 'Yes. Under 29 CFR 778.207 a night differential must be included in the regular rate. Divide all straight-time pay for the week, differential included, by all hours worked; each hour over 40 is paid at 1.5 times that. For federal GS employees, night pay is paid in addition to overtime pay.' },
+    { question: 'Do you get night differential on paid time off?', answer: 'In a private company it depends on the policy, so check the handbook. Federal wage grade employees who are regularly on a night shift keep the differential during paid leave.' },
+    { question: 'Is night shift pay taxed more?', answer: 'No. It is taxed as ordinary wages: income tax plus 7.65% for Social Security and Medicare. A bigger paycheck can have more withheld from it, but withholding is settled on your tax return.' },
+    { question: 'Do salaried employees get a night differential?', answer: 'Only if the employer offers one. An exempt employee is paid a salary for the job, so there is no overtime and no automatic premium for the hour of the day.' },
   ],
   relatedTools: [
-    {
-      slug: 'shift-pay-calculator',
-      title: 'Shift Pay Calculator',
-      description: 'Calculate multi-shift earnings across 1st, 2nd, and 3rd shifts',
-      icon: 'CalendarClock',
-    },
-    {
-      slug: 'overtime-calculator',
-      title: 'Overtime Calculator',
-      description: 'Compute overtime pay with FLSA blended regular rates',
-      icon: 'Timer',
-    },
-    {
-      slug: 'holiday-pay-calculator',
-      title: 'Holiday Pay Calculator',
-      description: 'Holiday premium rates at 1.5x or 2.0x base wage',
-      icon: 'CalendarClock',
-    },
-    {
-      slug: 'time-card-calculator-with-lunch',
-      title: 'Time Card Calculator',
-      description: 'Weekly timesheet calculator with automatic lunch deductions',
-      icon: 'Clock',
-    },
-    {
-      slug: 'salary-converter',
-      title: 'Salary Converter',
-      description: 'Convert hourly shift rates to annual, monthly, and weekly salary',
-      icon: 'ArrowLeftRight',
-    },
+    { slug: 'shift-pay-calculator', title: 'Shift Pay Calculator', description: 'A week across day, evening, night and weekend shifts', icon: 'CalendarClock' },
+    { slug: 'overtime-calculator', title: 'Overtime Calculator', description: 'Overtime pay after 40 hours', icon: 'Timer' },
+    { slug: 'hazard-pay-calculator', title: 'Hazard Pay Calculator', description: 'Extra pay for dangerous work, private or federal', icon: 'Shield' },
+    { slug: 'time-card-calculator-with-lunch', title: 'Time Card Calculator', description: 'Add up the hours of overnight shifts', icon: 'Clock' },
+    { slug: 'hourly-paycheck-calculator', title: 'Hourly Paycheck Calculator', description: 'What the week leaves after taxes', icon: 'Wallet' },
   ],
-  sources: [SRC.dolNightWork, SRC.cfr778],
+  sources: [SRC.opmGsNightPay, SRC.opmWageGradeNight, SRC.dolNightWork, SRC.cfr778_207],
 } satisfies CalculatorSeoData;
 
 export default seoData;

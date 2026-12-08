@@ -1,491 +1,160 @@
 'use client';
 
-import { useState } from 'react';
-import { motion } from '@/components/motion';
-import { Moon, AlertCircle, Info, DollarSign, Percent, Clock } from 'lucide-react';
-import TryExample from './TryExample';
-import { BarChart as RechartsBarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip as RechartsTooltip, Cell } from 'recharts';
+/**
+ * Night shift differential for a private employer, and night pay for federal
+ * employees. The math and the federal rules are in src/lib/payroll/shift-premium.ts.
+ */
+
+import { useMemo, useState } from 'react';
+import { Building2, Landmark } from 'lucide-react';
+import CalcHistoryPanel from './CalcHistoryPanel';
+import { Actions, Field, Headline, Kpi, ModeTabs, Note, Result, usd } from './suite-ui';
+import { OVERTIME_NOTE, OvertimeCheck, PremiumField, SelectField, WeekTable, hoursText, pos, premiumText, toKind } from './premium-ui';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import ComparePanel, { CompareRow } from './ComparePanel';
 import { useCalcHistory } from '@/hooks/useCalcHistory';
-import CalcHistoryPanel from './CalcHistoryPanel';
-import { formatCurrency } from '@/lib/utils';
-import Link from 'next/link';
+import { useSearchParam } from '@/hooks/useSearchParam';
+import { GS_NIGHT_PCT, gsNightHours, parseClock, premiumPerHour, premiumWeek, shiftMinutes, wageGradeShift } from '@/lib/payroll/shift-premium';
 
-type DiffType = 'percent' | 'fixed';
+type Mode = 'employer' | 'federal';
+const MODES: { value: Mode; label: string; short: string }[] = [
+  { value: 'employer', label: 'Private employer', short: 'Employer' },
+  { value: 'federal', label: 'Federal employee', short: 'Federal' },
+];
+const ICONS = { employer: Building2, federal: Landmark };
+const SYSTEMS = [
+  { value: 'gs', label: 'General Schedule (GS)' },
+  { value: 'wg', label: 'Wage grade (WG, WL, WS)' },
+];
 
-interface NightShiftSnapshot {
-  baseRate: number;
-  nightHours: number;
-  regularHours: number;
-  diffType: DiffType;
-  diffVal: number;
-  nightRate: number;
-  nightPremium: number;
-  totalPay: number;
-  effectiveRate: number;
-  label: string;
+// The first five names are those of the older calculator, so saved entries still load
+const DEFAULTS = {
+  baseRate: '32', diffType: 'hourly', differential: '4.50', nightHours: '36', regularHours: '0', overtime: 'yes',
+  mode: 'employer', system: 'gs', start: '19:00', end: '07:00', meal: '0', shifts: '6',
+};
+const EXAMPLE: Partial<typeof DEFAULTS> = { baseRate: '24', diffType: 'percent', differential: '15', nightHours: '40', regularHours: '8', start: '15:30', end: '00:00', meal: '30', shifts: '10' };
+type Inputs = typeof DEFAULTS;
+
+function federal(v: Inputs) {
+  const [start, end] = [parseClock(v.start), parseClock(v.end)];
+  if (start === null || end === null) return null;
+  const meal = pos(v.meal);
+  const paidHours = Math.max(0, shiftMinutes(start, end) - meal) / 60;
+  const wageShift = wageGradeShift(start, end);
+  const wage = v.system === 'wg';
+  const pct = wage ? (wageShift?.pct ?? 0) : GS_NIGHT_PCT;
+  const eligible = wage ? (wageShift ? paidHours : 0) : gsNightHours(start, end, meal);
+  const perShift = premiumPerHour(pos(v.baseRate), pct, 'percent') * eligible;
+  return { pct, eligible, paidHours, perShift, perPeriod: perShift * pos(v.shifts), wageShift };
 }
 
 export default function NightShiftDifferentialCalculator() {
-  const [baseRate, setBaseRate] = useState('32.00');
-  const [diffType, setDiffType] = useState<DiffType>('percent');
-  const [differential, setDifferential] = useState('4.50');
-  const [nightHours, setNightHours] = useState('36');
-  const [regularHours, setRegularHours] = useState('12');
-  const [calculated, setCalculated] = useState(true);
-  const [compareA, setCompareA] = useState<NightShiftSnapshot | null>(null);
-  const [compareB, setCompareB] = useState<NightShiftSnapshot | null>(null);
+  const [v, setV] = useState<Inputs>(DEFAULTS);
+  const [picked, setPicked] = useState<Mode | null>(null);
+  const urlMode = useSearchParam('mode');
+  const mode: Mode = picked ?? (urlMode === 'federal' ? 'federal' : 'employer');
+  const set = (key: keyof Inputs) => (value: string) => setV((prev) => ({ ...prev, [key]: value }));
+  const { history, saveEntry, clearHistory, deleteEntry } = useCalcHistory<Partial<Inputs>>('night-shift-differential-calculator');
 
-  const { history, saveEntry, clearHistory, deleteEntry } = useCalcHistory<{
-    baseRate: string;
-    diffType: DiffType;
-    differential: string;
-    nightHours: string;
-    regularHours: string;
-  }>('night-shift-differential-calculator');
+  const base = pos(v.baseRate);
+  const kind = toKind(v.diffType);
+  const add = premiumPerHour(base, pos(v.differential), kind);
+  const week = useMemo(
+    () => premiumWeek({
+      baseRate: pos(v.baseRate),
+      rows: [{ hours: pos(v.nightHours), premium: pos(v.differential), kind: toKind(v.diffType) }, { hours: pos(v.regularHours), premium: 0, kind: 'hourly' }],
+      overtime: v.overtime !== 'no',
+    }),
+    [v],
+  );
+  const fed = useMemo(() => federal(v), [v]);
+  const shifts = pos(v.shifts);
+  const ready = base > 0 && (mode === 'employer' ? week.totalHours > 0 : fed !== null && shifts > 0);
 
-  const rate = parseFloat(baseRate) || 0;
-  const dVal = parseFloat(differential) || 0;
-  const nH = parseFloat(nightHours) || 0;
-  const regH = parseFloat(regularHours) || 0;
-
-  // Rate calculations
-  const nightRate = rate > 0 ? (diffType === 'percent' ? rate * (1 + dVal / 100) : rate + dVal) : 0;
-  const premiumPerHour = Math.max(0, nightRate - rate);
-  const nightPay = nightRate * nH;
-  const regularPay = rate * regH;
-  const totalPay = nightPay + regularPay;
-  const totalHours = nH + regH;
-  const basePay = rate * totalHours;
-  const nightPremium = Math.max(0, totalPay - basePay);
-  const effectiveRate = totalHours > 0 ? totalPay / totalHours : 0;
-  const isOvertimeRisk = totalHours > 40;
-
-  const handleTryExample = () => {
-    setBaseRate('32.00');
-    setDiffType('fixed');
-    setDifferential('4.50'); // $4.50/hr night differential
-    setNightHours('36');
-    setRegularHours('12');
-    setCalculated(true);
-  };
-
-  const handleCalculate = () => {
-    if (rate > 0 && nH > 0) {
-      setCalculated(true);
-      const diffLabel = diffType === 'percent' ? `${dVal}%` : `${formatCurrency(dVal)}/hr`;
-      saveEntry(
-        { baseRate, diffType, differential, nightHours, regularHours },
-        `${formatCurrency(rate)}/hr · ${nH}h night (+${diffLabel}) · Total: ${formatCurrency(totalPay)}`,
-      );
-    }
-  };
-
-  const handleReset = () => {
-    setBaseRate('');
-    setDiffType('percent');
-    setDifferential('15');
-    setNightHours('36');
-    setRegularHours('0');
-    setCalculated(false);
-  };
-
-  const handleRestore = (i: {
-    baseRate: string;
-    diffType?: DiffType;
-    differential: string;
-    nightHours: string;
-    regularHours: string;
-  }) => {
-    setBaseRate(i.baseRate);
-    setDiffType(i.diffType || 'percent');
-    setDifferential(i.differential);
-    setNightHours(i.nightHours);
-    setRegularHours(i.regularHours);
-    setCalculated(true);
-  };
-
-  const snap = (): NightShiftSnapshot => ({
-    baseRate: rate,
-    nightHours: nH,
-    regularHours: regH,
-    diffType,
-    diffVal: dVal,
-    nightRate,
-    nightPremium,
-    totalPay,
-    effectiveRate,
-    label: `${formatCurrency(rate)}/hr · ${nH}h night @ ${diffType === 'percent' ? `${dVal}%` : formatCurrency(dVal)}`,
-  });
-
-  const chartData = [
-    { name: 'Day / Regular Pay', amount: regularPay, fill: '#10b981' },
-    { name: 'Night Straight Base', amount: rate * nH, fill: '#6366f1' },
-    { name: 'Night Differential Premium', amount: nightPremium, fill: '#8b5cf6' },
-  ].filter((d) => d.amount > 0);
+  const save = () => saveEntry(
+    { ...v, mode },
+    mode === 'employer'
+      ? `${usd(week.total, 2)} for the week · ${hoursText(pos(v.nightHours))} night h at ${usd(base, 2)} + ${premiumText(pos(v.differential), kind)}`
+      : `${usd(fed?.perPeriod, 2)} night pay for ${hoursText(shifts)} shifts at ${usd(base, 2)} (${v.system === 'wg' ? 'wage grade' : 'GS'})`,
+  );
 
   return (
     <div className="w-full">
       <div className="p-4 sm:p-6 space-y-6">
-        {rate > 0 && nH > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex items-center gap-3 rounded-lg bg-violet-500/5 border border-violet-500/20 p-3"
-          >
-            <Moon className="h-4 w-4 text-violet-600 shrink-0" />
-            <p className="text-sm text-violet-700 dark:text-violet-300">
-              Base: <strong>{formatCurrency(rate)}/hr</strong> · Night Rate:{' '}
-              <strong>{formatCurrency(nightRate)}/hr</strong> (
-              {diffType === 'percent' ? `+${dVal}%` : `+${formatCurrency(dVal)}/hr`}) · Night Premium:{' '}
-              <strong>{formatCurrency(nightPremium)}</strong>
-            </p>
-          </motion.div>
+        <ModeTabs modes={MODES} mode={mode} onChange={setPicked} label="Employer" icons={ICONS} />
+
+        {mode === 'employer' ? (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Field id="ns-rate" label="Base hourly rate" prefix="$" value={v.baseRate} onChange={set('baseRate')} />
+              <PremiumField id="ns-premium" label="Night differential" value={v.differential} kind={kind} onValue={set('differential')} onKind={set('diffType')} help={kind === 'percent' && base > 0 ? `${usd(add, 2)} an hour` : 'From your offer letter, handbook or union contract'} />
+              <Field id="ns-night" label="Night hours this week" value={v.nightHours} onChange={set('nightHours')} suffix="hours" />
+              <Field id="ns-other" label="Other hours this week" value={v.regularHours} onChange={set('regularHours')} suffix="hours" help="Paid at the base rate" />
+            </div>
+            <OvertimeCheck value={v.overtime} onChange={set('overtime')} />
+          </>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <SelectField id="ns-system" label="Pay system" value={v.system} onChange={set('system')} options={SYSTEMS} />
+            <Field id="ns-fed-rate" label="Hourly rate of basic pay" prefix="$" value={v.baseRate} onChange={set('baseRate')} help={v.system === 'gs' ? 'Include locality pay' : undefined} />
+            {([['start', 'Shift starts'], ['end', 'Shift ends']] as const).map(([key, label]) => (
+              <div key={key} className="space-y-1.5">
+                <Label htmlFor={`ns-${key}`} className="text-xs text-muted-foreground">{label}</Label>
+                <Input id={`ns-${key}`} type="time" value={v[key]} onChange={(e) => set(key)(e.target.value)} className="text-sm" />
+              </div>
+            ))}
+            <Field id="ns-meal" label={v.system === 'gs' ? 'Unpaid meal during night hours' : 'Unpaid meal'} value={v.meal} onChange={set('meal')} suffix="min" step="5" />
+            <Field id="ns-shifts" label="Shifts like this in a pay period" value={v.shifts} onChange={set('shifts')} step="1" help="Federal pay periods are two weeks" />
+          </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* Base Hourly Rate */}
-          <div className="space-y-2">
-            <Label htmlFor="ns-rate" className="font-semibold text-foreground">
-              Base Hourly Rate
-            </Label>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm font-medium">$</span>
-              <Input
-                id="ns-rate"
-                type="number"
-                step="0.25"
-                min="0"
-                placeholder="25.00"
-                value={baseRate}
-                onChange={(e) => {
-                  setBaseRate(e.target.value); setCalculated(true); }}
-                className="pl-7"
-              />
-            </div>
-            <p className="text-xs text-muted-foreground">Standard day-shift straight wage before night premium.</p>
-          </div>
+        <Actions onExample={() => setV((prev) => ({ ...prev, ...EXAMPLE }))} onSave={save} disabled={!ready} />
 
-          {/* Differential Type & Value */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="ns-diff" className="font-semibold text-foreground">
-                Night Shift Differential
-              </Label>
-              <div className="flex rounded-md border border-border/60 p-0.5 bg-background">
-                <button
-                  type="button"
-                  onClick={() => setDiffType('percent')}
-                  className={`px-2 py-0.5 text-xs font-semibold rounded ${diffType === 'percent' ? 'bg-violet-600 text-white' : 'text-muted-foreground'}`}
-                >
-                  % Percent
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDiffType('fixed')}
-                  className={`px-2 py-0.5 text-xs font-semibold rounded ${diffType === 'fixed' ? 'bg-violet-600 text-white' : 'text-muted-foreground'}`}
-                >
-                  $/hr Flat
-                </button>
-              </div>
+        {ready && mode === 'employer' && (
+          <Result>
+            <Headline label="Gross pay for the week" value={usd(week.total, 2)}>
+              Nights pay {usd(base + add, 2)} an hour: {usd(base, 2)} + {usd(add, 2)}
+            </Headline>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <Kpi label="Night differential" value={usd(week.premiumPay, 2)} sub="this week" color="text-emerald-600" />
+              <Kpi label="Over 52 such weeks" value={usd(week.premiumPay * 52)} sub="before taxes" />
+              <Kpi label="Regular rate" value={usd(week.regularRate, 2)} sub="what overtime is paid on" />
+              <Kpi label="Overtime hours" value={hoursText(week.overtimeHours)} sub={`${usd(week.overtimePremium, 2)} extra`} />
             </div>
-            <div className="relative">
-              {diffType === 'fixed' && (
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm font-medium">$</span>
-              )}
-              <Input
-                id="ns-diff"
-                type="number"
-                step={diffType === 'percent' ? '0.5' : '0.25'}
-                min="0"
-                placeholder={diffType === 'percent' ? '15' : '3.50'}
-                value={differential}
-                onChange={(e) => {
-                  setDifferential(e.target.value); setCalculated(true); }}
-                className={diffType === 'fixed' ? 'pl-7' : 'pr-8'}
-              />
-              {diffType === 'percent' && (
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm font-medium">%</span>
-              )}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {diffType === 'percent' ? 'Typically 10%–15% for graveyard hours (6pm–6am).' : 'Typically +$2.50 to +$5.00/hr in healthcare & nursing.'}
-            </p>
-          </div>
-
-          {/* Night Shift Hours */}
-          <div className="space-y-2">
-            <Label htmlFor="ns-hours" className="font-semibold text-foreground">
-              Night Shift Hours (Workweek)
-            </Label>
-            <Input
-              id="ns-hours"
-              type="number"
-              step="0.5"
-              min="0"
-              placeholder="36"
-              value={nightHours}
-              onChange={(e) => {
-                setNightHours(e.target.value); setCalculated(true); }}
+            <WeekTable
+              week={week}
+              lines={[
+                { label: 'Night hours', detail: `${hoursText(pos(v.nightHours))} h × ${usd(base + add, 2)}`, amount: pos(v.nightHours) * (base + add) },
+                ...(pos(v.regularHours) > 0 ? [{ label: 'Other hours', detail: `${hoursText(pos(v.regularHours))} h × ${usd(base, 2)}`, amount: pos(v.regularHours) * base }] : []),
+              ]}
             />
-            <p className="text-xs text-muted-foreground">Hours worked during night shift (e.g. 7pm–7am or 11pm–7am).</p>
-          </div>
-
-          {/* Regular Day Hours */}
-          <div className="space-y-2">
-            <Label htmlFor="ns-reg" className="font-semibold text-foreground">
-              Day / Regular Hours (Same Week)
-            </Label>
-            <Input
-              id="ns-reg"
-              type="number"
-              step="0.5"
-              min="0"
-              placeholder="0"
-              value={regularHours}
-              onChange={(e) => {
-                setRegularHours(e.target.value); setCalculated(true); }}
-            />
-            <p className="text-xs text-muted-foreground">Optional: Standard daytime hours worked in the same workweek.</p>
-          </div>
-        </div>
-
-        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
-          <TryExample onClick={handleTryExample} />
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            <Button
-              onClick={handleCalculate}
-              disabled={rate <= 0 || nH <= 0}
-              className="bg-gradient-to-r from-violet-500 to-violet-700 hover:from-violet-600 hover:to-violet-800 text-white shadow-lg shadow-violet-500/25 flex-1 sm:flex-none"
-            >
-              Calculate Night Shift Pay
-            </Button>
-            <Button variant="outline" onClick={handleReset} className="shrink-0">
-              Reset
-            </Button>
-          </div>
-        </div>
-
-        {/* Overtime Interaction Callout */}
-        {isOvertimeRisk && (
-          <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-2"
-          >
-            <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-semibold text-sm">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>Overtime Threshold Exceeded ({totalHours} Total Hours)</span>
-            </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Under federal FLSA regulations (29 C.F.R. § 778.207), hours worked over 40 must be compensated at least 1.5× the <strong>blended regular rate of pay</strong>. Night shift differentials are non-discretionary earnings and must be factored into your overtime calculation.
-            </p>
-            <div className="pt-1">
-              <Link
-                href="/calculators/overtime-calculator"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:underline"
-              >
-                Calculate FLSA blended overtime on our Overtime Calculator →
-              </Link>
-            </div>
-          </motion.div>
+            <Note>{OVERTIME_NOTE}</Note>
+          </Result>
         )}
 
-        {calculated && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.3 }}
-            className="result-display mt-2"
-            aria-live="polite"
-          >
-            <div className="rounded-2xl border border-violet-500/20 bg-violet-500/5 p-6 space-y-6">
-              <div className="text-center space-y-2">
-                <p className="text-sm text-muted-foreground font-medium">Total Gross Earnings</p>
-                <p className="text-4xl sm:text-5xl font-extrabold text-violet-600 tracking-tight">
-                  {formatCurrency(totalPay)}
-                </p>
-                <div className="flex justify-center gap-2 flex-wrap pt-1">
-                  {regH > 0 && (
-                    <Badge variant="outline" className="bg-emerald-500/10 border-emerald-500/30 text-emerald-600 font-medium">
-                      {formatCurrency(regularPay)} regular day pay
-                    </Badge>
-                  )}
-                  <Badge variant="outline" className="bg-indigo-500/10 border-indigo-500/30 text-indigo-600 font-medium">
-                    {formatCurrency(rate * nH)} night straight base
-                  </Badge>
-                  <Badge variant="outline" className="bg-violet-500/10 border-violet-500/30 text-violet-600 font-medium">
-                    +{formatCurrency(nightPremium)} night shift differential
-                  </Badge>
-                </div>
-                <div className="flex justify-center gap-2 pt-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setCompareA(snap())}
-                    className="h-7 text-[10px] px-2.5 border-primary/30 bg-primary/5 text-primary"
-                  >
-                    {compareA ? '↺ Set A' : '+ Save A'}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setCompareB(snap())}
-                    className="h-7 text-[10px] px-2.5 border-amber-500/30 bg-amber-500/5 text-amber-600"
-                  >
-                    {compareB ? '↺ Set B' : '+ Save B'}
-                  </Button>
-                </div>
-              </div>
-
-              {/* Metric Breakdown Cards */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-                {[
-                  { label: 'Base Rate', value: `${formatCurrency(rate)}/hr`, note: 'Straight daytime rate' },
-                  {
-                    label: 'Night Rate',
-                    value: `${formatCurrency(nightRate)}/hr`,
-                    amber: true,
-                    note: diffType === 'percent' ? `+${dVal}% premium` : `+${formatCurrency(dVal)}/hr`,
-                  },
-                  {
-                    label: 'Premium per Hour',
-                    value: `+${formatCurrency(premiumPerHour)}/hr`,
-                    amber: true,
-                    note: 'Additional night wage',
-                  },
-                  {
-                    label: 'Effective Rate',
-                    value: `${formatCurrency(effectiveRate)}/hr`,
-                    note: `${totalHours} total weekly hrs`,
-                  },
-                ].map((m) => (
-                  <div key={m.label} className="rounded-xl bg-background border border-border/50 p-3.5 text-center shadow-sm">
-                    <p className="text-xs text-muted-foreground mb-1">{m.label}</p>
-                    <p className={`text-base sm:text-lg font-bold ${m.amber ? 'text-violet-600' : 'text-foreground'}`}>
-                      {m.value}
-                    </p>
-                    <p className="text-[10px] text-muted-foreground mt-0.5">{m.note}</p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Bar Chart Breakdown */}
-              {chartData.length > 0 && (
-                <div className="space-y-2">
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider text-center">
-                    Earnings Distribution
-                  </h4>
-                  <div className="h-52 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <RechartsBarChart data={chartData} margin={{ top: 8, right: 8, left: 8, bottom: 8 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                        <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                        <YAxis tickFormatter={(v) => `$${v}`} tick={{ fontSize: 11 }} />
-                        <RechartsTooltip
-                          formatter={(v: number) => [formatCurrency(v), 'Pay Component']}
-                          contentStyle={{ borderRadius: '8px', border: '1px solid hsl(var(--border))' }}
-                        />
-                        <Bar dataKey="amount" radius={[6, 6, 0, 0]}>
-                          {chartData.map((e, i) => (
-                            <Cell key={i} fill={e.fill} />
-                          ))}
-                        </Bar>
-                      </RechartsBarChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-              )}
-
-              {/* Legal & Compliance note */}
-              <div className="rounded-lg bg-muted/40 border border-border/40 p-3.5 text-xs text-muted-foreground space-y-1.5 leading-relaxed">
-                <div className="flex items-center gap-1.5 font-semibold text-foreground">
-                  <Info className="h-3.5 w-3.5 text-violet-600" />
-                  Night Shift Differential Rules
-                </div>
-                <p>
-                  Night shift differentials compensate workers for sleep schedule disruptions during third-shift hours (commonly 6pm to 6am). While the FLSA does not mandate differential rates for private employers, federal wage laws require that any differential earned <strong>must be included in the regular rate</strong> when computing 1.5× overtime.
-                </p>
-              </div>
+        {ready && mode === 'federal' && fed && (
+          <Result>
+            <Headline label="Night pay for the pay period" value={usd(fed.perPeriod, 2)}>
+              {fed.perShift > 0
+                ? `${hoursText(shifts)} shifts × ${hoursText(fed.eligible)} hours × ${fed.pct}% of ${usd(base, 2)}`
+                : 'This shift does not qualify'}
+            </Headline>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <Kpi label="Differential" value={fed.perShift > 0 ? `${fed.pct}%` : 'None'} sub={fed.perShift > 0 ? `${usd((base * fed.pct) / 100, 2)} an hour` : undefined} color="text-emerald-600" />
+              <Kpi label="Hours that earn it" value={hoursText(fed.eligible)} sub={`of ${hoursText(fed.paidHours)} paid hours a shift`} />
+              <Kpi label="Per shift" value={usd(fed.perShift, 2)} />
+              <Kpi label="Per year" value={usd(fed.perPeriod * 26)} sub="26 pay periods" />
             </div>
-          </motion.div>
+            <Note>
+              {v.system === 'gs'
+                ? 'General Schedule night pay is 10% of basic pay for regularly scheduled work between 6 p.m. and 6 a.m. (5 U.S.C. 5545(a)). It is paid on top of overtime, Sunday and holiday pay.'
+                : `Wage grade employees get one rate for the whole shift: 7.5% when most of it falls between 3 p.m. and midnight, 10% when most of it falls between 11 p.m. and 8 a.m.${fed.wageShift ? ` This one counts as ${fed.wageShift.name.toLowerCase()}.` : ''} Enter the regular shift only: overtime hours do not decide which rate applies.`}
+            </Note>
+          </Result>
         )}
+
+        <CalcHistoryPanel history={history} onRestore={(i) => { setV({ ...DEFAULTS, ...i }); setPicked(i.mode === 'federal' ? 'federal' : 'employer'); }} onClear={clearHistory} onDelete={deleteEntry} />
       </div>
-
-      {/* Comparison Drawer */}
-      {compareA && compareB && (() => {
-        const rows: CompareRow[] = [
-          {
-            label: 'Base Rate',
-            valueA: `${formatCurrency(compareA.baseRate)}/hr`,
-            valueB: `${formatCurrency(compareB.baseRate)}/hr`,
-            numA: compareA.baseRate,
-            numB: compareB.baseRate,
-          },
-          {
-            label: 'Night Hours',
-            valueA: `${compareA.nightHours} hrs`,
-            valueB: `${compareB.nightHours} hrs`,
-            numA: compareA.nightHours,
-            numB: compareB.nightHours,
-          },
-          {
-            label: 'Night Differential',
-            valueA: compareA.diffType === 'percent' ? `${compareA.diffVal}%` : `${formatCurrency(compareA.diffVal)}/hr`,
-            valueB: compareB.diffType === 'percent' ? `${compareB.diffVal}%` : `${formatCurrency(compareB.diffVal)}/hr`,
-          },
-          {
-            label: 'Night Shift Rate',
-            valueA: `${formatCurrency(compareA.nightRate)}/hr`,
-            valueB: `${formatCurrency(compareB.nightRate)}/hr`,
-            numA: compareA.nightRate,
-            numB: compareB.nightRate,
-          },
-          {
-            label: 'Night Premium Earned',
-            valueA: formatCurrency(compareA.nightPremium),
-            valueB: formatCurrency(compareB.nightPremium),
-            numA: compareA.nightPremium,
-            numB: compareB.nightPremium,
-          },
-          {
-            label: 'Total Gross Pay',
-            valueA: formatCurrency(compareA.totalPay),
-            valueB: formatCurrency(compareB.totalPay),
-            numA: compareA.totalPay,
-            numB: compareB.totalPay,
-          },
-        ];
-        return (
-          <div className="px-4 pb-6 sm:px-6">
-            <ComparePanel
-              rows={rows}
-              labelA={compareA.label}
-              labelB={compareB.label}
-              onClear={() => {
-                setCompareA(null);
-                setCompareB(null);
-              }}
-              onSwap={() => {
-                const t = compareA;
-                setCompareA(compareB);
-                setCompareB(t);
-              }}
-            />
-          </div>
-        );
-      })()}
-
-      <CalcHistoryPanel
-        history={history}
-        onRestore={handleRestore}
-        onClear={clearHistory}
-        onDelete={deleteEntry}
-      />
     </div>
   );
 }

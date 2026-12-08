@@ -137,15 +137,16 @@ export const timeAttendanceCalculators = defineCalculators([
     title: 'Billable Hours Calculator',
     metaTitle: 'Billable Hours Calculator: Utilization & 6-Minute Chart',
     shortDescription:
-      'Calculate billable hours, utilization rate, and billable revenue from total hours worked and non-billable time.',
+      'Turn a time log into billable hours in 6- or 15-minute increments, and work out utilization and yearly targets.',
     metaDescription:
-      'Free billable hours calculator. Track billable vs non-billable hours, calculate utilization rate, project monthly and annual revenue from your hourly rate, and export invoice-ready totals.',
+      'Paste your time entries to get billable hours and fees in 6-, 10- or 15-minute increments. Also works out your utilization rate and what a yearly target means per day.',
     keywords: [
       'billable hours calculator',
       'utilization rate calculator',
       'billable rate calculator',
       'how to calculate billable hours',
-      'billable hours tracker',
+      'billable hours chart',
+      'billable hours calculator 6 minute increments',
       'consultant billable hours calculator',
       'lawyer billable hours calculator',
       'billable utilization calculator',
@@ -573,6 +574,7 @@ export const timeAttendanceCalculators = defineCalculators([
     slug: 'utilization-rate-calculator',
     status: 'merged',
     mergedInto: 'billable-hours-calculator',
+    mergedQuery: 'mode=utilization',
     title: 'Utilization Rate Calculator',
     metaTitle: 'Free Utilization Rate Calculator 2026 — Billable vs Total Hours',
     shortDescription:

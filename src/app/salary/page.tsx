@@ -102,6 +102,13 @@ export default function SalaryHubPage() {
             {TAX_YEAR} after-tax take-home comparisons across 30 US states and 50/30/20 housing
             budgets.
           </p>
+          <p className="text-sm text-muted-foreground">
+            Comparing states?{' '}
+            <Link href="/compare/take-home-pay-by-state" className="font-semibold text-emerald-700 dark:text-emerald-300 underline underline-offset-2">
+              See take-home pay in all 50 states, ranked
+            </Link>
+            .
+          </p>
         </header>
 
         {/* Hourly Wage Table & Cards */}

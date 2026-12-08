@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getPublishedCalculators, SITE_URL } from '@/lib/calculator-meta';
 import { CATEGORY_HUBS } from '@/lib/category-hubs';
 import { SALARY_TIERS } from '@/lib/salary-pages';
+import { TAKE_HOME_PATH } from '@/lib/payroll/take-home-content';
 import { getSortedPostsData } from '@/lib/blog';
 
 // lastModified is only set where a real date exists (blog frontmatter).
@@ -74,6 +75,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Informational and legal pages
   const legalPages = [
+    { path: TAKE_HOME_PATH, priority: 0.9, changeFreq: 'monthly' as const },
     { path: '/compare/jobs', priority: 0.8, changeFreq: 'monthly' as const },
     { path: '/about', priority: 0.6, changeFreq: 'monthly' as const },
     { path: '/editorial-policy', priority: 0.5, changeFreq: 'monthly' as const },

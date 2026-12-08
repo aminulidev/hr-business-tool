@@ -26,9 +26,6 @@
 //   a stated share, is shown at that share and labeled "up to".
 //
 // Not modeled, and why:
-// - Rhode Island: the Division of Taxation's 2026 withholding booklet could not
-//   be downloaded (its site refuses automated requests). Figures restated by
-//   third parties were not used.
 // - District of Columbia: the Office of Tax and Revenue has published no
 //   withholding tables since the 2018 FR-230; its standing notice refers
 //   employers to the income tax rate schedule and a federal allowance amount
@@ -605,6 +602,30 @@ function oklahomaIncomeTax(annualWages: number, status: FilingStatus, allowances
 }
 
 // ---------------------------------------------------------------------------
+// Rhode Island — 2026 withholding formula as restated by the USDA National
+// Finance Center, the federal payroll office (bulletin NFC-26-1772030778,
+// effective pay period 03, 2026; the Division of Taxation's own site refuses
+// automated requests). Wages less $1,000 per Form RI W-4 exemption (none above
+// $290,800 of wages), then one schedule for every status. The calculators count
+// one exemption for each filer.
+// Temporary Disability Insurance: 1.1% of the first $100,000 in 2026, paid by the
+// employee (RI Department of Labor and Training, 2026 tax rates).
+// ---------------------------------------------------------------------------
+const RI_EXEMPTION = 1000;
+const RI_EXEMPTION_UP_TO = 290800;
+const RI_SCHEDULE = table([
+  [0, 0, 0.0375],
+  [82050, 3076.88, 0.0475],
+  [186450, 8035.88, 0.0599],
+]);
+const RI_TDI_RATE = 0.011;
+const RI_TDI_WAGE_BASE = 100000;
+
+function rhodeIslandIncomeTax(annualWages: number, exemptions: number): number {
+  return taxFromSchedule(annualWages - (annualWages > RI_EXEMPTION_UP_TO ? 0 : exemptions * RI_EXEMPTION), RI_SCHEDULE);
+}
+
+// ---------------------------------------------------------------------------
 // Vermont — GB-1210-2026, 2026 Income Tax Withholding Instructions, Tables, and
 // Charts, effective January 1 to December 31, 2026. Wages less $5,400 per Form
 // W-4VT allowance, then the annual table. There are only single and married
@@ -749,6 +770,12 @@ export const MORE_STATE_SOURCES: Partial<Record<WithholdingOnlyState, MoreStateS
     publisher: 'Oklahoma Tax Commission',
     note: 'Percentage formula, allowance amount and the annual rate tables',
   },
+  RI: {
+    label: 'USDA National Finance Center, Rhode Island State Income Tax Withholding (2026)',
+    url: 'https://help.nfc.usda.gov/bulletins/2026/1772030778.htm',
+    publisher: 'USDA National Finance Center',
+    note: 'The state withholding formula as used for federal payroll',
+  },
   VT: {
     label: 'Vermont GB-1210-2026, 2026 Income Tax Withholding Instructions, Tables, and Charts',
     url: 'https://tax.vermont.gov/sites/tax/files/documents/GB-1210-2026.pdf',
@@ -804,12 +831,17 @@ export function buildMoreStateRules2026(federal: FederalTables): Partial<Record<
     ],
     ND: (c) => [{ key: 'state', label: 'North Dakota income tax', annual: northDakotaIncomeTax(c.taxableWages, c.filingStatus) }],
     OK: (c) => [{ key: 'state', label: 'Oklahoma income tax', annual: oklahomaIncomeTax(c.taxableWages, c.filingStatus, c.allowances) }],
+    RI: (c) => [
+      { key: 'state', label: 'Rhode Island income tax', annual: rhodeIslandIncomeTax(c.taxableWages, c.allowances) },
+      { key: 'sdi', label: 'RI Temporary Disability Insurance (1.1%)', annual: Math.min(c.ficaWages, RI_TDI_WAGE_BASE) * RI_TDI_RATE },
+    ],
     VT: (c) => [{ key: 'state', label: 'Vermont income tax', annual: vermontIncomeTax(c.taxableWages, c.filingStatus, c.allowances) }],
     WV: (c) => [{ key: 'state', label: 'West Virginia income tax', annual: westVirginiaIncomeTax(c.taxableWages, c.allowances) }],
   };
 }
 
 export const __testMoreStates = {
+  rhodeIslandIncomeTax,
   alabamaIncomeTax,
   alabamaStandardDeduction,
   arkansasIncomeTax,
