@@ -28,6 +28,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { parseTimeToMinutes, TIME_FORMAT_EXAMPLES } from '@/lib/time-utils';
+import { copyText } from '@/lib/copy-text';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -320,11 +321,11 @@ export default function TimeCardLunchCalculator() {
       'Calculated at: https://www.quickbizcalc.com/calculators/time-card-calculator-with-lunch',
     ].filter(Boolean).join('\n');
 
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(summary);
+    void copyText(summary).then((ok) => {
+      if (!ok) return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    }
+    });
   };
 
   const updateDay = (idx: number, field: keyof DayEntry, value: string | boolean) => {

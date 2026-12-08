@@ -103,7 +103,7 @@ const seoData = {
     },
     {
       question: 'What is the employee 401(k) contribution limit for 2026?',
-      answer: 'For tax year 2026, the elective employee deferral limit for traditional and Roth 401(k), 403(b), and most 457 plans is $24,500. Workers aged 50 and older can make an additional standard catch-up contribution of $7,500 ($32,000 total). Under the SECURE 2.0 Act, employees aged 60 through 63 qualify for an enhanced "super catch-up" limit of $11,250 ($35,750 total). Total combined contributions (employee elective deferrals plus employer match and profit sharing) cannot exceed $70,000 in 2026.',
+      answer: 'For tax year 2026, the elective employee deferral limit for traditional and Roth 401(k), 403(b), and most 457 plans is $24,500. Workers aged 50 and older can make an additional standard catch-up contribution of $8,000 ($32,500 total). Under the SECURE 2.0 Act, employees aged 60 through 63 qualify for an enhanced "super catch-up" limit of $11,250 ($35,750 total). Total combined contributions (employee elective deferrals plus employer match and profit sharing) cannot exceed $72,000 in 2026, not counting catch-up contributions. For 2027 the employee limit is $25,500, the catch-up $8,500 and the combined limit $75,000.',
     },
     {
       question: 'How do Section 125 cafeteria plans and HSAs reduce both income and payroll taxes?',

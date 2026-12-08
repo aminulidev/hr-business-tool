@@ -115,7 +115,7 @@ When allocating your own zero-based budget, follow this priority order:
 If your budget has money left over after funding every category, you have three options:
 
 1. **Increase savings rate** — boost emergency fund to 6 months, then start a house down payment fund
-2. **Increase retirement** — max out Roth IRA ($7,000/year in 2026), then 401(k) to employer match, then max 401(k) ($23,500/year)
+2. **Increase retirement** — max out Roth IRA ($7,500/year in 2026), then 401(k) to employer match, then max 401(k) ($24,500/year)
 3. **Invest in yourself** — courses, certifications, or skill development that boost earning potential
 
 ## Try It Yourself

@@ -36,7 +36,7 @@ export const calculatorComponents: Partial<Record<CalculatorSlug, React.Componen
   'gross-margin-calculator': dynamic(() => import('@/components/calculators/GrossMarginCalculator'), { loading: () => <CalculatorSkeleton /> }),
   'markup-calculator': dynamic(() => import('@/components/calculators/MarkupCalculator'), { loading: () => <CalculatorSkeleton /> }),
   'tax-refund-estimator': dynamic(() => import('@/components/calculators/TaxRefundCalculator'), { loading: () => <CalculatorSkeleton /> }),
-  'time-to-decimal-calculator': dynamic(() => import('@/components/calculators/DecimalConverterCalculator'), { loading: () => <CalculatorSkeleton /> }),
+  'time-to-decimal-calculator': dynamic(() => import('@/components/calculators/TimeToDecimalCalculator'), { loading: () => <CalculatorSkeleton /> }),
   'wages-calculator': dynamic(() => import('@/components/calculators/WagesCalculator'), { loading: () => <CalculatorSkeleton /> }),
   'time-card-calculator-with-lunch': dynamic(() => import('@/components/calculators/TimeCardLunchCalculator'), { loading: () => <CalculatorSkeleton /> }),
   'hourly-paycheck-calculator': dynamic(() => import('@/components/calculators/HourlyPaycheckCalculator'), { loading: () => <CalculatorSkeleton /> }),

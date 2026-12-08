@@ -13,11 +13,11 @@ export const payrollTaxesCalculators = defineCalculators([
     lastReviewed: '2026-11-06',
     reviewNotes: 'Federal and state withholding computed by the shared 2026 payroll engine, and the employer-cost view (FICA match, FUTA, state unemployment at the new-employer rate, paid-leave employer shares) by employer-cost-2026.ts; both are covered by hand-computed golden tests.',
     title: 'Payroll & Paycheck Calculator',
-    metaTitle: 'Free Payroll Calculator 2026 — Net Paycheck, Taxes & Deductions',
+    metaTitle: 'Payroll & Salary Tax Calculator 2026: Take-Home Pay',
     shortDescription:
       'Estimate your take-home pay after federal and state taxes, deductions, and benefits contributions.',
     metaDescription:
-      'Free payroll calculator 2026. Estimate take-home pay after federal, state, and FICA taxes plus 401(k), HSA, and insurance deductions. Supports weekly, bi-weekly, semi-monthly, and monthly pay.',
+      'Enter a salary and state to see federal tax, Social Security, Medicare, state tax, deductions and take-home pay per paycheck. With a 2026 tax table by salary and a 2027 preview.',
     keywords: [
       'payroll calculator',
       'online payroll calculator',
@@ -155,7 +155,7 @@ export const payrollTaxesCalculators = defineCalculators([
     slug: 'property-tax-calculator',
     status: 'published',
     title: 'Property Tax Calculator',
-    metaTitle: 'Free Property Tax Calculator 2026 — Annual, Monthly Escrow & Appeal',
+    metaTitle: 'Property Tax Calculator 2026: Yearly Tax & Monthly Escrow',
     shortDescription:
       'Estimate your annual property tax from assessed value, tax rate, and exemptions. Compare effective rates across jurisdictions.',
     metaDescription:
@@ -1046,11 +1046,11 @@ export const payrollTaxesCalculators = defineCalculators([
     slug: 'contractor-vs-employee-calculator',
     status: 'published',
     title: '1099 vs W-2 Calculator',
-    metaTitle: 'Free 1099 vs W-2 Calculator 2026 — Contractor vs Employee Tax',
+    metaTitle: '1099 vs W-2 Calculator 2026: What You Keep After Tax',
     shortDescription:
-      'Compare total take-home pay as a 1099 contractor vs W-2 employee. Includes SECA tax (15.3%) vs FICA (7.65%) and federal income tax.',
+      'Compare what you keep from a W-2 salary and a 1099 contract, and find the contract income that matches the salary.',
     metaDescription:
-      'Free 1099 vs W-2 calculator 2026. Compare take-home pay as an independent contractor vs employee. Includes SECA tax (15.3%), FICA (7.65%), federal tax brackets, and effective tax rate for each scenario.',
+      'Enter a W-2 salary and a 1099 contract to see what you keep from each after 2026 taxes, and the 1099 income that matches the salary. Includes expenses, self-employment tax and the 20% deduction.',
     keywords: [
       '1099 vs W2 calculator',
       'contractor vs employee calculator',
@@ -1072,11 +1072,11 @@ export const payrollTaxesCalculators = defineCalculators([
     slug: 'social-security-estimator',
     status: 'published',
     title: 'Social Security Estimator',
-    metaTitle: 'Free Social Security Estimator 2026 — Retirement Benefit Calculator',
+    metaTitle: 'Social Security Calculator: Benefit at 62, 67 and 70',
     shortDescription:
-      'Estimate your monthly Social Security retirement benefit at ages 62, 67 (FRA), and 70 using the 2026 PIA bend points.',
+      'Estimate your monthly Social Security benefit at every claiming age from 62 to 70, with the official 2026 and 2027 formulas.',
     metaDescription:
-      'Free Social Security estimator 2026. Calculate your monthly retirement benefit at age 62, 67 (Full Retirement Age), and 70 using 2026 PIA bend points and AIME formula. See lifetime payout projections and claiming strategy impact.',
+      'Enter your pay, age and years worked to estimate your monthly Social Security benefit at every age from 62 to 70. Uses the official 2026 and 2027 formulas, with a benefit-by-salary table and the 2027 COLA in dollars.',
     keywords: [
       'social security calculator',
       'social security estimator',

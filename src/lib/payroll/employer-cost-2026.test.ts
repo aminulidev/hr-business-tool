@@ -57,7 +57,7 @@ describe('federal employer taxes', () => {
     expect(line(y2027, 'pfml')).toBeCloseTo(184500 * WA_PFML_EMPLOYER_RATE, 2);
   });
 
-  it('applies the potential 2026 credit reduction only in California', () => {
+  it('applies the final 2026 credit reduction, which is California only', () => {
     expect(FUTA_CREDIT_REDUCTION).toEqual({ CA: 0.015 });
     const ca = calculateEmployerCost(base('CA'));
     expect(ca.futaRateApplied).toBeCloseTo(0.021, 10);

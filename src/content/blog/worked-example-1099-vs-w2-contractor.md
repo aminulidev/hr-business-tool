@@ -1,218 +1,159 @@
 ---
 title: "Worked Example: 1099 Contractor vs. W-2 Employee — Total Compensation Comparison"
 date: "2026-09-05"
-excerpt: "Step-by-step comparison of take-home pay as a 1099 contractor vs. W-2 employee at the same gross rate. Includes SECA tax, benefits, and effective hourly rate."
+updated: "2026-12-08"
+excerpt: "A $90/hour contract against a $75/hour job, step by step: self-employment tax, the 20% business income deduction, income tax, benefits and the break-even rate."
 author: "QuickBizCalc Team"
 category: "Taxes"
 ---
 
-Should you take a $90/hour 1099 contractor role or a $75/hour W-2 employee role for the same work? This walkthrough uses the [Payroll & Paycheck Calculator](/calculators/payroll-calculator) and [FICA tax calculator](/calculators/fica-tax-calculator) to compare true take-home.
+Should you take a $90/hour 1099 contract or a $75/hour W-2 job for the same work? This walkthrough uses the same math as the [1099 vs. W-2 Calculator](/calculators/contractor-vs-employee-calculator).
+
+**Short answer:** after tax the contract keeps $14,485 more a year. If the job comes with $18,180 of benefits, the job is worth $3,695 more. The contract would need to pay about $93/hour to come out even.
+
+*Corrected December 8, 2026: an earlier version charged self-employment tax on the full income instead of 92.35% of it, left out the 20% business income deduction, and counted health insurance twice.*
 
 ## The Scenario
 
 Jordan has two offers for the same software engineering work:
 
-- **Option A: 1099 Contractor** at **$90/hour**, 40 hours/week, 50 weeks/year (2 weeks unpaid)
-- **Option B: W-2 Employee** at **$75/hour**, 40 hours/week, 52 weeks/year (paid vacation)
+- **Option A: 1099 contractor** at **$90/hour**, 40 hours a week, 50 weeks a year (2 weeks unpaid)
+- **Option B: W-2 employee** at **$75/hour**, 40 hours a week, 52 weeks a year (paid vacation)
 
-Let's calculate the true annual take-home for each.
+Jordan is single, takes the standard deduction, has no business expenses and pays a flat 5% state income tax. All figures are for 2026.
 
-## Step 1: Calculate Gross Annual Income
+## Step 1: Gross Annual Income
 
-### Option A (1099 Contractor)
+> Option A: $90 × 40 hours × 50 weeks = **$180,000**
 
-> $90/hour × 40 hours × 50 weeks = **$180,000 gross**
+> Option B: $75 × 40 hours × 52 weeks = **$156,000**
 
-### Option B (W-2 Employee)
+The contract pays $24,000 more before tax.
 
-> $75/hour × 40 hours × 52 weeks = **$156,000 gross**
+## Step 2: Self-Employment Tax on the Contract
 
-The 1099 option pays $24,000 MORE in gross — but contractors pay both halves of FICA.
+A contractor pays both halves of Social Security and Medicare, 15.3%, but on 92.35% of profit:
 
-## Step 2: Calculate Self-Employment Tax (SECA) for 1099
+> Taxable base: $180,000 × 92.35% = $166,230.00
 
-Contractors pay the full 15.3% SECA tax (both employer + employee portions of FICA):
+> Social Security: $166,230 × 12.4% = $20,612.52 (the base is below the $184,500 limit)
 
-- Social Security: 12.4% on first $184,500 (2026 wage base)
-- Medicare: 2.9% on all wages
-- Additional Medicare: 0.9% on wages over $200,000 (single)
+> Medicare: $166,230 × 2.9% = $4,820.67
 
-For $180,000 net SECA income:
+> **Self-employment tax: $25,433.19**
 
-> Social Security: $180,000 × 12.4% = $22,320.00 (below the $184,500 wage base, so the cap does not apply)
-> Medicare: $180,000 × 2.9% = $5,220.00
-> **Total SECA tax: $27,540.00**
+Half of it, $12,716.60, is deducted before income tax.
 
-But there's a deduction: contractors can deduct the employer half (7.65%) from gross income before calculating income tax:
+## Step 3: FICA on the Salary
 
-> SECA deduction (half of the SECA tax): $27,540.00 ÷ 2 = $13,770.00
-> Adjusted gross for income tax: $180,000 − $13,770 = **$166,230**
+An employee pays 7.65%:
 
-## Step 3: Calculate FICA for W-2 Employee
+> Social Security: $156,000 × 6.2% = $9,672.00
 
-Employees pay only the employee half of FICA (7.65%):
-
-> Social Security: $156,000 × 6.2% = $9,672.00 (below the $184,500 wage base)
 > Medicare: $156,000 × 1.45% = $2,262.00
-> **Total FICA: $11,934.00**
 
-Employer pays the other half ($11,934.00) — invisible to the employee but a real cost to the employer.
+> **FICA: $11,934.00**
 
-## Step 4: Calculate Federal Income Tax
+The employer pays the same amount again. It is not taken from the paycheck.
 
-For 2026 (single filer, $16,100 standard deduction):
+## Step 4: Federal Income Tax
 
-### Option A (1099, AGI $166,230)
+### Option A (1099)
 
-> Taxable income: $166,230 − $16,100 = $150,130
+> $180,000 − $12,716.60 − $16,100 standard deduction = $151,183.41
 
-Bracket calculation:
-- 10% on first $12,400: $1,240
-- 12% on $12,400-$50,400 ($38,000): $4,560
-- 22% on $50,400-$105,700 ($55,300): $12,166
-- 24% on $105,700-$150,130 ($44,430): $10,663.20
-- **Total federal income tax: $28,629.20**
+Jordan can also take the business income deduction. It is 20% of business income or 20% of taxable income, whichever is smaller. Here the second is smaller:
 
-### Option B (W-2, AGI $156,000)
+> $151,183.41 × 20% = $30,236.68
 
-> Taxable income: $156,000 − $16,100 = $139,900
+> Taxable income: $151,183.41 − $30,236.68 = **$120,946.72**
 
-Bracket calculation:
-- 10% on first $12,400: $1,240
-- 12% on $12,400-$50,400 ($38,000): $4,560
-- 22% on $50,400-$105,700 ($55,300): $12,166
-- 24% on $105,700-$139,900 ($34,200): $8,208
-- **Total federal income tax: $26,174**
+- 10% on the first $12,400: $1,240
+- 12% on the next $38,000: $4,560
+- 22% on the next $55,300: $12,166
+- 24% on the last $15,246.72: $3,659.21
+- **Federal income tax: $21,625.21**
 
-## Step 5: Calculate Total Tax Burden
+### Option B (W-2)
 
-| Tax | Option A (1099) | Option B (W-2) |
+> Taxable income: $156,000 − $16,100 = **$139,900**
+
+- 10% on the first $12,400: $1,240
+- 12% on the next $38,000: $4,560
+- 22% on the next $55,300: $12,166
+- 24% on the last $34,200: $8,208
+- **Federal income tax: $26,174.00**
+
+The contractor earns more and still owes less federal income tax, because of the two deductions.
+
+## Step 5: Total Tax and Take-Home
+
+| | Option A (1099) | Option B (W-2) |
 |---|---|---|
-| Federal income tax | $28,629.20 | $26,174.00 |
-| SECA tax (1099 only) | $27,540.00 | — |
-| FICA tax (W-2 only) | — | $11,934.00 |
-| State tax (5% average) | $8,311.50 | $7,800.00 |
-| **Total tax** | **$64,480.70** | **$45,908.00** |
-| **Effective tax rate** | **35.8%** | **29.4%** |
+| Gross income | $180,000.00 | $156,000.00 |
+| Self-employment tax or FICA | $25,433.19 | $11,934.00 |
+| Federal income tax | $21,625.21 | $26,174.00 |
+| State income tax, 5% | $8,364.17 | $7,800.00 |
+| **Total tax** | **$55,422.57** | **$45,908.00** |
+| Share of gross | 30.8% | 29.4% |
+| **Take-home** | **$124,577.43** | **$110,092.00** |
 
-## Step 6: Calculate Net Take-Home
+**The contract keeps $14,485.43 more a year** before benefits are counted.
 
-### Option A (1099)
+## Step 6: Add the Benefits
 
-> Gross: $180,000
-> Total tax: −$64,480.70
-> **Net take-home: $115,519.30**
+These are example values. Replace them with the ones in your own offer:
 
-### Option B (W-2)
-
-> Gross: $156,000
-> Total tax: −$45,908.00
-> **Net take-home: $110,092.00**
-
-**Option A pays $5,427.30 more in net take-home** — about 4.9% more.
-
-## Step 7: Factor in Benefits (The Hidden Cost)
-
-But the comparison isn't complete. W-2 employees typically receive benefits contractors don't:
-
-| Benefit | Annual Value |
+| Benefit | Annual value |
 |---|---|
-| Health insurance (employer contribution) | $12,000 |
-| 401(k) match (3% of $156k) | $4,680 |
-| Paid time off (already included in 52-week pay) | $0 (counted above) |
-| Other benefits (life, dental, vision) | $1,500 |
-| **Total benefits** | **$18,180** |
+| Health insurance, employer share | $12,000 |
+| 401(k) match, 3% of $156,000 | $4,680 |
+| Life, dental and vision | $1,500 |
+| **Total** | **$18,180** |
 
-Adjusted take-home (including benefits value):
+Paid vacation is not in the table because the 52 paid weeks already include it.
 
-### Option A (1099) — must buy own benefits
+> Option A: $124,577.43
 
-> Net take-home: $115,519.30
-> Minus health insurance: −$12,000 (individual plan, not employer-subsidized)
-> Minus 401(k) match foregone: $0 (can still contribute, just no match)
-> **Effective take-home: $103,519.30**
+> Option B: $110,092.00 + $18,180 = **$128,272.00**
 
-### Option B (W-2) — benefits included
+With these benefits the job is worth **$3,694.57 more** than the contract. Count each benefit once: add it to the job or subtract its cost from the contract, not both.
 
-> Net take-home: $110,092.00
-> Plus benefits value: +$18,180 (already net of personal cost)
-> **Effective total compensation: $128,272.00**
+## Step 7: The Break-Even Rate
 
-When benefits are included, **Option B (W-2) is worth $24,752.70 more** than Option A.
+How much would the contract have to pay to match the job?
 
-## Step 8: Calculate Effective Hourly Rate
+| To match | Contract income | Hourly rate, 2,000 hours |
+|---|---|---|
+| The take-home pay only | $157,199 | $78.60 |
+| The take-home pay and the benefits | $185,829 | $92.91 |
 
-### Option A (1099)
+So $92.91 an hour as a contractor equals $75 an hour as an employee here, about 24% more. Fewer billed weeks, business expenses or a better benefits package push the number up.
 
-> Effective compensation: $103,519.30
-> Hours worked: 2,000 (40 × 50 weeks)
-> **Effective hourly rate: $51.76/hour**
+## When the 1099 Contract Wins
 
-The $90 nominal rate drops to **$51.76 effective** after taxes and self-purchased benefits — a 42.5% reduction.
+1. **You already have health insurance**, for example through a spouse's employer.
+2. **You have business expenses anyway.** A contractor deducts equipment, a home office and mileage; an employee cannot.
+3. **You want to save more for retirement.** A Solo 401(k) allows up to $72,000 in 2026, depending on profit, against $24,500 of employee contributions to a workplace 401(k).
+4. **The rate is well above the break-even rate** you work out in Step 7.
 
-### Option B (W-2)
+## When the W-2 Job Wins
 
-> Effective compensation: $128,272.00
-> Hours worked: 2,080 (40 × 52 weeks)
-> **Effective hourly rate: $61.67/hour**
+1. **The benefits are good**, above all family health insurance and a retirement match.
+2. **You want steady income.** A contractor is not paid between contracts.
+3. **You want the protections of employment**: unemployment insurance, workers' compensation and overtime rules.
 
-The $75 nominal rate drops to **$61.67 effective** — only a 17.8% reduction, because benefits cover much of the gap.
+## Common Mistakes
 
-## Step 9: Try It Yourself
-
-Use the [Payroll & Paycheck Calculator](/calculators/payroll-calculator) and [FICA tax calculator](/calculators/fica-tax-calculator):
-
-For Option A (1099):
-- Income: $180,000
-- Add SECA tax (15.3%) approximately
-- Subtract federal and state income tax
-
-For Option B (W-2):
-- Income: $156,000
-- Subtract FICA (7.65%) and income tax
-- Add benefits value (~$18k)
-
-## Step 10: When 1099 Makes Sense
-
-The 1099 option wins when:
-
-1. **You have legitimate business expenses** to deduct (home office, equipment, travel)
-2. **You can charge significantly more per hour** (2x+ the W-2 rate)
-3. **You don't need benefits** (covered by spouse's employer)
-4. **You want schedule flexibility** (1099 typically has more autonomy)
-5. **You can contribute to a Solo 401(k)** with higher limits ($69,000 in 2026 vs $23,000 for W-2 401k)
-
-## Step 11: When W-2 Makes Sense
-
-The W-2 option wins when:
-
-1. **Benefits matter** (health insurance for family, 401k match, paid leave)
-2. **You want predictable income** (no gaps between contracts)
-3. **You want unemployment insurance** (1099 contractors can't collect UI)
-4. **You want workers comp coverage** (1099 must self-insure)
-5. **The hourly rate gap is small** (under 30%)
-
-## Common Mistakes in 1099 vs W-2 Comparison
-
-1. **Forgetting SECA tax** — 1099 contractors pay both halves of FICA (15.3% vs 7.65%)
-2. **Ignoring benefits value** — health insurance alone can be worth $12k+/year
-3. **Not accounting for unpaid time** — 1099 contractors often have 2-4 weeks unpaid between gigs
-4. **Forgetting Solo 401(k) advantage** — 1099 can shelter much more income from tax
-5. **Not tracking business expenses** — 1099s can deduct home office, equipment, mileage
-
-## Key Takeaways
-
-- **Gross rate comparison is misleading** — always calculate effective take-home including benefits
-- **The 1099 premium must be 30%+ to break even** with W-2 after taxes and benefits
-- **SECA tax (15.3%) is the biggest 1099 cost** — $13,876/year more than FICA at $180k income
-- **Benefits can be worth 10-15% of salary** — health insurance, 401k match, paid leave
-- **Use the [Payroll & Paycheck Calculator](/calculators/payroll-calculator) and [FICA tax calculator](/calculators/fica-tax-calculator) together** for the full picture
+1. **Charging 15.3% on the full income.** The tax applies to 92.35% of profit.
+2. **Leaving out the 20% business income deduction.** Here it saves more than $7,000 of federal tax.
+3. **Dividing by 2,080 hours.** A contractor with two unpaid weeks bills 2,000 hours at most.
+4. **Counting a benefit twice.**
+5. **Not paying during the year.** Nothing is withheld from a 1099, so Jordan would send four estimated payments of about $13,856.
 
 ## Related Calculators
 
-- [Payroll & Paycheck Calculator](/calculators/payroll-calculator) — net take-home by state
-- [FICA Tax Calculator](/calculators/fica-tax-calculator) — FICA / SECA breakdown
-- [Hourly Paycheck Calculator](/calculators/hourly-paycheck-calculator) — W-2 paycheck with OT
-- [Payroll & Paycheck Calculator](/calculators/payroll-calculator) — annual salary version
-- [Tax Bracket Calculator](/calculators/tax-bracket-calculator) — marginal vs effective rate
-
+- [1099 vs. W-2 Calculator](/calculators/contractor-vs-employee-calculator): enter your own two offers
+- [1099 Calculator](/calculators/1099-calculator): tax and quarterly payments on contract income
+- [Payroll Calculator](/calculators/payroll-calculator): take-home pay from a salary in your state
+- [Self-Employment Tax Calculator](/calculators/self-employment-tax-calculator): Schedule SE step by step

@@ -345,7 +345,8 @@ Audited, enriched with 2026 `benchmarkTables` & `deepDiveSections`, and publishe
 
 ### 16.3 Content formats that earn links
 - [ ] Downloadables behind a soft email ask: Excel timesheet template, 2026 payroll calendar (bi-weekly/semi-monthly pay dates), 2026 federal + state withholding cheat-sheet PDF, commission plan template. Hosted under `/resources/`.
-- [ ] Yearly "What changes in {next year} payroll" page updated the day the IRS/SSA announce (brackets, SS wage base, 401k limits, state min wages). Evergreen URL, dated sections.
+- [x] **2027 payroll changes article** (Dec 8 2026): `/blog/2027-payroll-changes`, its figures checked against the engine by a test. The address carries the year, so write a new one each November.
+  - Original idea: a yearly "What changes in {next year} payroll" page updated the day the IRS/SSA announce (brackets, SS wage base, 401k limits, state min wages). Evergreen URL, dated sections.
 
 ---
 
@@ -425,8 +426,8 @@ Audited, enriched with 2026 `benchmarkTables` & `deepDiveSections`, and publishe
   - [x] **Verified on GitHub's runner** (Nov 17 2026, first run on `master` after the deploy, Lighthouse 13.6.0, median of 3): LCP 1.21–1.36 s, CLS 0, page weight 524–676 kB, performance score 99–100 on all five pages; no budget missed, no warning.
   - [ ] **Not verified against production.** Run PageSpeed Insights on one calculator page: it measures Vercel's real server, which the CI job cannot.
   - [x] ~~**Still slow**: pages take about 4 s to become interactive on an emulated phone and download 340–420 kB of JavaScript.~~ Worked on Nov 17 2026; see "Interactivity" below. Pages now download 206–281 kB and what is left is mostly the framework.
-- [ ] Found, not fixed: the CSP has no `frame-src` for Google's ad domains, so ad iframes would be blocked once AdSense is approved. Fix together with ad placement.
-- [ ] Found, not fixed: the home page badge says "2026 IRS & FLSA Verified". Nothing on the site is verified by the IRS or the Department of Labor; by the same rule as the newsletter copy it should say what is true (for example "2026 IRS & FLSA figures"). Left for the owner because it is the home page's headline claim.
+- [x] ~~Found, not fixed: the CSP has no `frame-src` for Google's ad domains, so ad iframes would be blocked once AdSense is approved.~~ Fixed Dec 8 2026 in `next.config.ts`. Check the browser console on the first day ads are live: Google adds hosts from time to time.
+- [x] Changed Dec 8 2026 to "2026 IRS & FLSA Figures". Was: the home page badge says "2026 IRS & FLSA Verified". Nothing on the site is verified by the IRS or the Department of Labor; by the same rule as the newsletter copy it should say what is true (for example "2026 IRS & FLSA figures"). Left for the owner because it is the home page's headline claim.
 
 ---
 
@@ -441,8 +442,8 @@ Audited, enriched with 2026 `benchmarkTables` & `deepDiveSections`, and publishe
   - [ ] **Owner, as figures publish** (checklist in `docs/tax-year-rollover.md`): final Publication 15-T and Form W-4 for 2027 (usually December); each state's 2027 withholding (usually December and January); 2027 state unemployment rates and wage bases.
   - [ ] **Owner, January**: move the site to 2027. `TAX_YEAR` is one line, but the 2026 facts in state pages, registry titles, SEO files and the nine standalone tax calculators have to be updated first (`docs/tax-year-rollover.md` §4).
   - To hide the preview: set `SELECTABLE_TAX_YEARS` to `[2026]` in `withholding/index.ts`.
-  - [ ] Found, not fixed: the "Share Calculation Link" buttons call `navigator.clipboard.writeText()` without handling a rejection and show "Share Link Copied!" regardless. Inside a cross-origin embed, or when the browser denies clipboard access, the copy fails silently while the button says it worked (the address bar is still updated).
-  - [ ] Found, not fixed: the employer panel still says California's FUTA credit reduction is "potential" and that the final list is set after November 10, 2026. The final list was not findable on Nov 17 2026; check the DOL page and update `FUTA_CREDIT_REDUCTION` and the wording when it is out.
+  - [x] Fixed Dec 8 2026 with `src/lib/copy-text.ts` (seven components). Was: the "Share Calculation Link" buttons call `navigator.clipboard.writeText()` without handling a rejection and show "Share Link Copied!" regardless. Inside a cross-origin embed, or when the browser denies clipboard access, the copy fails silently while the button says it worked (the address bar is still updated).
+  - [x] Fixed Dec 8 2026: the Department of Labor's final 2026 list has California at 1.5% (2.1% effective, $147 per employee). Was: the employer panel still says California's FUTA credit reduction is "potential" and that the final list is set after November 10, 2026. The final list was not findable on Nov 17 2026; check the DOL page and update `FUTA_CREDIT_REDUCTION` and the wording when it is out.
 
 ---
 
@@ -465,11 +466,11 @@ Audited, enriched with 2026 `benchmarkTables` & `deepDiveSections`, and publishe
 - [x] **Federal figures in one place.** Nine calculators each typed their own 2026 brackets, standard deductions and Social Security wage base (federal tax, tax bracket, W-2, 1099, refund estimator, FICA, self-employment, Social Security estimator, contractor vs employee). They now import them from `src/lib/payroll/federal-tax.ts`, which derives them from the engine's tax year. No 2026 number changed: the test types the old tables from Rev. Proc. 2025-32 and compares. `no-typed-tax-figures.test.ts` fails if a component types one again. The refund estimator's disclaimer said "2025 federal tax brackets" while using 2026 ones; fixed.
 - Verified: 682 tests, type-check, lint, build (311 pages), and 27 headless-browser checks (Kentucky $1,985.55 and Idaho $2,326.70 on $60,000; W-2, 1099 and the seven other calculators render with the right figures).
 - Verified after the 15 states were added: 740 tests, type-check, lint, build (311 pages), and 19 more headless-browser checks (six new states against hand-computed figures at $120,000; W-2 and 1099 offer the new states; the paycheck pages are unchanged).
-- [ ] Found, not fixed: `SocialSecurityEstimator.tsx` labels its benefit bend points "2026 (approximate, based on 2025 COLA + 2.5% projection)". A projection is presented as the 2026 figure; replace with the SSA's published bend points.
-- [ ] Found, not fixed: `ContractorVsEmployeeCalculator.tsx` charges self-employment tax on 100% of income; the law and the site's own 1099 calculator use 92.35%. The two pages disagree for the same input.
-- [ ] Found, not fixed: the W-2 and 1099 articles were only partly audited. The state how-to step, the formula lines and the worked examples now match the tools; the FAQs, the 1099 deep-dive and the 1099 "Tax Reserve & Take-Home" table are still hand-typed and unchecked. The 1099 calculator takes the 20% QBI deduction in full and leaves out the 0.9% Additional Medicare Tax (now stated in the article).
-- [ ] Found, not fixed: the home page says "Every calculator page includes a Statutory Sources section". Pure business-math pages have none, by design (Phase 13.2).
-- [ ] Found, not fixed: `FederalTaxCalculator.tsx` says "approximately 90% of filers" take the standard deduction, with no source.
+- [x] Fixed Dec 8 2026, rebuilt on `src/lib/payroll/social-security.ts` with the SSA's published 2026 and 2027 figures. Was: `SocialSecurityEstimator.tsx` labels its benefit bend points "2026 (approximate, based on 2025 COLA + 2.5% projection)". A projection is presented as the 2026 figure; replace with the SSA's published bend points.
+- [x] Fixed Dec 8 2026, rebuilt on `compute1099()`. Was: `ContractorVsEmployeeCalculator.tsx` charges self-employment tax on 100% of income; the law and the site's own 1099 calculator use 92.35%. The two pages disagree for the same input.
+- [x] Mostly fixed Dec 8 2026: the 1099 table is generated, retirement limits are corrected in both articles, and the 20% business income deduction follows Form 8995 (see the Dec 8 2026 section). Still true: the 1099 calculator leaves out the 0.9% Additional Medicare Tax and says so. Was: the W-2 and 1099 articles were only partly audited. The state how-to step, the formula lines and the worked examples now match the tools; the FAQs, the 1099 deep-dive and the 1099 "Tax Reserve & Take-Home" table are still hand-typed and unchecked. The 1099 calculator takes the 20% QBI deduction in full and leaves out the 0.9% Additional Medicare Tax (now stated in the article).
+- [x] Fixed Dec 8 2026. Was: the home page says "Every calculator page includes a Statutory Sources section". Pure business-math pages have none, by design (Phase 13.2).
+- [x] Fixed Dec 8 2026. Was: `FederalTaxCalculator.tsx` says "approximately 90% of filers" take the standard deduction, with no source.
 
 ---
 
@@ -492,12 +493,54 @@ Audited, enriched with 2026 `benchmarkTables` & `deepDiveSections`, and publishe
 - [x] **Toasts only where they are used.** The toaster was in the root layout for the contact form alone. The contact form mounts it; the newsletter form shows its error next to the field.
   - Found and fixed on the way: the newsletter and feedback forms called a second toast library whose container was never mounted, so **a failed newsletter sign-up showed the visitor nothing**. It now shows the server's message under the field.
 - [x] **Paycheck calculators load less.** Client code reads `src/lib/payroll/state-meta.ts` (name, slug, allowance input, minimum wage) and no longer the 100 kB `state-pages.ts`; a test checks the two agree. The employer view, the pay stub dialog and the bulk payroll table load when first opened.
-- [x] **Loading states use `ShellSkeleton`**, a server component. Both `loading.tsx` files imported the client shell, which made every page download the header and footer code three times.
+- [x] *(Superseded Dec 8 2026: both `loading.tsx` files and `ShellSkeleton` are deleted.)* **Loading states use `ShellSkeleton`**, a server component. Both `loading.tsx` files imported the client shell, which made every page download the header and footer code three times.
 - [x] **Blurred background shapes are not drawn on phones.**
 - Verified: 784 tests, type-check, lint, analytics-off build, LHCI budgets pass, and 56 headless-browser checks (13 page types render with nothing left invisible; home search with and without keywords; mobile menu; search dialog; cookie banner; employer view, pay stub and bulk table on demand; embed dialog; contact toasts and newsletter errors with the API calls intercepted, so nothing was sent; navigation through the loading skeleton), plus the 71 earlier checks for the tax-year switch and the state tax pages. One of those 71 is out of date: it expects Alabama in the "not modeled" list, which stopped being true when Alabama was added.
 - [ ] Not started, in order of payoff: native `<select>` in place of the Radix dropdowns on the paycheck calculators (about 30 kB compressed, a plainer look); `AppShell`, `Header` and `Footer` as Server Components; the calculator page's HTML (65 kB gzipped on the hourly page, half of it React's copy of the article).
 - [ ] Owner: after deploying, run PageSpeed Insights on the hourly paycheck page. Vercel serves HTTP/2 and Brotli, so production should do better than the local numbers above, and it is the only measurement of the real server.
-- [ ] Leftover: `src/components/ui/sonner.tsx` and the `sonner` package are unused now. Harmless (nothing imports them, so they are in no bundle); remove when convenient.
+- [x] Leftover `src/components/ui/sonner.tsx` and the `sonner` package removed (Dec 8 2026).
+
+---
+
+## Search Console review and next steps (Dec 8 2026)
+
+> Request: check the Dec 8 exports (performance and indexing) and do what brings more visitors.
+
+### What the exports say
+
+| Period | Impressions a day | Clicks a day |
+|---|---|---|
+| Sep 6 – Sep 30 (before the drop) | 3,468 | 3.3 |
+| Oct 1 – Oct 24 | 897 | 1.1 |
+| Oct 25 – Nov 7 | 2,407 | 2.1 |
+| Nov 8 – Nov 21 | 4,924 | 5.1 |
+| Nov 22 – Dec 5 | 6,608 | 7.8 |
+
+- **Traffic is back, and above the level before the drop.** Indexed pages went from 60 (Oct 1) to 174; 51 are not indexed, mostly redirects and canonicals.
+- **Impressions are not visitors.** "tax calculator" had 27,829 impressions at position 8.4 and 21 clicks. Pages that do one specific job win the clicks: hourly paycheck 69, time card with lunch 37, holiday pay 30. So the work below goes into specific questions ("$27 an hour time and a half", "8:30 to 5 with lunch"), not into broad terms.
+- 289 of about 322 clicks come from the US. Average position is 10.3 on phones and 19.2 on desktop.
+
+### Done (not deployed until the owner pushes)
+
+- [x] **Pages are served with their content visible.** The two `loading.tsx` files made Next send every page as a gray skeleton, with the article in a hidden block that only JavaScript revealed. Both files and `ShellSkeleton` are gone and a test blocks a new one. Whether this hurt ranking or the AdSense reviews is not known. Speed was compared with and without them (`docs/measurement.md` §4): no consistent difference.
+- [x] **Time to decimal page rebuilt.** 45 search queries ask to convert time to decimal hours; the tool converted fractions. It now converts both ways, adds up a list, rounds and shows pay, with a minutes chart.
+- [x] **Charts and answers for real queries** on holiday pay, time and a half, time card with lunch, payroll and hourly paycheck. The tables are computed by the calculators' own code.
+- [x] **Social Security estimator** rebuilt on the SSA's 2026 and 2027 figures.
+- [x] **1099 vs. W-2 page** rebuilt on the 1099 calculator's math, with "1099 income to match".
+- [x] **1099 tax was too low.** The 20% business income deduction was taken on full profit. Form 8995 takes off half of self-employment tax first and caps the deduction at 20% of taxable income. On $100,000 the federal tax was about $1,000 too low. Fixed in `form-1099.ts` with the high-income limits; the blog example on this topic is rewritten with a correction note.
+- [x] **New article:** `/blog/2027-payroll-changes`.
+- [x] **Wrong facts corrected:** the Massachusetts holiday premium (ended Jan 1 2023), Colorado and Nevada daily overtime, New York, Florida and Missouri minimum-wage statements, 401(k), IRA and HSA limits.
+- [x] **Titles shortened on Dec 8 2026** (60 characters or less, the searched words first): holiday pay, time and a half, salary converter, payroll, shift hours, business day, wages, property tax, pro rata, billable hours, time to decimal, Social Security, 1099 vs. W-2. The hourly paycheck and time card with lunch titles were left alone because they already win clicks. **Compare CTR for these pages in the next export.**
+- [x] Small items from the lists above: copy buttons, ad hosts in the security policy, home page claims, unused `sonner` package.
+- Verified: 824 tests, lint, type check, build (312 pages), and headless-browser checks without console errors.
+
+### Next
+
+- [ ] **Owner:** commit, push, deploy. Then request indexing for: time to decimal, holiday pay, time and a half, payroll, hourly paycheck, time card with lunch, Social Security, 1099, 1099 vs. W-2, and the 2027 article.
+- [ ] **Owner:** re-apply to AdSense about Dec 15 2026 (four weeks after the Nov 17 deploy; re-indexing is visible now). Checklist: `docs/distribution-kit.md` §4.
+- [ ] **Owner:** confirm seven 2027 minimum wages on the states' own pages so they can be added to the article. Press reports say AZ $15.65, CO $15.71, ME $15.70, MI $15.00, NE $15.26, RI $17.00, VT $14.91; they are not on the site.
+- [ ] **Early January:** new export; compare CTR of the retitled pages with this one. Merged pages carried 48,610 impressions in this export; check whether they have faded.
+- [ ] **December – January:** final 2027 Publication 15-T, Form W-4 and state tables (`docs/tax-year-rollover.md` §3). They were still drafts on Dec 8.
 
 ---
 
@@ -517,3 +560,4 @@ Audited, enriched with 2026 `benchmarkTables` & `deepDiveSections`, and publishe
 12. **20**: 2027 tax year done Nov 17 2026 (engine split by year, 2027 preview on the paycheck calculators). Accounts and the paid tier are deliberately not started; they wait for measured recovery and owner decisions on a database and payments.
 13. **One source for tax figures**: done Nov 17 2026 (state tax, W-2 and 1099 calculators on the engine; nine calculators read federal figures from one module).
 14. **Interactivity**: done Nov 17 2026 (pages download 26–41% less JavaScript; time to interactive 3.5–4.2 s against a 3.2 s floor for a plain page).
+15. **Search Console review**: done Dec 8 2026 (traffic recovered; content visible in the HTML, five pages extended, three calculators rebuilt, 13 titles shortened). Owner steps are in that section.

@@ -1,15 +1,26 @@
 import type { CalculatorSeoData } from './types';
 import { SRC } from './sources';
+import { holidayPayTable, money } from '@/lib/pay-tables';
+import { federalHolidays, formatHoliday } from '@/lib/time/federal-holidays';
+
+// The chart, the dates and the "$18 an hour" answers are computed (pay-tables.ts,
+// federal-holidays.ts), so they cannot disagree with the calculator.
+
+const FULL_NAMES: Record<string, string> = {
+  'MLK Jr. Day': 'Martin Luther King Jr. Day',
+  "Presidents' Day": "Washington's Birthday (Presidents' Day)",
+  Thanksgiving: 'Thanksgiving Day',
+};
+const holidays2027 = federalHolidays(2027);
+const christmas2026 = federalHolidays(2026).find((h) => h.name === 'Christmas Day')!;
+const christmas2027 = holidays2027.find((h) => h.name === 'Christmas Day')!;
+const newYear2027 = holidays2027[0];
+
+/** "$27.00 an hour at time and a half and $36.00 at double time, so …" */
+const shiftAnswer = (hourly: number) =>
+  `At $${hourly} an hour, time and a half is ${money(hourly * 1.5)} and double time is ${money(hourly * 2)}. An 8-hour holiday shift pays ${money(hourly * 1.5 * 8)} or ${money(hourly * 2 * 8)} before taxes, compared with ${money(hourly * 8)} on a normal day.`;
+
 const seoData = {
-  breadcrumbs: [{ label: 'Calculators' }, { label: 'Holiday Pay Calculator' }],
-  tableOfContents: [
-    { id: 'how-to-calculate', label: 'How to Calculate' },
-    { id: 'formula', label: 'Formula & Multipliers' },
-    { id: 'worked-examples', label: 'Worked Examples' },
-    { id: 'frequently-asked-questions', label: 'FAQs' },
-    { id: 'statutory-sources', label: 'Statutory Sources' },
-    { id: 'related-calculators', label: 'Related Calculators' },
-  ],
   howToSteps: [
     'Enter your base hourly wage — the standard straight-time rate earned before holiday premiums.',
     'Select your holiday multiplier from the preset list (1.25×, 1.5× time-and-a-half, 2.0× double-time, 2.5×, 3.0×) or choose "Custom Multiplier" to enter a specific contract rate.',
@@ -31,7 +42,7 @@ const seoData = {
     },
     {
       title: 'Hotel Operations on July 4th with Overtime Interaction',
-      description: 'A hospitality worker earning $18.00/hr works 10 hours on Independence Day at 1.5× ($27.00/hr = $270.00) plus 38 regular daytime hours ($18.00 × 38 = $684.00), totaling 48 workweek hours. Because total hours exceed 40 by 8 hours, FLSA overtime rules apply. Under FLSA Section 7(e)(6), holiday premium pay (the extra 0.5×) can be credited toward statutory overtime, yielding $954.00 straight compensation plus applicable overtime adjustments.',
+      description: 'A hospitality worker earning $18.00/hr works 10 hours on Independence Day at 1.5× ($27.00/hr = $270.00) plus 38 regular daytime hours ($18.00 × 38 = $684.00), totaling 48 workweek hours. Because total hours exceed 40 by 8 hours, FLSA overtime rules apply. Under FLSA Section 7(e)(6), holiday premium pay (the extra 0.5×) can be credited toward statutory overtime, so the employer does not pay both. The law requires at least 48 × $18.00 = $864.00 straight time plus 8 overtime hours × $9.00 = $72.00, or $936.00. The holiday premium already paid is 10 × $9.00 = $90.00, which is more than the $72.00 owed, so the week comes to $270.00 + $684.00 = $954.00 and no further overtime is due. An employer may still choose to pay both.',
     },
     {
       title: 'Municipal Police Officer on New Year\'s Eve (Triple-Time CBA)',
@@ -42,7 +53,33 @@ const seoData = {
       description: 'A logistics technician earns $22.00/hr. The facility operates continuously and compensates Labor Day hours at 2.5× ($55.00/hr). For an 8-hour shift, holiday earnings equal $440.00. Combined with 32 regular hours ($704.00), total weekly earnings reach $1,144.00 for a standard 40-hour schedule.',
     },
   ],
+  benchmarkTables: [
+    holidayPayTable(),
+    {
+      title: 'Federal Holidays in 2027: Dates and Days Observed',
+      subtitle: 'When a holiday falls on a weekend, federal offices close on the nearest weekday',
+      headers: ['Holiday', 'Date', 'Observed by federal offices'],
+      rows: holidays2027.map((h) => [FULL_NAMES[h.name] ?? h.name, formatHoliday(h.actual), h.observed.getTime() === h.actual.getTime() ? 'Same day' : formatHoliday(h.observed)]),
+      note: 'Private employers choose their own holiday list and the day they observe it. Many that run seven days a week pay the premium for the calendar holiday, not the observed day, so check the policy before you swap a shift.',
+    },
+  ],
   faqs: [
+    {
+      question: 'How much is holiday pay for $18 an hour?',
+      answer: `${shiftAnswer(18)} Which rate applies depends on your employer's policy or union contract.`,
+    },
+    {
+      question: 'How much is holiday pay for $17 an hour, or $20?',
+      answer: `${shiftAnswer(17)} ${shiftAnswer(20)} The chart above lists other hourly rates.`,
+    },
+    {
+      question: 'Is Christmas Day time and a half?',
+      answer: `Only if your employer or union contract says so. No federal law requires extra pay for working on Christmas, although many retail, health care and hospitality employers pay 1.5× or 2×. Christmas Day 2026 is ${formatHoliday(christmas2026.actual)} and New Year's Day 2027 is ${formatHoliday(newYear2027.actual)}. In 2027 Christmas falls on a Saturday, and federal offices observe it on ${formatHoliday(christmas2027.observed)}.`,
+    },
+    {
+      question: 'Do Christmas Eve and New Year\'s Eve count as paid holidays?',
+      answer: 'Neither is on the list of federal holidays in 5 U.S.C. § 6103, so they are normal workdays unless your employer adds them. Some employers pay the premium from the evening shift of December 24 or December 31. The policy or contract should state the hour at which the holiday rate starts.',
+    },
     {
       question: 'Is holiday pay mandatory under federal law?',
       answer: 'No. The Fair Labor Standards Act (FLSA) does not require employers to provide paid holidays or pay extra for work performed on holidays, Saturdays, or Sundays. Holiday premium pay (such as 1.5× or 2.0×) is an optional contractual benefit established by company policy, employment contracts, or union collective bargaining agreements.',
@@ -53,7 +90,7 @@ const seoData = {
     },
     {
       question: 'Do any states require holiday premium pay for private employees?',
-      answer: 'Massachusetts is the primary exception under its "Blue Laws," historically requiring certain retail and commercial employers to pay premium rates (1.5×) on specific recognized holidays like Memorial Day, Independence Day, and Labor Day. Rhode Island also mandates 1.5× for Sundays and holidays in certain commercial and industrial occupations. In all other states, holiday pay follows employer policy.',
+      answer: 'Rhode Island is the main one: it requires 1.5× for work on Sundays and listed holidays in many jobs, with exemptions by industry. Massachusetts used to require premium pay in retail on some holidays, but that requirement ended on January 1, 2023; the state still restricts which businesses may open and whether employees can be made to work. Almost everywhere else, holiday pay follows the employer\'s policy or a union contract.',
     },
     {
       question: 'How do holiday hours interact with 40-hour weekly overtime thresholds?',
@@ -100,7 +137,7 @@ const seoData = {
       icon: 'ArrowLeftRight',
     },
   ],
-  sources: [SRC.dolHolidays, SRC.opmFederalHolidays, SRC.cfr778],
+  sources: [SRC.dolHolidays, SRC.opmFederalHolidays, SRC.cfr778, SRC.massBlueLaws],
 } satisfies CalculatorSeoData;
 
 export default seoData;

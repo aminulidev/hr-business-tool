@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from '@/components/motion';
 import { X, ArrowLeftRight, TrendingUp, TrendingDown, Minus, Copy, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { copyText } from '@/lib/copy-text';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -100,9 +101,11 @@ export default function ComparePanel({
       return `${r.label}\t${r.valueA}\t${r.valueB}\t${diffStr}`;
     }).join('\n');
     
-    navigator.clipboard.writeText(`${header}\n${body}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    void copyText(`${header}\n${body}`).then((ok) => {
+      if (!ok) return;
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
   };
 
   return (

@@ -40,7 +40,7 @@ Self-employed individuals — sole proprietors, freelancers, and independent con
 
 **2026 Wage Base Limit:** $184,500
 
-Social Security tax applies only to wages up to the annual wage base limit. Once a worker earns $184,500 in a calendar year (from a single employer), Social Security withholding stops for the remainder of that year. The wage base is adjusted annually by the Social Security Administration based on changes in average wages nationally.
+Social Security tax applies only to wages up to the annual wage base limit. Once a worker earns $184,500 in a calendar year (from a single employer), Social Security withholding stops for the remainder of that year. The wage base is adjusted annually by the Social Security Administration based on changes in average wages nationally. For 2027 it is $192,300; see [what changes in payroll in 2027](/blog/2027-payroll-changes).
 
 **What this means in practice:** A worker who earns exactly $184,500 by late October or November will see their Social Security withholding stop — and their take-home pay will increase by 6.2% for the remaining paychecks of the year.
 

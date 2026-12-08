@@ -1,5 +1,6 @@
 import type { CalculatorSeoData } from './types';
 import { SRC } from './sources';
+import { leaveTimeTable, lunchScheduleTable } from '@/lib/pay-tables';
 const seoData = {
   howToSteps: [
     'Choose the time card period: 1 week, or 2 weeks for a biweekly timesheet. Overtime is still calculated separately for each week.',
@@ -44,6 +45,8 @@ const seoData = {
     },
   ],
 
+  benchmarkTables: [lunchScheduleTable(), leaveTimeTable()],
+
   faqs: [
     {
       question: 'How do I calculate hours worked with a lunch break?',
@@ -74,6 +77,11 @@ const seoData = {
       question: 'How many hours is 8 to 5 with a 1-hour lunch?',
       answer:
         '8:00 AM to 5:00 PM is 9 hours on-site. Subtract a 1-hour unpaid lunch and you have 8 paid hours, or 40 hours for a five-day week. With a 30-minute lunch, 8:00 AM to 5:00 PM gives 8.5 paid hours, and you would need to leave at 4:30 PM for an even 8.',
+    },
+    {
+      question: 'How many hours is 9 to 5 with a 30-minute lunch?',
+      answer:
+        '7.5 paid hours a day and 37.5 for a five-day week. 9:00 AM to 5:00 PM is 8 hours on-site, less the 30-minute unpaid lunch. With a 1-hour lunch it is 7 hours a day and 35 a week. To be paid for 8 hours with a 30-minute lunch, stay until 5:30 PM.',
     },
     {
       question: 'How do I fill out a two-week time card with lunch breaks?',
@@ -108,9 +116,9 @@ const seoData = {
       icon: 'Hash',
     },
     {
-      slug: 'work-hours-calculator',
-      title: 'Work Hours Calculator',
-      description: 'Add up hours worked across days and weeks',
+      slug: 'shift-hours-calculator',
+      title: 'Shift Hours Calculator',
+      description: 'Hours between two times, including overnight shifts',
       icon: 'Clock',
     },
   ],

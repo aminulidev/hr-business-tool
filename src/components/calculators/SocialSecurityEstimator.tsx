@@ -1,237 +1,147 @@
 'use client';
 
 /**
- * SocialSecurityEstimator — estimates monthly Social Security
- * retirement benefit at full retirement age based on earnings history.
- *
- * The actual SSA calculation uses your 35 highest-earning years (inflation-
- * adjusted) and applies bend points. This calculator approximates that using
- * the 2026 bend points and a simplified average of recent earnings.
+ * Social Security retirement estimate. All the math and every SSA figure is in
+ * src/lib/payroll/social-security.ts (2026 and 2027 notices, with tests); this
+ * file is the form and the result.
  */
 
-import { useState, useMemo } from 'react';
-import { motion } from '@/components/motion';
-import { Landmark, Calendar, DollarSign, Info, TrendingUp } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { useMemo, useState } from 'react';
+import CalcHistoryPanel from './CalcHistoryPanel';
+import { Actions, Field, Headline, Kpi, Note, Result, Th, num, pct, usd } from './suite-ui';
 import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import TryExample from './TryExample';
-import { SOCIAL_SECURITY_WAGE_BASE } from '@/lib/payroll/federal-tax';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useCalcHistory } from '@/hooks/useCalcHistory';
+import { breakEvenAge, CLAIMING_AGES, CREDITS_REQUIRED, estimateSocialSecurity, SSA_FIGURES, SSA_YEARS, ssaWageBase, YEARS_COUNTED, type SsaYear } from '@/lib/payroll/social-security';
 
-interface SocialSecurityResult {
-  aime: number; // Average Indexed Monthly Earnings
-  pia: number; // Primary Insurance Amount (monthly benefit at FRA)
-  monthlyAt62: number; // reduced benefit at 62
-  monthlyAt67: number; // benefit at FRA (67 for those born 1960+)
-  monthlyAt70: number; // delayed benefit at 70
-  annualAtFRA: number;
-  lifetimeAtFRA: number; // expected lifetime payout (to age 85)
-  lifetimeAt70: number;
-}
+const DEFAULTS = { income: '75000', age: '35', worked: '12', stop: '67', claim: '67', life: '85', year: '2026' };
+const EXAMPLE = { income: '95000', age: '48', worked: '24', stop: '65', claim: '70', life: '88', year: '2026' };
+type Inputs = typeof DEFAULTS;
 
-const fmt = (n: number) =>
-  n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-
-// 2026 bend points (approximate, based on 2025 COLA + 2.5% projection)
-const BEND_POINT_1 = 1289; // 90% up to this
-const BEND_POINT_2 = 7783; // 32% from bend 1 to 2; 15% above
+const toYear = (v: string): SsaYear => SSA_YEARS.find((y) => String(y) === v) ?? SSA_YEARS[0];
+/** The benefit formula is fixed in the year a person turns 62 */
+const FORMULA_AGE = 62;
 
 export default function SocialSecurityEstimator() {
-  const [annualIncome, setAnnualIncome] = useState('75000');
-  const [currentAge, setCurrentAge] = useState('35');
-  const [yearsWorked, setYearsWorked] = useState('15');
-  const [retireAge, setRetireAge] = useState('67');
+  const [v, setV] = useState<Inputs>(DEFAULTS);
+  const set = (key: keyof Inputs) => (value: string) => setV((prev) => ({ ...prev, [key]: value }));
+  const { history, saveEntry, clearHistory, deleteEntry } = useCalcHistory<Inputs>('social-security-estimator');
 
-  const result = useMemo<SocialSecurityResult | null>(() => {
-    const income = parseFloat(annualIncome);
-    const age = parseInt(currentAge);
-    const worked = parseInt(yearsWorked);
-    const retire = parseInt(retireAge);
+  const year = toYear(v.year);
+  const claim = num(v.claim);
+  const result = useMemo(
+    () =>
+      estimateSocialSecurity({
+        annualEarnings: num(v.income),
+        currentAge: num(v.age),
+        yearsWorked: num(v.worked),
+        stopWorkingAge: num(v.stop),
+        claimingAge: num(v.claim),
+        lifeAge: num(v.life),
+        year: toYear(v.year),
+      }),
+    [v],
+  );
 
-    if (isNaN(income) || isNaN(age) || isNaN(worked) || isNaN(retire)) return null;
-    if (income <= 0 || worked <= 0) return null;
-
-    // Cap at the Social Security wage base of the site's tax year
-    const ssWages = Math.min(income, SOCIAL_SECURITY_WAGE_BASE);
-    const yearsTo35 = Math.max(0, 35 - worked);
-    // AIME = (sum of 35 highest indexed years) / 420 (35 years × 12 months)
-    // Simplified: assume current income is the indexed average
-    const aime = (ssWages * Math.min(worked, 35) + 0 * yearsTo35) / 420;
-
-    // PIA calculation using bend points
-    let pia = 0;
-    if (aime <= BEND_POINT_1) {
-      pia = aime * 0.90;
-    } else if (aime <= BEND_POINT_2) {
-      pia = BEND_POINT_1 * 0.90 + (aime - BEND_POINT_1) * 0.32;
-    } else {
-      pia = BEND_POINT_1 * 0.90 + (BEND_POINT_2 - BEND_POINT_1) * 0.32 + (aime - BEND_POINT_2) * 0.15;
-    }
-
-    // Adjustments for claiming age
-    // FRA is 67 for anyone born 1960 or later
-    // At 62: ~30% reduction
-    // At 70: ~24% increase (8%/year for 3 years)
-    const monthlyAt62 = pia * 0.70;
-    const monthlyAt67 = pia;
-    const monthlyAt70 = pia * 1.24;
-
-    // Lifetime projections (to age 85)
-    const lifetimeAtFRA = pia * 12 * (85 - retire);
-    const lifetimeAt70 = monthlyAt70 * 12 * (85 - 70);
-
-    return {
-      aime,
-      pia,
-      monthlyAt62,
-      monthlyAt67,
-      monthlyAt70,
-      annualAtFRA: pia * 12,
-      lifetimeAtFRA,
-      lifetimeAt70,
-    };
-  }, [annualIncome, currentAge, yearsWorked, retireAge]);
-
-  const handleTryExample = () => {
-    setAnnualIncome('95000');
-    setCurrentAge('40');
-    setYearsWorked('18');
-    setRetireAge('67');
-  };
-
-  const handleReset = () => {
-    setAnnualIncome('75000');
-    setCurrentAge('35');
-    setYearsWorked('15');
-    setRetireAge('67');
-  };
+  const formulaAlreadyFixed = num(v.age) > FORMULA_AGE;
+  const [b1, b2] = SSA_FIGURES[year].bendPoints;
+  const best = result ? result.rows.reduce((a, b) => (b.total > a.total ? b : a)) : null;
 
   return (
-    <div className="p-5 sm:p-6 space-y-6">
-      <TryExample onClick={handleTryExample} />
+    <div className="w-full">
+      <div className="p-4 sm:p-6 space-y-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <Field id="ss-income" label="Typical yearly pay, in today's dollars" prefix="$" value={v.income} onChange={set('income')} help={`Counts up to ${usd(ssaWageBase(year))} in ${year}`} />
+          <Field id="ss-age" label="Your age now" value={v.age} onChange={set('age')} step="1" />
+          <Field id="ss-worked" label="Years you have worked so far" value={v.worked} onChange={set('worked')} step="1" help="Years with Social Security tax withheld" />
+          <Field id="ss-stop" label="Age you plan to stop working" value={v.stop} onChange={set('stop')} step="1" help="Years until then are added to your record" />
+          <div className="space-y-1.5">
+            <Label htmlFor="ss-claim" className="text-xs text-muted-foreground">Age you plan to claim</Label>
+            <Select value={v.claim} onValueChange={set('claim')}>
+              <SelectTrigger id="ss-claim" className="w-full text-sm"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {CLAIMING_AGES.map((a) => (
+                  <SelectItem key={a} value={String(a)}>{a}{a === 62 ? ' (earliest)' : a === 67 ? ' (full retirement age)' : a === 70 ? ' (maximum)' : ''}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="ss-year" className="text-xs text-muted-foreground">Benefit formula</Label>
+            <Select value={v.year} onValueChange={set('year')}>
+              <SelectTrigger id="ss-year" className="w-full text-sm"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {SSA_YEARS.map((y) => (<SelectItem key={y} value={String(y)}>{y} bend points</SelectItem>))}
+              </SelectContent>
+            </Select>
+          </div>
+          <Field id="ss-life" label="Add up benefits to age" value={v.life} onChange={set('life')} step="1" />
+        </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="income" className="text-sm font-medium">Current Annual Income ($)</Label>
-          <Input id="income" type="number" value={annualIncome} onChange={(e) => setAnnualIncome(e.target.value)} className="mt-1" />
-          <p className="text-xs text-muted-foreground mt-1">Capped at the Social Security wage base (${SOCIAL_SECURITY_WAGE_BASE.toLocaleString('en-US')})</p>
-        </div>
-        <div>
-          <Label htmlFor="age" className="text-sm font-medium">Current Age</Label>
-          <Input id="age" type="number" value={currentAge} onChange={(e) => setCurrentAge(e.target.value)} className="mt-1" />
-        </div>
-        <div>
-          <Label htmlFor="worked" className="text-sm font-medium">Years Worked (SS-covered)</Label>
-          <Input id="worked" type="number" value={yearsWorked} onChange={(e) => setYearsWorked(e.target.value)} className="mt-1" />
-          <p className="text-xs text-muted-foreground mt-1">Need 10+ years (40 credits) to qualify</p>
-        </div>
-        <div>
-          <Label htmlFor="retire" className="text-sm font-medium">Planned Retirement Age</Label>
-          <Select value={retireAge} onValueChange={setRetireAge}>
-            <SelectTrigger id="retire" className="mt-1">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="62">62 (earliest — 30% reduction)</SelectItem>
-              <SelectItem value="67">67 (Full Retirement Age)</SelectItem>
-              <SelectItem value="70">70 (maximum — 24% increase)</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+        <Actions
+          onExample={() => setV(EXAMPLE)}
+          onSave={() => result && saveEntry(v, `${usd(num(v.income))} a year · ${result.totalYears} years · ${usd(result.monthly)}/mo at ${claim}`)}
+          disabled={!result}
+        />
 
-      {result && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="result-display space-y-5"
-        >
-          {/* Hero result */}
-          <div className="rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 p-6 text-white shadow-xl">
-            <div className="flex items-center gap-2 mb-2">
-              <Landmark className="size-6" />
-              <p className="text-xs font-semibold uppercase tracking-wider text-blue-100">
-                Estimated Monthly Benefit
+        {result && (
+          <Result>
+            {result.eligible ? (
+              <Headline label={`Estimated monthly benefit if you claim at ${claim}`} value={usd(result.monthly)}>
+                {usd(result.annual)} a year in today&apos;s dollars, {pct(result.replacementRate * 100, 0)} of your pay
+              </Headline>
+            ) : (
+              <Headline label="No retirement benefit on this record yet" value={`${result.credits} of ${CREDITS_REQUIRED} credits`}>
+                Retirement benefits need {CREDITS_REQUIRED} credits. {year} pay of {usd(SSA_FIGURES[year].creditEarnings)} earns one credit, up to four a year.
+              </Headline>
+            )}
+
+            {formulaAlreadyFixed && (
+              <p className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-800 dark:text-amber-300">
+                Your benefit formula was fixed in the year you turned {FORMULA_AGE} and has been raised by each cost-of-living adjustment since, so this estimate is only a rough guide at your age. Your full retirement age is also below 67 if you were born before 1960. Use the figure in your Social Security account.
               </p>
-            </div>
-            <p className="text-4xl font-bold mb-1">{fmt(result.pia)}/mo</p>
-            <p className="text-sm text-blue-100">
-              at Full Retirement Age (67) — your Primary Insurance Amount (PIA)
-            </p>
-          </div>
+            )}
 
-          {/* Claiming age comparison */}
-          <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-xl border border-border/60 bg-card p-4 text-center">
-              <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Age 62</p>
-              <p className="text-lg font-bold text-red-600">{fmt(result.monthlyAt62)}</p>
-              <p className="text-xs text-muted-foreground mt-1">−30% reduced</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <Kpi label="Average monthly pay" value={usd(result.aime)} sub="AIME" />
+              <Kpi label="Benefit at 67" value={usd(result.pia, 2)} sub="PIA" color="text-emerald-600" />
+              <Kpi label="Years counted" value={`${Math.min(result.totalYears, YEARS_COUNTED)} of ${YEARS_COUNTED}`} sub={result.zeroYears > 0 ? `${result.zeroYears} zero years averaged in` : 'full record'} />
+              <Kpi label="One more year of work" value={result.oneMoreYear > 0 ? `+${usd(result.oneMoreYear, 2)}` : 'No change'} sub={result.oneMoreYear > 0 ? 'a month at 67' : 'at the same pay'} />
             </div>
-            <div className="rounded-xl border-2 border-emerald-500 bg-emerald-500/5 p-4 text-center">
-              <p className="text-xs text-emerald-600 uppercase tracking-wide mb-1">Age 67 (FRA)</p>
-              <p className="text-lg font-bold text-emerald-600">{fmt(result.monthlyAt67)}</p>
-              <p className="text-xs text-muted-foreground mt-1">Full benefit</p>
-            </div>
-            <div className="rounded-xl border border-border/60 bg-card p-4 text-center">
-              <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Age 70</p>
-              <p className="text-lg font-bold text-blue-600">{fmt(result.monthlyAt70)}</p>
-              <p className="text-xs text-muted-foreground mt-1">+24% increased</p>
-            </div>
-          </div>
 
-          {/* Annual + lifetime */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-4">
-              <div className="flex items-center gap-1.5 mb-1">
-                <Calendar className="size-4 text-blue-600" />
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">Annual at FRA</p>
+            {result.eligible && (
+              <div className="overflow-x-auto rounded-xl border border-border/50 bg-background">
+                <table className="w-full text-sm">
+                  <thead className="bg-muted/50 text-xs text-muted-foreground">
+                    <tr><Th>Claim at</Th><Th right>Share of full benefit</Th><Th right>Monthly</Th><Th right>Total to age {num(v.life)}</Th></tr>
+                  </thead>
+                  <tbody>
+                    {result.rows.map((r) => (
+                      <tr key={r.age} className={`border-t border-border/40 ${r.age === claim ? 'bg-emerald-500/10 font-semibold' : ''}`}>
+                        <td className="px-3 py-2">{r.age}</td>
+                        <td className="px-3 py-2 text-right">{pct(r.factor * 100)}</td>
+                        <td className="px-3 py-2 text-right">{usd(r.monthly)}</td>
+                        <td className="px-3 py-2 text-right">{usd(r.total)}{best && best.total > 0 && r.age === best.age ? ' ★' : ''}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <p className="text-2xl font-bold text-blue-600">{fmt(result.annualAtFRA)}</p>
-            </div>
-            <div className="rounded-xl border border-purple-500/20 bg-purple-500/5 p-4">
-              <div className="flex items-center gap-1.5 mb-1">
-                <TrendingUp className="size-4 text-purple-600" />
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">Lifetime (to age 85)</p>
-              </div>
-              <p className="text-2xl font-bold text-purple-600">{fmt(result.lifetimeAtFRA)}</p>
-              <p className="text-xs text-muted-foreground mt-1">If claim at FRA, live to 85</p>
-            </div>
-          </div>
+            )}
 
-          <div className="rounded-xl bg-muted/40 p-4 text-sm space-y-2">
-            <p className="font-semibold text-foreground flex items-center gap-2">
-              <Info className="size-4 text-primary" />
-              How this is calculated
-            </p>
-            <ul className="text-xs text-muted-foreground space-y-1 ml-6 list-disc">
-              <li><strong>AIME</strong> (Average Indexed Monthly Earnings) ≈ {fmt(result.aime)}/mo</li>
-              <li>Simplified: assumes your current income is the inflation-adjusted average across your 35 highest-earning years</li>
-              <li><strong>PIA formula</strong> uses 2026 bend points: 90% of first ${BEND_POINT_1}, 32% of ${BEND_POINT_1}-${BEND_POINT_2}, 15% above ${BEND_POINT_2}</li>
-              <li><strong>Age 62 claim</strong>: ~30% permanent reduction (born 1960+)</li>
-              <li><strong>Age 70 claim</strong>: ~24% permanent increase (8%/year delayed retirement credit for 3 years past FRA)</li>
-              <li><strong>Lifetime payout</strong> assumes you live to age 85 (US average life expectancy at 65 is ~84)</li>
-            </ul>
-          </div>
+            <Note>
+              Formula for {year}: 90% of the first {usd(b1)} of average monthly pay, 32% of the part up to {usd(b2)}, and 15% above that.
+              {' '}★ marks the largest total to the age you entered. Waiting from 62 to 67 pays off after about age {breakEvenAge(62, 67).toFixed(1)}, and from 67 to 70 after about age {breakEvenAge(67, 70).toFixed(1)}.
+            </Note>
+            <Note>
+              This is an estimate: it treats your typical pay as the wage-adjusted average of every year you work. Your real record will differ. The official figure is in your{' '}
+              <a href="https://www.ssa.gov/myaccount/" target="_blank" rel="noopener noreferrer" className="underline">my Social Security account</a>. Taxes, Medicare premiums, spousal benefits and future cost-of-living increases are not included.
+            </Note>
+          </Result>
+        )}
 
-          <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-xs text-amber-800">
-            <strong>Disclaimer:</strong> This is a simplified estimate. The actual SSA calculation uses your full 35-year earnings history
-            with inflation indexing (AWI factor) and may differ by ±20%. For your official benefit, create an account at{' '}
-            <a href="https://www.ssa.gov/myaccount" target="_blank" rel="noopener noreferrer" className="underline">
-              ssa.gov/myaccount
-            </a>.
-          </div>
-
-          <Button variant="outline" size="sm" onClick={handleReset}>Reset</Button>
-        </motion.div>
-      )}
+        <CalcHistoryPanel history={history} onRestore={(i) => setV({ ...DEFAULTS, ...i })} onClear={clearHistory} onDelete={deleteEntry} />
+      </div>
     </div>
   );
 }

@@ -13,6 +13,7 @@ import TryExample from './TryExample';
 import { parseTimeToMinutes, minutesToDecimal, formatDecimalHours, formatHHMM, TIME_FORMAT_EXAMPLES } from '@/lib/time-utils';
 import { TimeCardModeSwitcher, HoursBetweenMode, ClockOutMode, BreakRulesMode, isTimeCardMode, type TimeCardMode } from './TimeCardModes';
 import { useSearchParam } from '@/hooks/useSearchParam';
+import { copyText } from '@/lib/copy-text';
 
 interface WorkDay {
   id: string;
@@ -241,11 +242,11 @@ export default function TimeCardCalculator() {
       dailyLines,
       'Calculated at: https://www.quickbizcalc.com/calculators/time-card-calculator',
     ].filter(Boolean).join('\n');
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(summary);
+    void copyText(summary).then((ok) => {
+      if (!ok) return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    }
+    });
   };
 
   const formatCurrency = (value: number): string =>

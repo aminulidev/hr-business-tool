@@ -1,7 +1,7 @@
 # Tax-year rollover
 
 How the paycheck engine holds more than one tax year, what the 2027 preview rests on today, and what to do as
-the remaining 2027 figures are published. Written November 17, 2026.
+the remaining 2027 figures are published. Written November 17, 2026; checked again December 8, 2026 (final Publication 15-T and Form W-4 for 2027 were still drafts, so 2027 stays a preview).
 
 ## 1. How the years work
 
@@ -90,7 +90,13 @@ true for 2027 before the year printed next to it changes:
   `TAX_YEAR` on their own, and a test fails if a figure is typed into a component again. What still needs a
   read is their wording: labels and help text that say "2026", and the hand-written parts of their articles.
 - **Home page copy** (`HubPage.tsx`) quotes the 2026 Social Security wage base in two paragraphs.
-- **Social Security estimator**: its benefit bend points are typed in the component and are not from the engine.
+- **Social Security estimator**: its figures come from `src/lib/payroll/social-security.ts`, which already holds the
+  SSA's 2026 and 2027 notices. Add the next year there from the October notice.
+- **Business income deduction**: `QBI_LIMITS` in `form-1099.ts` holds the 2026 income limits (Rev. Proc. 2025-32,
+  section 4.26). Replace them, and the $400 minimum, from the 2027 revenue procedure.
+- **Retirement limits** are typed in the articles of the 1099, W-2, bonus tax and tax bracket calculators and in
+  two worked-example blog posts. Search for `24,500` and `72,000`; the 2027 amounts are $25,500 and $75,000
+  (IRS Notice 2026-66).
 - **Salary pages** (`salary-pages.ts`), which generate their numbers from the engine but have year wording.
 - **Blog posts** that quote 2026 figures: add an `updated:` date when one is revised.
 - **`lastReviewed`** on the 32 engine-backed pages, once their 2027 numbers are verified.

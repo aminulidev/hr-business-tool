@@ -68,6 +68,7 @@ import PaycheckScenarioCompare from './PaycheckScenarioCompare';
 import { TaxYearNotice, TaxYearSwitch } from './TaxYearSwitch';
 import { useSearchParam } from '@/hooks/useSearchParam';
 import { parseScenarioParams, writeScenarioParams, type CompareScenario } from '@/lib/payroll/scenario-params';
+import { copyText } from '@/lib/copy-text';
 
 // ---------------------------------------------------------------------------
 // Labels & Presets
@@ -606,11 +607,11 @@ function HourlyPaycheckForm({ mode, defaults }: { mode: PaycheckMode; defaults: 
 
     const shareUrl = url.toString();
     window.history.replaceState({}, '', shareUrl);
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(shareUrl);
-    }
-    setLinkCopied(true);
-    setTimeout(() => setLinkCopied(false), 2500);
+    void copyText(shareUrl).then((ok) => {
+      if (!ok) return;
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2500);
+    });
   };
 
   const stateName = state === 'none' || state === 'other' ? null : page!.name;
@@ -639,11 +640,11 @@ function HourlyPaycheckForm({ mode, defaults }: { mode: PaycheckMode; defaults: 
       `Calculated at: https://www.quickbizcalc.com/calculators/${historySlug}`,
     ].join('\n');
 
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(summary);
+    void copyText(summary).then((ok) => {
+      if (!ok) return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    }
+    });
   };
 
   const resultStateNote =

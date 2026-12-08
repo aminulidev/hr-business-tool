@@ -1,48 +1,90 @@
 import type { CalculatorSeoData } from './types';
 import { SRC } from './sources';
+import { compareContractorEmployee, contractorSide, employeeSide, type ComparisonInput } from '@/lib/payroll/contractor-vs-employee';
+import { SOCIAL_SECURITY_WAGE_BASE } from '@/lib/payroll/federal-tax';
+import { TAX_YEAR } from '@/lib/payroll/withholding';
+
+// Every dollar figure is computed by the functions the calculator runs.
+
+const usd = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
+
+function example(title: string, input: ComparisonInput, where: string, after = '') {
+  const r = compareContractorEmployee(input);
+  const gap = Math.abs(r.difference);
+  return {
+    title,
+    description:
+      `${where} W-2: ${usd(r.employee.payrollTax)} of Social Security and Medicare, ${usd(r.employee.federalTax)} of federal income tax${r.employee.stateTax ? ` and ${usd(r.employee.stateTax)} of state tax` : ''} leave ${usd(r.employee.net)}. ` +
+      `1099: ${r.contractor.expenses ? `after ${usd(r.contractor.expenses)} of expenses, ` : ''}${usd(r.contractor.payrollTax)} of self-employment tax, ${usd(r.contractor.federalTax)} of federal income tax${r.contractor.stateTax ? ` and ${usd(r.contractor.stateTax)} of state tax` : ''} leave ${usd(r.contractor.net)}. ` +
+      `${r.difference > 0 ? 'The contract' : 'The job'} keeps ${usd(gap)} more before benefits.${after}`,
+  };
+}
+
+const SALARIES = [40000, 50000, 60000, 75000, 85000, 100000, 120000, 150000, 180000];
+const hundred = { w2: employeeSide(100000), c: contractorSide(100000) };
+
 const seoData = {
-  breadcrumbs: [{ label: 'Calculators' }, { label: '1099 vs W-2 Calculator' }],
-  tableOfContents: [
-    { id: 'how-to-calculate', label: 'How to Calculate' },
-    { id: 'formula', label: 'Formula' },
-    { id: 'worked-examples', label: 'Worked Examples' },
-    { id: 'frequently-asked-questions', label: 'FAQs' },
-    { id: 'related-calculators', label: 'Related Calculators' },
-  ],
   howToSteps: [
-    'Enter the annual gross income you would earn in either scenario (use the same number for fair comparison).',
-    'Enter your state income tax rate as a percentage (Texas 0%, California ~9%, New York ~7%).',
-    'Click "Calculate" to see the side-by-side comparison of 1099 contractor vs W-2 employee.',
-    'Review the winner banner, tax breakdown, and effective tax rate for each option.',
-    'Remember: this calculator compares TAXES ONLY. W-2 employees typically receive $10,000-$25,000/year in benefits (health insurance, 401k match, paid leave) that are NOT included in the calculation.',
+    'Enter the W-2 salary and the 1099 income you are comparing. They can be different amounts; contracts usually pay more.',
+    'Enter the business expenses you would pay yourself as a contractor, such as equipment, software, mileage and insurance. They are taken off before tax.',
+    'Enter your state income tax rate, or 0 in a state without one.',
+    'Leave the 20% business income deduction ticked unless you know you cannot take it. It is limited for high earners in service fields.',
+    'Compare what you keep on each side, then look at "1099 income to match": the contract amount that leaves the same after-tax pay as the salary.',
+    'Add the value of employer benefits to the W-2 side. The calculator compares tax only.',
   ],
-  formula: 'SECA Tax (1099) = (SS Wages × 12.4%) + (All Wages × 2.9%) = 15.3% total\nFICA Tax (W-2) = (SS Wages × 6.2%) + (All Wages × 1.45%) = 7.65% total\n2026 SS Wage Base = $184,500',
-  formulaDescription: 'The key tax difference between 1099 contractors and W-2 employees is FICA vs SECA. Employees pay half of FICA (7.65%); their employer pays the other half. Contractors pay the full SECA tax (15.3%) because they are both employer and employee. However, contractors can deduct half of SECA from taxable income, reducing their income tax burden. Contractors can also deduct legitimate business expenses (home office, mileage, equipment) before calculating taxable income — a significant advantage not available to W-2 employees.',
+  formula:
+    'W-2 Take-Home = Salary − FICA (7.65%) − Federal Tax − State Tax\n' +
+    'Self-Employment Tax = (1099 Income − Expenses) × 92.35% × 15.3%\n' +
+    '1099 Take-Home = 1099 Income − Expenses − Self-Employment Tax − Federal Tax − State Tax',
+  formulaDescription:
+    `An employee pays 7.65% of wages for Social Security and Medicare, and the employer pays the same again. A contractor pays both halves, 15.3%, but on 92.35% of profit, and deducts half of that tax before income tax. ` +
+    `The 12.4% Social Security part stops at ${usd(SOCIAL_SECURITY_WAGE_BASE)} of earnings in ${TAX_YEAR}. Most contractors can also deduct up to 20% of their business income, which an employee cannot. On the same $100,000 with no expenses and no state tax, the employee keeps ${usd(hundred.w2.net)} and the contractor ${usd(hundred.c.net)}.`,
   workedExamples: [
-    { title: '$75,000 Annual Income (Texas — no state tax)', description: '1099 Contractor: SECA = $11,475, federal income tax = $8,238, total tax = $19,713, net = $55,287. W-2 Employee: FICA = $5,738, federal income tax = $8,580, total tax = $14,318, net = $60,682. W-2 wins by $5,395/year (9.7% more) before benefits. With $10k+ in benefits, W-2 is clearly better at this income level.' },
-    { title: '$150,000 Annual Income (California — 9% state tax)', description: '1099 Contractor: SECA = $21,194.32 (15.3% of $138,525, which is 92.35% of $150,000 and below the $184,500 Social Security cap), federal = $22,190.68 after the $10,597.16 half-SECA deduction and the $16,100 standard deduction, state (9%) = $13,500, total = $56,885.01, net = $93,114.99. W-2 Employee: FICA = $11,475 (7.65%), federal = $24,734, state = $13,500, total = $49,709, net = $100,291. W-2 wins by $7,176 in tax alone, and $15k+ in employer-paid benefits widens the gap further.' },
-    { title: '$250,000 Annual Income (Texas)', description: '1099 Contractor: SECA base = $230,875 (92.35% of $250,000). Social Security is capped at $22,878 ($184,500 × 12.4%), Medicare = $6,973.25 (2.9% plus 0.9% above $200,000), SECA total = $29,851.25, federal = $46,527.80 after the half-SECA deduction and the $16,100 standard deduction, total = $76,379.05, net = $173,620.95. W-2 Employee: FICA = $15,514 ($11,439 Social Security + $3,625 Medicare + $450 Additional Medicare), federal = $51,304, total = $66,818, net = $183,182. W-2 wins by $9,561 in tax alone. Note: high earners hit the SS wage base ($184,500), so the SECA penalty shrinks at higher incomes.' },
-    { title: '$80,000 Annual Income (New York — 7% state tax)', description: '1099 Contractor: SECA = $12,240, federal = $9,053, state = $4,520, total = $25,813, net = $54,187. W-2 Employee: FICA = $6,120, federal = $9,420, state = $4,690, total = $20,230, net = $59,770. W-2 wins by $5,583. With benefits, W-2 is clearly better.' },
-    { title: 'When does 1099 win? $300k with $50k in business expenses', description: '1099 Contractor with $50k deductible expenses: SECA on $250k = $15,525, Medicare = $7,250, federal on $200k taxable = $41,849, total tax = $64,624, net = $185,376. W-2 Employee at $300k: FICA = $7,763, Medicare = $4,350, federal on $284,700 = $65,373, total = $77,486, net = $222,514. W-2 STILL wins by $37k in tax. 1099 only wins if (a) hourly rate is 30%+ higher, (b) substantial business expense deductions, AND (c) no need for employer benefits.' },
+    example('$75,000 Either Way, No State Tax', { salary: 75000, contract: 75000 }, 'Same amount on both sides, no expenses.'),
+    example('$85,000 Salary or a $110,000 Contract', { salary: 85000, contract: 110000, expenses: 8000, stateRatePct: 4 }, 'State tax of 4%, and $8,000 of expenses as a contractor.', ' Health insurance, a retirement match and paid leave would come out of that difference.'),
+    example('$150,000 Either Way, 6% State Tax', { salary: 150000, contract: 150000, stateRatePct: 6 }, 'Same amount on both sides, no expenses.'),
+    example('$250,000 Without the Business Income Deduction', { salary: 250000, contract: 250000, qbi: false }, 'A high earner in a service field that cannot take the 20% deduction, no state tax.', ' Above $200,000 both sides also pay the 0.9% Additional Medicare Tax, which is included.'),
+  ],
+  benchmarkTables: [
+    {
+      title: `1099 Income That Matches a W-2 Salary (${TAX_YEAR})`,
+      subtitle: 'Contract income that leaves the same after-tax pay, single filer, no state income tax',
+      headers: ['W-2 salary', 'W-2 after tax', 'Matching 1099, no expenses', 'Matching 1099, $10,000 expenses', 'Matching 1099, no 20% deduction'],
+      rows: SALARIES.map((s) => {
+        const m = (o: Partial<ComparisonInput> = {}) => usd(compareContractorEmployee({ salary: s, contract: s, ...o }).matchingContract);
+        return [usd(s), usd(employeeSide(s).net), m(), m({ expenses: 10000 }), m({ qbi: false })];
+      }),
+      note: 'Tax only. To replace employer benefits as well, add what you would pay yourself for health insurance, retirement and time off.',
+    },
+    {
+      title: 'Taxes at the Same Income: Employee and Contractor',
+      subtitle: 'Single filer, no expenses, no state income tax, with the 20% business income deduction',
+      headers: ['Income', 'W-2 payroll tax', '1099 self-employment tax', 'W-2 federal tax', '1099 federal tax', 'W-2 keeps', '1099 keeps'],
+      rows: SALARIES.map((s) => {
+        const [w, c] = [employeeSide(s), contractorSide(s)];
+        return [usd(s), usd(w.payrollTax), usd(c.payrollTax), usd(w.federalTax), usd(c.federalTax), `${usd(w.net)} (${pct(w.net / s)})`, `${usd(c.net)} (${pct(c.net / s)})`];
+      }),
+    },
   ],
   faqs: [
-    { question: 'Is it better to be a 1099 contractor or W-2 employee?', answer: 'For most workers earning under $200k/year with available W-2 benefits, the W-2 option is typically better because: (1) You pay only half of FICA (7.65% vs 15.3% SECA), saving $7,650/year per $100k of income. (2) Employer benefits (health insurance, 401k match, paid leave, workers comp, unemployment insurance) are typically worth $10,000-$25,000/year. (3) W-2 employees have legal protections (minimum wage, overtime, anti-discrimination) that contractors lack. 1099 is better only when: (a) you can charge 30%+ more per hour, (b) you have substantial business expense deductions, (c) you don\'t need benefits (covered by spouse), AND (d) you want schedule autonomy.' },
-    { question: 'What is SECA tax?', answer: 'SECA (Self-Employment Contributions Act) tax is the self-employed version of FICA. It totals 15.3%: 12.4% for Social Security (on first $184,500 in 2026) + 2.9% for Medicare (on all earnings). Contractors pay the full 15.3% themselves because they are both employer and employee. However, contractors can deduct the "employer half" (7.65%) from taxable income, which softens the blow slightly. SECA is calculated on Schedule SE of Form 1040.' },
-    { question: 'What is FICA tax?', answer: 'FICA (Federal Insurance Contributions Act) tax is the payroll tax that funds Social Security and Medicare. Employees pay 7.65%: 6.2% Social Security (on first $184,500 in 2026) + 1.45% Medicare (on all earnings). The employer pays a matching 7.65%, making the total FICA contribution 15.3%. High earners also pay Additional Medicare Tax of 0.9% on wages over $200,000 (single) or $250,000 (married filing jointly).' },
-    { question: 'What is the ABC test for worker classification?', answer: 'The ABC test (used in California and increasingly in other states) presumes a worker is an employee UNLESS: (A) the worker is free from control and direction in performing the work; (B) the work is performed outside the usual course of the hiring entity\'s business; AND (C) the worker is customarily engaged in an independent trade or occupation. If any of these fail, the worker is an employee. Misclassification can result in back taxes, penalties, and class-action liability.' },
-    { question: 'Can I be both 1099 and W-2 at the same time?', answer: 'Yes — many people have multiple jobs, some as W-2 employees and others as 1099 contractors. Each job is taxed according to its classification. Your W-2 employer withholds FICA from your paycheck; you pay SECA on your 1099 income. Note: Social Security tax (6.2% employee or 12.4% self-employed) is capped at the wage base ($184,500 in 2026) across ALL your combined income — so if your W-2 wages exceed the cap, your SECA Social Security portion may be reduced or eliminated.' },
-    { question: 'What business expenses can a 1099 contractor deduct?', answer: 'Contractors can deduct ordinary and necessary business expenses, including: home office (simplified $5/sq ft up to 300 sq ft, or actual expenses), vehicle mileage (2026 IRS rate ~$0.67/mile), equipment and software, professional development, health insurance premiums (above-the-line deduction), 50% of meals for business, retirement contributions to a Solo 401(k) or SEP-IRA (up to $69,000 in 2026), and half of SECA tax. These deductions can reduce effective tax rate by 5-15%.' },
-    { question: 'Does the 1099 vs W-2 choice affect my Social Security benefit?', answer: 'No — both 1099 contractors and W-2 employees earn Social Security credits the same way: 1 credit per $1,810 of earnings (2026), up to 4 credits per year, 40 credits needed to qualify for retirement benefits. The benefit calculation uses your 35 highest-earning years regardless of whether they were 1099 or W-2 income. The only difference: 1099 contractors who net less than $400 in SECA income may not earn credits in a given year.' },
-    { question: 'Should I form an LLC or S-Corp to reduce 1099 taxes?', answer: 'An LLC by itself does not reduce taxes — single-member LLCs are taxed as sole proprietors by default. However, an LLC taxed as an S-Corp can save SECA tax: you pay yourself a "reasonable salary" (subject to FICA/SECA) and take the rest as distributions (not subject to SECA). The break-even is typically $80k-$100k of net self-employment income — below that, the accounting and payroll costs exceed the tax savings. Above $150k, the savings can be $5k-$15k/year.' },
+    { question: 'Is it better to be a 1099 contractor or a W-2 employee?', answer: `On tax alone the gap is smaller than most people expect. At $100,000 with no expenses and no state tax, an employee keeps ${usd(hundred.w2.net)} and a contractor who takes the 20% business income deduction keeps ${usd(hundred.c.net)}. Benefits usually decide it: an employee may have health insurance, a retirement match, paid leave, unemployment insurance and overtime protection, and a contractor pays for or goes without all of them.` },
+    { question: 'How much more should I charge as a 1099 contractor?', answer: `Start with the tax-only figure: ${usd(compareContractorEmployee({ salary: 100000, contract: 100000 }).matchingContract)} of contract income matches a $100,000 salary with no expenses and no state tax. Then add your business expenses, the cost of health insurance and retirement savings, and the weeks you will not bill. Divide by the hours you expect to bill, not by 2,080.` },
+    { question: 'What is self-employment (SECA) tax?', answer: `It is how self-employed people pay Social Security and Medicare: 12.4% plus 2.9%, or 15.3%, on 92.35% of net profit. The Social Security part stops at ${usd(SOCIAL_SECURITY_WAGE_BASE)} of earnings in ${TAX_YEAR}. You calculate it on Schedule SE, and half of it is deductible before income tax.` },
+    { question: 'Why is self-employment tax charged on 92.35% of income?', answer: 'An employer\'s half of FICA is not counted as the employee\'s wages. To treat a self-employed person the same way, the law removes 7.65% from net profit before the tax is worked out: 100% − 7.65% = 92.35%.' },
+    { question: 'What is the 20% business income deduction?', answer: 'Section 199A lets many sole proprietors deduct up to 20% of their qualified business income from taxable income. Business income is profit less half of self-employment tax, and the deduction cannot be more than 20% of taxable income. It lowers income tax but not self-employment tax. For a single filer in 2026 it shrinks above $201,750 of taxable income and is gone by $276,750 for a contractor without employees. Service businesses such as law, health, accounting and consulting lose it faster. The calculator applies the general limit. Untick the box in the calculator to see the result without it.' },
+    { question: 'Can I be both 1099 and W-2 at the same time?', answer: `Yes. Your employer withholds FICA from the wages, and you pay self-employment tax on the 1099 profit. The Social Security limit applies to both together: wages count first, so once they reach ${usd(SOCIAL_SECURITY_WAGE_BASE)} only the Medicare part is due on the 1099 income.` },
+    { question: 'What can a 1099 contractor deduct?', answer: 'Ordinary and necessary costs of the business: equipment and software, a home office used only for work, business mileage at the IRS rate for the year, business insurance, professional fees, training and 50% of business meals. Self-employed health insurance, retirement contributions and half of self-employment tax are deducted separately on the return.' },
+    { question: 'Can I choose to be a contractor?', answer: 'Not by agreement alone. Whether someone is an employee depends on the facts: who controls how the work is done, who supplies the tools, whether the worker can make a profit or loss, and how permanent the arrangement is. Some states, including California, use a stricter ABC test that presumes the worker is an employee. If the facts point to employment, a 1099 does not change it.' },
   ],
   relatedTools: [
-    { slug: 'after-tax-income-calculator', title: 'After-Tax Income Calculator', description: 'Net take-home by state', icon: 'Wallet' },
-    { slug: 'fica-tax-calculator', title: 'FICA Tax Calculator', description: 'Social Security + Medicare breakdown', icon: 'Landmark' },
-    { slug: 'salary-tax-calculator', title: 'Salary Tax Calculator', description: 'Annual salary tax calculation', icon: 'FileText' },
-    { slug: 'hourly-paycheck-calculator', title: 'Hourly Paycheck Calculator', description: 'Full paycheck with taxes', icon: 'Wallet' },
-    { slug: 'tax-bracket-calculator', title: 'Tax Bracket Calculator', description: 'Federal marginal & effective rate', icon: 'FileText' },
+    { slug: '1099-calculator', title: '1099 Calculator', description: 'Tax and quarterly payments on contract income', icon: 'FileText' },
+    { slug: 'payroll-calculator', title: 'Payroll Calculator', description: 'Take-home pay from a W-2 salary in your state', icon: 'Wallet' },
+    { slug: 'self-employment-tax-calculator', title: 'Self-Employment Tax Calculator', description: 'Schedule SE step by step', icon: 'Landmark' },
+    { slug: 'freelance-hourly-rate-calculator', title: 'Freelance Rate Calculator', description: 'An hourly rate that covers costs and time off', icon: 'DollarSign' },
+    { slug: 'fica-tax-calculator', title: 'FICA Tax Calculator', description: 'Social Security and Medicare on wages', icon: 'Landmark' },
   ],
-  sources: [SRC.irsContractorVsEmployee, SRC.irsSelfEmploymentTax, SRC.dolMisclassification, SRC.irsTopic751, SRC.blsEcec],
+  sources: [SRC.irsContractorVsEmployee, SRC.irsSelfEmploymentTax, SRC.dolMisclassification, SRC.irsTopic751],
 } satisfies CalculatorSeoData;
 
 export default seoData;
