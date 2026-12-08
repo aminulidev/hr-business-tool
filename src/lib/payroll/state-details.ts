@@ -16,7 +16,9 @@ import {
   CO_FAMLI_RATE,
   MA_PFML_EMPLOYEE_RATE,
   MN_PAID_LEAVE_RATE,
-  NJ_SUI_FLI_RATE,
+  NJ_FLI_RATE,
+  NJ_TDI_RATE,
+  NJ_UI_WF_RATE,
   NY_PFL_ANNUAL_CAP,
   NY_PFL_RATE,
   NY_SDI_WEEKLY_CAP,
@@ -314,7 +316,7 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
     ],
     changes2026: [
       'The flat income tax rate fell from 4.25% to 3.99% for 2026 under Session Law 2023-134. Employers withhold at 4.09% (the statute sets withholding 0.10 point above the tax rate), so you will normally get a small refund.',
-      'The NC-4 standard deduction amounts ($12,750 single, $25,500 married, $19,125 head of household) were unchanged.',
+      'The amounts employers subtract ($12,750, or $19,125 for a head of household, and $2,500 per NC-4 allowance) were unchanged.',
       'Further cuts to 3.49% are scheduled from 2027 under 2026 legislation (S.B. 257).',
     ],
   },
@@ -332,7 +334,7 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
     changes2026: [
       'House Bill 463 cut the flat income tax rate from 5.19% to 4.99%, retroactive to January 1, 2026. The Department of Revenue issued revised withholding tables in June 2026, so paychecks in the first half of the year were over-withheld and the difference comes back as a refund.',
       'The rate is scheduled to fall a further 0.125 point a year until it reaches 3.99%, subject to revenue triggers.',
-      'The G-4 standard deduction ($12,000 single, $24,000 married) and $4,000 dependent allowance were unchanged.',
+      'The same law raised the standard deduction from $12,000 to $15,000 (single) and from $24,000 to $30,000 (married, one spouse working), and the dependent allowance from $4,000 to $5,000.',
     ],
   },
 
@@ -358,7 +360,7 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
     changes2026: [
       'Minimum wage rose from $12.48 to $13.73 on January 1, 2026 under the 2025 amendments to the wage act, and goes to $15.00 on January 1, 2027.',
       'The tipped cash wage rose to $5.49 (40% of the minimum); it reaches 50% in 2027 and 60% by 2031.',
-      'The 4.25% flat income tax and $5,800 MI-W4 exemption were unchanged.',
+      'The MI-W4 exemption rose from $5,800 to $5,900; the 4.25% flat income tax was unchanged.',
     ],
   },
 
@@ -405,7 +407,7 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
     changes2026: [
       'Minimum wage rose from $14.70 to $15.15 on January 1, 2026 (CPI adjustment under Proposition 206).',
       'Flagstaff eliminated its tip credit, so tipped workers there now receive the full $18.35 in cash wages.',
-      'The 2.5% flat income tax, the Form A-4 withholding percentages and the $100 dependent credit were unchanged.',
+      'A 2026 law raised the standard deduction to $15,750 (single) and $31,500 (married filing jointly), retroactive to 2025. The 2.5% flat tax and the Form A-4 withholding percentages were unchanged.',
     ],
   },
 
@@ -427,10 +429,9 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
     ],
     localIncomeTax: {
       summary:
-        'Colorado has no local income tax, but five cities charge a flat Occupational Privilege Tax ("head tax") withheld monthly from employees who earn above a small threshold. It is a fixed dollar amount, not a percentage.',
+        'Colorado has no local income tax, but four cities charge a flat Occupational Privilege Tax ("head tax") withheld monthly from employees who earn above a small threshold. It is a fixed dollar amount, not a percentage.',
       examples: [
         { place: 'Denver', rate: '$5.75 per month (earnings of $500+)' },
-        { place: 'Aurora', rate: '$2.00 per month' },
         { place: 'Glendale, Greenwood Village, Sheridan', rate: '$2.00–$5.00 per month' },
       ],
     },
@@ -442,7 +443,7 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
     changes2026: [
       'Minimum wage rose from $14.81 to $15.16 on January 1, 2026; Denver rose to $19.29 and Boulder city and county moved to a single $16.82 rate.',
       `The FAMLI premium fell from 0.90% to 0.88% of wages, so the employee share dropped from 0.45% to ${pct(CO_FAMLI_RATE, 2)}.`,
-      'The 4.40% flat income tax and DR 0004 withholding worksheet were unchanged.',
+      'The amount employers subtract before the 4.40% tax rose from $5,000 to $5,500 ($10,000 to $11,000 married filing jointly); the rate was unchanged.',
     ],
   },
 
@@ -459,7 +460,7 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
     ],
     changes2026: [
       'Senate Bill 60 cut the flat income tax rate from 4.50% to 4.45%, retroactive to January 1, 2026; the Tax Commission\'s revised Publication 14 withholding tables took effect for pay periods from June 1, 2026.',
-      'The withholding base allowance that is subtracted from the tax was raised in the June 2026 tables, trimming withholding for lower earners.',
+      'The withholding allowance that is subtracted from the tax rose from $450 to $485 ($900 to $970 married) in the June 2026 tables, trimming withholding for lower earners.',
       'Utah\'s minimum wage stayed at $7.25; the state has never set a rate above the federal floor and the 2026 legislature did not take up an increase.',
     ],
   },
@@ -485,7 +486,7 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
     ],
     changes2026: [
       'House Bill 1 (2025) cut the flat income tax rate from 4.00% to 3.50% on January 1, 2026 — the largest single-year cut among the 30 states covered here.',
-      'The Kentucky standard deduction used in withholding stayed at $3,270.',
+      'The Kentucky standard deduction used in withholding rose from $3,270 to $3,360.',
       'Further half-point cuts depend on budget-reserve triggers being met in future sessions.',
     ],
   },
@@ -502,7 +503,7 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
       'Louisiana requires no meal or rest breaks for adults; minors get a 30-minute break per 5 hours.',
     ],
     changes2026: [
-      '2026 is the second year of the flat 3.00% income tax from Act 11 (2024), which replaced the 1.85%/3.5%/4.25% brackets and tripled the standard deduction to $12,500 single / $25,000 married.',
+      '2026 is the second year of the flat 3.00% income tax from Act 11 (2024), which replaced the 1.85%/3.5%/4.25% brackets and nearly tripled the standard deduction. The deduction rose with inflation from $12,500 to $12,875 single and from $25,000 to $25,750 married; employers withhold at 3.09%.',
       'No change to the minimum wage; Louisiana has never set one above the federal rate.',
     ],
   },
@@ -522,7 +523,7 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
       'Iowa requires no meal or rest breaks for adults.',
     ],
     changes2026: [
-      '2026 is the second year of Iowa\'s flat 3.80% income tax (SF 2442), down from a 5.7% top rate in 2024; withholding uses the federal-aligned $16,100 / $32,200 standard deduction.',
+      '2026 is the second year of Iowa\'s flat 3.80% income tax (SF 2442), down from a 5.7% top rate in 2024; withholding subtracts $13,000 a year ($26,000 for a married employee whose spouse has no earned income).',
       'The $40 per-allowance credit on the IA W-4 was unchanged.',
       'Iowa\'s minimum wage stayed at $7.25, the same rate it has had since the 2008 state increase matched the federal one.',
     ],
@@ -541,7 +542,7 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
     ],
     changes2026: [
       'House Bill 40 (2025) cut the flat income tax rate from 5.695% to 5.30%, and 2026 is the first full year the withholding tables reflect it.',
-      'The $3,600 per-child allowance on the ID W-4 was unchanged.',
+      'The Tax Commission revised the tables during 2026: wages are now free of tax up to $16,100 single / $32,200 married, and ID W-4 allowances no longer reduce them.',
       'Idaho\'s minimum wage stayed at $7.25; a 2026 ballot initiative to raise it did not qualify.',
     ],
   },
@@ -568,7 +569,7 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
     changes2026: [
       'House Bill 96 (the 2025–2027 budget) replaced the 2.75%/3.5% brackets with a single 2.75% rate on taxable income above $26,050 for 2026, so the top rate fell by 0.75 point; revised withholding tables took effect August 1, 2026.',
       'The minimum wage rose from $10.70 to $11.00 on January 1, 2026 (CPI adjustment).',
-      'The $2,400 per-exemption amount on Form IT 4 was unchanged.',
+      'The $650 per exemption that Form IT 4 takes off your annual wages was unchanged.',
     ],
   },
 
@@ -596,9 +597,9 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
       'New Jersey\'s $15.92 rate applies statewide for most employers (seasonal and small employers with fewer than six workers have a lower rate that catches up in 2028); no city sets its own minimum.',
     payrollPrograms: [
       {
-        name: 'Unemployment Insurance, Workforce Development and Family Leave Insurance (SUI/WF/FLI)',
-        rate: `${pct(NJ_SUI_FLI_RATE, 3)} of wages up to the annual taxable wage caps`,
-        what: 'Employee share of unemployment insurance plus up to 12 weeks of Family Leave Insurance at 85% of pay. The TDI employee rate is 0% in 2026.',
+        name: 'Unemployment, Workforce Development, Temporary Disability and Family Leave Insurance (UI/WF/TDI/FLI)',
+        rate: `${pct(NJ_UI_WF_RATE, 3)} of the first $44,800 of wages (UI/WF), and ${pct(NJ_TDI_RATE, 2)} (TDI) plus ${pct(NJ_FLI_RATE, 2)} (FLI) of the first $171,100`,
+        what: 'Employee share of unemployment insurance, benefits while you cannot work because of an illness or injury off the job, and up to 12 weeks of Family Leave Insurance at 85% of pay.',
       },
     ],
     localIncomeTax: {
@@ -611,7 +612,7 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
     ],
     changes2026: [
       'Minimum wage rose from $15.49 to $15.92 on January 1, 2026 (CPI-W adjustment).',
-      `The employee TDI contribution rate stayed at 0% for 2026, so the SUI/WF/FLI deductions total ${pct(NJ_SUI_FLI_RATE, 3)} of wages up to the caps.`,
+      `The wage cap for the employee TDI (${pct(NJ_TDI_RATE, 2)}) and family leave (${pct(NJ_FLI_RATE, 2)}) contributions rose from $165,400 to $171,100, and the cap for unemployment contributions from $43,300 to $44,800.`,
       'Income tax brackets are not indexed, so a raise can push more wages into the next bracket even though the rates did not change.',
     ],
   },
@@ -636,7 +637,7 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
     changes2026: [
       'The minimum wage stayed at $15.00 for a fourth year; a ballot question to raise it to $20 by 2030 is pending for November 2026.',
       'The PFML contribution rate stayed at 0.88% of wages (employee share about 0.46%) for 2026.',
-      'The 4% surtax threshold rose to $1,083,150 of income for 2025 returns and continues to be indexed.',
+      'The income level where the 4% surtax starts rose to $1,107,750 for 2026.',
     ],
   },
 
@@ -653,10 +654,11 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
     payrollPrograms: [],
     localIncomeTax: {
       summary:
-        'Every Maryland county and Baltimore City levies a local income tax that is withheld with state tax and based on where you live. Rates run from 2.25% to 3.20%; the calculator uses the 3.05% statewide average, so your pay stub may differ by up to about 0.8% of wages.',
+        'Every Maryland county and Baltimore City levies a local income tax that is withheld with state tax and based on where you live. Rates run from 2.25% to 3.30%; the calculator uses 3.05%, the average of the 2026 county rates, so your pay stub may differ by up to about 0.8% of wages.',
       examples: [
         { place: 'Montgomery, Prince George\'s, Howard, Baltimore City & County', rate: '3.20%' },
         { place: 'Anne Arundel', rate: '2.81% (2.70% on the first $50,000)' },
+        { place: 'Dorchester and Kent counties', rate: '3.30%' },
         { place: 'Worcester County', rate: '2.25%' },
       ],
     },
@@ -696,7 +698,7 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
     changes2026: [
       `Minnesota Paid Leave payroll deductions began January 1, 2026: employers may withhold up to ${pct(MN_PAID_LEAVE_RATE, 2)} of wages, the employee half of the 0.88% premium. This is a brand-new line on every 2026 pay stub.`,
       'Minimum wage rose from $11.13 to $11.41 (inflation adjustment), with Minneapolis and St. Paul at $16.37.',
-      'Income tax brackets and the $14,950 / $29,900 standard deduction were indexed for inflation.',
+      'Income tax brackets were indexed for inflation and each W-4MN allowance rose from $5,200 to $5,300.',
     ],
   },
 
@@ -737,8 +739,8 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
       'Wisconsin has a "one day of rest in seven" rule for factory and retail workers (Wis. Stat. § 103.85), though the day off need not fall in every calendar week.',
     ],
     changes2026: [
-      'The 3.50%/4.40%/5.30%/7.65% brackets and the sliding standard deduction were indexed for inflation; no rate changed.',
-      'The $700 per-exemption amount on Form WT-4 was unchanged.',
+      'Withholding did not change: employers still use the tables of January 2022 (3.54%, 4.65%, 5.30% and 7.65% after a sliding deduction).',
+      'Each Form WT-4 exemption still takes $400 a year off the wages that are taxed.',
       'Wisconsin\'s minimum wage stayed at $7.25 for the 17th year; Governor Evers\' budget proposal to raise it was removed by the legislature.',
     ],
   },
@@ -779,7 +781,7 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
     changes2026: [
       'All three minimum wage tiers rose $0.50 on July 1, 2026: standard $15.05 → $15.55, Portland metro $16.30 → $16.80, nonurban $14.05 → $14.55.',
       `Paid Leave Oregon kept its 1% total contribution with the employee share at ${pct(OR_PAID_LEAVE_RATE, 2)}.`,
-      'Oregon\'s federal tax subtraction limit and standard deduction were indexed for 2026.',
+      'The federal tax subtraction limit rose from $8,500 to $8,750, the standard deduction for withholding from $2,835 to $2,910 ($5,820 married) and the credit per allowance from $256 to $263.',
     ],
   },
 
@@ -795,8 +797,8 @@ export const STATE_DETAILS: Record<StateCode, StateDetails> = {
       'South Carolina requires no meal or rest breaks for adults.',
     ],
     changes2026: [
-      'The top income tax rate is 6.0% for 2026 after the scheduled cut from 6.2%; the 0% and 3% brackets below it were indexed.',
-      'The per-allowance amount on the SC W-4 and the standard deduction used in withholding were indexed for inflation.',
+      'H. 4216, signed in March 2026, cut the income tax to 1.99% and 5.21% retroactive to January 1. The 2026 withholding tables stayed at 0%, 3% and 6%, so the saving arrives as a refund; the 2027 tables use the new rates.',
+      'Each SC W-4 allowance rose from $4,860 to $5,000 and the largest standard deduction used in withholding from $7,300 to $7,500.',
       'South Carolina still has no minimum wage law of its own, so the federal $7.25 continued to apply in 2026.',
     ],
   },

@@ -76,13 +76,6 @@ export function taxYearLabel(year: number): string {
   return year > TAX_YEAR ? `${year} preview` : String(year);
 }
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-/** "November 17, 2026" from YYYY-MM-DD, without going through a time zone */
-function formatAsOf(iso: string): string {
-  const [y, m, d] = iso.split('-').map(Number);
-  return `${MONTHS[m - 1]} ${d}, ${y}`;
-}
-
 export interface TaxYearNote {
   /** "2027 preview." or "2027 figures." */
   title: string;
@@ -103,7 +96,7 @@ export function taxYearNote(year: number, state: PaycheckState, stateName: strin
   const sentences = [`Federal income tax, Social Security and Medicare use ${def.federalBasis}.`, ...def.federalPending];
   if (carriedOver) {
     sentences.push(
-      `${stateName ?? 'This state'} had not published ${def.year} withholding figures as of ${formatAsOf(def.asOf)}, so the ${stateName ?? 'state'} lines use ${def.stateRulesFrom} rules.`,
+      `The ${def.year} withholding figures of ${stateName ?? 'this state'} are not in the calculator yet, so the ${stateName ?? 'state'} lines use ${def.stateRulesFrom} rules.`,
     );
   }
   sentences.push('Expect small changes once everything is final.');

@@ -1,194 +1,94 @@
 ---
 title: "Worked Example: Workers Comp Premium Calculation for a Small Construction Business"
-date: "2026-09-03"
-excerpt: "Step-by-step workers compensation premium calculation including class codes, experience MOD, and audit adjustments. Use the QuickBizCalc workers comp calculator."
+date: "2026-12-08"
+excerpt: "A workers comp premium worked out step by step for a 20-person contractor: two job classes, an experience mod of 1.25, overtime, the year-end audit and the cost to put in a bid."
 author: "QuickBizCalc Team"
 category: "HR Analytics"
 ---
 
-Workers compensation insurance is one of the largest costs for blue-collar businesses. This walkthrough uses the [workers comp calculator](/calculators/workers-comp-calculator) to calculate premiums for a small construction company with an experience MOD debit.
+This example follows one premium from payroll to the final bill. You can repeat every step with your own numbers in the [workers comp calculator](/calculators/workers-comp-calculator).
 
-## The Scenario
+The company is invented, and so are its rates. Real rates depend on your state, your job classes and your insurer. Yours are on your quote or on the information page of your policy.
 
-BuildRight Construction is a 20-person general contractor in Texas with the following profile:
+## The Company
 
-- **Total annual payroll**: $1,200,000
-- **Class code**: 5403 (Construction — General Contractor)
-- **Base rate**: $7.20 per $100 of payroll (Texas NCCI rate)
-- **Experience MOD**: 1.25 (25% debit due to two recent claims)
-- **Policy period**: January 1, 2026 – December 31, 2026
+A general contractor with 20 employees:
 
-Let's calculate the premium.
+| | Payroll | Example rate per $100 |
+|---|---|---|
+| Field crew | $1,000,000 | $7.20 |
+| Office staff | $200,000 | $0.20 |
 
-## Step 1: Calculate the Base Premium (Manual Rate)
+Its experience mod is 1.25, because of two claims in recent years.
 
-Workers comp premium is calculated per $100 of payroll:
+## Step 1: Premium for Each Job Class
 
-> Base premium = (Payroll / 100) × Class code rate
-> Base premium = ($1,200,000 / 100) × $7.20
-> Base premium = 12,000 × $7.20 = **$86,400 base premium**
+Divide the payroll by 100 and multiply by the rate.
 
-This is the "manual rate" — what the premium would be with a MOD of 1.00.
+- Field crew: $1,000,000 ÷ 100 × $7.20 = **$72,000**
+- Office staff: $200,000 ÷ 100 × $0.20 = **$400**
 
-## Step 2: Apply the Experience MOD
+Together that is **$72,400**. Insurers call this the manual premium.
 
-BuildRight has a MOD of 1.25 (25% debit), meaning their claims history is worse than industry average:
+Keeping the office staff in their own class matters. If the whole $1,200,000 were rated as field work, the manual premium would be $86,400.
 
-> Modified premium = Base premium × MOD
-> Modified premium = $86,400 × 1.25 = **$108,000 modified premium**
+## Step 2: Apply the Experience Mod
 
-The MOD debit adds **$21,600/year** in premium — a significant cost.
+$72,400 × 1.25 = **$90,500**
 
-## Step 3: Calculate Monthly Premium
+The mod adds $18,100 a year. With an average mod of 1.00 the company would pay $72,400, and with a good one of 0.90 it would pay $65,160.
 
-> Monthly premium = $108,000 / 12 = **$9,000/month**
+## Step 3: Cost per Month, Employee and Hour
 
-## Step 4: Calculate Per-Employee Cost
+- Per month: $90,500 ÷ 12 = **$7,542**
+- Per employee: $90,500 ÷ 20 = **$4,525** a year
+- Share of payroll: $90,500 ÷ $1,200,000 = **7.54%**
 
-> Per-employee annual cost = $108,000 / 20 = **$5,400/employee/year**
+## Step 4: Take Out the Extra Pay for Overtime
 
-## Step 5: Understand the MOD Calculation
+Suppose $90,000 of the field payroll is overtime paid at time and a half. One third of it, $30,000, is the extra half. That part is generally not rated, if your records show overtime separately.
 
-The experience MOD is calculated by NCCI using 3 years of claims data (excluding the most recent year):
+- Rated field payroll: $1,000,000 − $30,000 = $970,000
+- Field premium: $970,000 ÷ 100 × $7.20 = $69,840
+- With the office and the mod: ($69,840 + $400) × 1.25 = **$87,800**
 
-- **Expected losses**: Industry-average losses for class code 5403 at BuildRight's payroll level
-- **Actual losses**: BuildRight's actual claims over the 3-year lookback period
-- **MOD = (Actual losses + ballast) / (Expected losses + ballast)**
+Separate overtime records save this company $2,700 a year. The rules differ in some states, so ask your insurer.
 
-A MOD of 1.25 means BuildRight's actual losses were 25% higher than expected.
+## Step 5: The Year-End Audit
 
-## Step 6: Project the 3-Year Cost of the MOD Debit
+The premium starts from an estimate of the payroll. After the policy year the insurer checks what was really paid. If the field payroll turned out to be $1,150,000, without the overtime adjustment:
 
-The MOD affects premium for 3 years (the most recent year's data isn't yet in the calculation). If BuildRight has zero new claims:
+- Field crew: $1,150,000 ÷ 100 × $7.20 = $82,800
+- With the office and the mod: ($82,800 + $400) × 1.25 = $104,000
+- Extra bill: $104,000 − $90,500 = **$13,500**
 
-- Year 1 (2026): MOD = 1.25, additional cost = $21,600
-- Year 2 (2027): MOD drops as old claims age out (assume 1.15), additional cost = $12,960
-- Year 3 (2028): MOD drops further (assume 1.05), additional cost = $4,320
-- **3-year total additional cost: $38,880**
+A growing company should update the estimate during the year, so the bill does not come all at once. If payroll falls, the insurer returns the difference.
 
-The two claims that caused this debit will cost BuildRight **$38,880 over 3 years** — far more than the original claim payouts.
+## Step 6: Put It in the Bid
 
-## Step 7: Calculate the Cost of Avoiding the MOD Debit
+For field work, the cost is the class rate times the mod: $7.20 × 1.25 = $9.00 per $100 of field pay. A job with $50,000 of field labor carries **$4,500** of workers comp. Using the company average of 7.54% would put only $3,770 in the bid.
 
-If BuildRight had a perfect safety record (MOD = 0.90, 10% credit):
+## Step 7: What a Better Mod Is Worth
 
-> Premium with MOD credit = $86,400 × 0.90 = **$77,760**
-> Annual savings: $108,000 − $77,760 = **$30,240/year**
-> 3-year savings: $30,240 × 3 = **$90,720**
+| Experience mod | Annual premium | Compared with 1.25 |
+|---|---|---|
+| 1.25 | $90,500 | |
+| 1.10 | $79,640 | $10,860 less |
+| 1.00 | $72,400 | $18,100 less |
+| 0.90 | $65,160 | $25,340 less |
 
-The difference between a 1.25 MOD and a 0.90 MOD is **$90,720 over 3 years** — enough to fund a full-time safety officer.
+The mod normally looks at three years of claims and leaves out the current policy year. A claim therefore affects several renewals, and so does a year without one.
 
-## Step 8: Calculate the Audit True-Up
+## What to Check on Your Own Policy
 
-Workers comp premiums are estimates based on projected payroll. At policy end, the insurer audits actual payroll. If BuildRight's actual 2026 payroll was $1,400,000 (higher than estimated $1.2M due to growth):
-
-> Audited base premium = ($1,400,000 / 100) × $7.20 = $100,800
-> Audited modified premium = $100,800 × 1.25 = **$126,000**
-> True-up owed: $126,000 − $108,000 = **$18,000 additional premium**
-
-Conversely, if actual payroll was $1,000,000 (lower than estimated):
-
-> Audited premium = ($1,000,000 / 100) × $7.20 × 1.25 = $90,000
-> Refund owed: $108,000 − $90,000 = **$18,000 refund**
-
-## Step 9: Calculate Per-Project Cost
-
-BuildRight bids on commercial construction projects. To price workers comp into project bids:
-
-> Workers comp cost per labor dollar = $108,000 / $1,200,000 = **9% of payroll**
-
-For a project requiring $50,000 of labor:
-
-> Workers comp cost = $50,000 × 9% = **$4,500**
-
-BuildRight must add $4,500 to the project bid just to cover workers comp.
-
-## Step 10: Try It Yourself
-
-Enter BuildRight's numbers into the [workers comp calculator](/calculators/workers-comp-calculator):
-- Total payroll: $1,200,000
-- Class code rate: $7.20 per $100
-- Experience MOD: 1.25
-
-You should see:
-- Annual premium: $108,000
-- Monthly premium: $9,000
-- Per-employee cost: $5,400/year
-
-## Step 11: Compare to Other Industries
-
-Workers comp premiums vary dramatically by class code:
-
-| Industry | Class Code | Rate per $100 | Annual Premium on $1M Payroll |
-|---|---|---|---|
-| Office clerical | 8810 | $0.15 | $1,500 |
-| Restaurant | 9079 | $1.85 | $18,500 |
-| Manufacturing | 3632 | $3.50 | $35,000 |
-| Construction | 5403 | $7.20 | $72,000 |
-| Roofing | 5551 | $18.50 | $185,000 |
-| Tree trimming | 0106 | $25.00 | $250,000 |
-
-A roofing company with the same $1.2M payroll as BuildRight would pay **$222,000/year** in workers comp (vs. BuildRight's $108,000). Office workers cost only $1,800/year for the same payroll.
-
-## Common Workers Comp Mistakes
-
-1. **Misclassifying employees** — putting a roofer in a clerical class code is fraud (and gets caught at audit)
-2. **Not tracking subcontractor certificates** — if your subs don't have their own workers comp, YOU may be on the hook
-3. **Forgetting the experience MOD impact** — small claims can cost 3x in long-term MOD debits
-4. **Underestimating payroll at policy start** — leads to large true-up bills that strain cash flow
-5. **Not shopping the market** — workers comp rates vary 20-30% between insurers for the same risk
-
-## Step 12: Strategies to Reduce Premium
-
-### 1. Implement a Safety Program
-
-Documented safety training, regular meetings, and an injury response protocol can earn 5-15% premium credits from most insurers. For BuildRight:
-
-> 10% credit savings: $108,000 × 10% = **$10,800/year**
-
-### 2. Self-Insure Small Claims
-
-Claims under $1,000 typically cost more in long-term MOD impact than paying out-of-pocket. BuildRight could:
-
-- Set a $500 self-insured retention for minor injuries
-- Pay small clinic visits directly rather than filing a claim
-- Save $15,000-$25,000/year in MOD debit avoided
-
-### 3. Build a Return-to-Work Program
-
-Light-duty jobs for injured workers reduce lost-time claim duration by 50-70%. For BuildRight:
-
-> Average lost-time claim duration: 6 weeks → 2.5 weeks with light duty
-> Savings per claim: 3.5 weeks × $1,000/week = $3,500
-> 2 claims/year × $3,500 = $7,000/year saved
-
-### 4. Shop the Market Every 2-3 Years
-
-Workers comp rates vary 20-30% between insurers. BuildRight could:
-
-> Current premium: $108,000
-> Potential savings (20%): $21,600/year
-
-### 5. Request a Class Code Review
-
-If BuildRight has added a clerical or sales function (lower-risk class codes):
-
-> Reclassify 20% of payroll at $0.15/$100 instead of $7.20/$100
-> Savings: $240,000 × ($7.20 − $0.15) / 100 × 1.25 = $21,135/year
-
-## Key Takeaways
-
-- **Workers comp is one of the largest costs** for blue-collar businesses — 5-25% of payroll depending on industry
-- **The experience MOD has 3-year impact** — small claims today cost premium for 3 years
-- **Class code assignment is the biggest lever** — make sure payroll is correctly categorized
-- **Audit true-ups can strain cash flow** — estimate payroll conservatively at policy start
-- **Safety investment has 5-10x ROI** — $5k/year in safety programs can save $25k+/year in premium
+1. Is every employee in the class that fits the work they do?
+2. Does the payroll estimate match this year's payroll?
+3. Is overtime recorded separately?
+4. Is the mod on the policy the current one?
+5. Do you have certificates of insurance for your subcontractors? Without them, their pay may be added to yours at the audit.
 
 ## Related Calculators
 
-- [Workers Comp Calculator](/calculators/workers-comp-calculator) — premium calculation
-- [Payroll Calculator](/calculators/payroll-calculator) — gross payroll calculation
-- [Employee Turnover Calculator](/calculators/employee-turnover-calculator) — cost of attrition
-- [ROI Calculator](/calculators/roi-calculator) — evaluate safety program ROI
-- [Overtime Calculator](/calculators/overtime-calculator) — overtime adds to workers comp basis
-
+- [Workers Comp Calculator](/calculators/workers-comp-calculator): premium for up to six job classes, with rates compared by state
+- [Labor Cost Calculator](/calculators/labor-cost-calculator): the full cost of an employee
+- [Overtime Calculator](/calculators/overtime-calculator): overtime pay after 40 hours

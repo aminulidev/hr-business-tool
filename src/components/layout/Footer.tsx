@@ -122,6 +122,9 @@ export default function Footer() {
             <Link href="/salary" className={linkClass('/salary')}>
               Wage &amp; Salary Guides
             </Link>
+            <Link href="/compare/take-home-pay-by-state" className={linkClass('/compare/take-home-pay-by-state')}>
+              Take-Home Pay by State
+            </Link>
             <Link href="/compare/jobs" className={linkClass('/compare/jobs')}>
               Compare Job Offers
             </Link>

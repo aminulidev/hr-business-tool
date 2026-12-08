@@ -9,29 +9,7 @@
 // - New York City: NYS-50-T-NYC (1/26), Method II exact calculation
 // - New York PFL: 0.432% up to $411.91/yr; NY DBL (SDI): 0.5% up to $0.60/week
 // - Illinois: 4.95% flat, $2,925 per IL-W-4 allowance (IL Comptroller bulletin 1-26)
-// - Washington: 0% income tax; WA PFML 2026 premium 1.13%, employee share 71.43% = 0.8072% (up to $184,500); WA Cares 0.58%
-// - Pennsylvania: 3.07% flat state tax; PA UC employee withholding 0.07%
-// - North Carolina: 3.99% flat tax for 2026 (S.L. 2023-134); NC-30 withholds at 4.09% after NC-4 standard deduction & $2,500/allowance
-// - Georgia: 4.99% flat tax for 2026 (H.B. 463, retroactive to Jan 1; withholding guide rev. June 2026) after G-4 standard deduction ($12k/$24k) & $4,000/allowance
-// - Michigan: 4.25% flat state tax after $5,800 per MI-W4 exemption
-// - Indiana: 2.95% flat state tax after $1,000 per WH-4 exemption
-// - Arizona: 2.50% flat state tax after standard deduction & $100/allowance credit
-// - Colorado: 4.40% flat state tax after standard deduction; CO FAMLI 2026 premium 0.88%, employee share 0.44% (capped at $184,500)
-// - Utah: 4.45% flat tax for 2026 (S.B. 60, retroactive to Jan 1; Publication 14 rev. June 2026) with UT taxpayer tax credit phaseout
-// - Kentucky: 3.50% flat tax for 2026 (H.B. 1 of 2025) after $3,270 standard deduction
-// - Louisiana: 3.00% flat state tax after $12,500 Single / $25,000 Married standard deduction
-// - Iowa: 3.80% flat state tax after standard deduction & $40 per IA W-4 allowance credit
-// - Idaho: 5.30% flat tax (H.B. 40 of 2025) after standard deduction
-// - Ohio: 0% up to $26,050, then a flat 2.75% for 2026 (H.B. 96 budget) after $2,400/exemption
-// - Virginia: 2%–5.75% progressive brackets after $8,500/$17,000 standard deduction & $930/exemption
-// - New Jersey: 1.4%–10.75% progressive schedules + 0.515% NJ SUI/SDI/FLI employee payroll deductions
-// - Massachusetts: 5.00% flat tax after M-4 exemption (+4% over $1M) + 0.46% MA PFML
-// - Maryland: 2%–5.75% state brackets + 3.05% avg county local tax after standard deduction & $3,200/exemption
-// - Minnesota: 5.35%–9.85% progressive brackets + 0.44% MN Paid Leave employee share
-// - Missouri: 2%–4.70% progressive brackets after federal standard deduction
-// - Wisconsin: 3.50%–7.65% progressive brackets after sliding standard deduction & $700/exemption
-// - Oregon: 4.75%–9.90% brackets after federal tax subtraction & standard deduction + 0.60% Paid Leave OR + 0.10% Transit
-// - South Carolina: 0%, 3%, 6.0% progressive brackets after standard deduction & $4,700/allowance
+// - The other states: the publication is cited above each rule
 // - Texas, Florida, Tennessee, Nevada: 0% state income tax, no employee payroll tax
 //
 // This file holds only what belongs to 2026. The gross-to-net walk and the
@@ -219,8 +197,16 @@ function illinoisIncomeTax(annualWages: number, allowances: number): number {
 }
 
 // ---------------------------------------------------------------------------
-// Phase 3 State Withholding Engines (WA, PA, NC, GA, MI, IN, AZ, CO)
+// The other page states
 // ---------------------------------------------------------------------------
+// Every rule below was rewritten on Dec 8 2026 from the state's own 2026
+// withholding publication, or, where the state's site refuses automated
+// requests, from the bulletin in which the USDA National Finance Center (NFC),
+// the federal payroll office, restates the state's formula
+// (help.nfc.usda.gov/systems/taxes). When a state revised its tables during 2026
+// the revised ones are used. The formulas are annual; rounding per paycheck to
+// whole dollars is not applied. A state whose formula knows only single and
+// married treats a head of household as its form says, or as single.
 
 // Washington: 0% income tax. WA PFML 2026 total premium 1.13% (ESD), employee share 71.43% → 0.8072% up to the SS cap; WA Cares 0.58%
 export const WA_PFML_EMPLOYEE_RATE = 0.008072;
@@ -230,44 +216,37 @@ export const WA_CARES_RATE = 0.0058;
 export const PA_INCOME_TAX_RATE = 0.0307;
 export const PA_UC_EMPLOYEE_RATE = 0.0007;
 
-// North Carolina: 3.99% flat tax for 2026; by statute NC-30 withholding uses the rate + 0.10 = 4.09%, after NC-4 standard deduction & $2,500 per allowance
+// North Carolina (2026 NC-30; NFC-26-1767633224; Form NC-4 for 2026): the tax rate is 3.99%, withholding adds 0.10 → 4.09%.
+// The withholding deduction is $12,750 for every married employee too; a couple with one income makes up the
+// difference to its $25,500 deduction with five allowances on the NC-4 worksheet (line 14a).
 export const NC_TAX_RATE = 0.0399;
 export const NC_RATE = 0.0409;
-export const NC_STD_DEDUCTION: Record<FilingStatus, number> = {
-  single: 12750,
-  married: 25500,
-  hoh: 19125,
-};
+export const NC_WITHHOLDING_DEDUCTION: Record<FilingStatus, number> = { single: 12750, married: 12750, hoh: 19125 };
 export const NC_ALLOWANCE = 2500;
 
 function northCarolinaIncomeTax(annualWages: number, status: FilingStatus, allowances: number): number {
-  const deduction = NC_STD_DEDUCTION[status] + allowances * NC_ALLOWANCE;
-  return Math.max(0, annualWages - deduction) * NC_RATE;
+  return Math.max(0, annualWages - NC_WITHHOLDING_DEDUCTION[status] - allowances * NC_ALLOWANCE) * NC_RATE;
 }
 
-// Georgia: 4.99% flat tax for 2026 (H.B. 463, retroactive to Jan 1, 2026) after G-4 standard deduction ($12k single/hoh, $24k married) & $4,000 per allowance
+// Georgia (H.B. 463 of 2026, applicable to tax years from January 1, 2026; Employer's Tax Guide rev. June 2026; NFC-26-1784643404):
+// 4.99% after a $15,000 deduction ($30,000 married with one spouse working) and $5,000 per dependent
 export const GA_RATE = 0.0499;
-export const GA_STD_DEDUCTION: Record<FilingStatus, number> = {
-  single: 12000,
-  married: 24000,
-  hoh: 12000,
-};
-export const GA_ALLOWANCE = 4000;
+export const GA_STD_DEDUCTION: Record<FilingStatus, number> = { single: 15000, married: 30000, hoh: 15000 };
+export const GA_ALLOWANCE = 5000;
 
 function georgiaIncomeTax(annualWages: number, status: FilingStatus, allowances: number): number {
-  const deduction = GA_STD_DEDUCTION[status] + allowances * GA_ALLOWANCE;
-  return Math.max(0, annualWages - deduction) * GA_RATE;
+  return Math.max(0, annualWages - GA_STD_DEDUCTION[status] - allowances * GA_ALLOWANCE) * GA_RATE;
 }
 
-// Michigan: 4.25% flat tax after $5,800 per MI-W4 exemption
+// Michigan (2026 withholding guide; NFC-26-1781704387): 4.25% after $5,900 per MI-W4 exemption
 export const MI_RATE = 0.0425;
-export const MI_EXEMPTION = 5800;
+export const MI_EXEMPTION = 5900;
 
 function michiganIncomeTax(annualWages: number, allowances: number): number {
   return Math.max(0, annualWages - allowances * MI_EXEMPTION) * MI_RATE;
 }
 
-// Indiana: 2.95% flat state tax in 2026 after $1,000 per WH-4 exemption
+// Indiana (Departmental Notice #1, R47 / 10-26): 2.95% after $1,000 per WH-4 exemption; county tax is separate
 export const IN_RATE = 0.0295;
 export const IN_EXEMPTION = 1000;
 
@@ -275,201 +254,259 @@ function indianaIncomeTax(annualWages: number, allowances: number): number {
   return Math.max(0, annualWages - allowances * IN_EXEMPTION) * IN_RATE;
 }
 
-// Arizona: 2.50% flat state tax after standard deduction ($16,100 / $32,200 / $24,150) & $100 per dependent credit
+// Arizona has no withholding formula: the employee picks a percentage of gross wages on Form A-4 (2.0% if none is
+// picked). The rule is therefore the tax itself: 2.5% after the standard deduction enacted in 2026 (H.B. 4168,
+// retroactive to 2025: $15,750 / $31,500 / $23,625) less $100 per dependent. Arizona adjusts the deduction for
+// inflation; the 2026 amount was not published when this was written, which is worth a few dollars a year.
 export const AZ_RATE = 0.025;
+export const AZ_STD_DEDUCTION: Record<FilingStatus, number> = { single: 15750, married: 31500, hoh: 23625 };
 export const AZ_DEPENDENT_CREDIT = 100;
 
-function arizonaIncomeTax(annualWages: number, status: FilingStatus, allowances: number): number {
-  const taxable = Math.max(0, annualWages - FEDERAL_STANDARD_DEDUCTION[status]);
-  return Math.max(0, taxable * AZ_RATE - allowances * AZ_DEPENDENT_CREDIT);
+function arizonaIncomeTax(annualWages: number, status: FilingStatus, dependents: number): number {
+  return Math.max(0, Math.max(0, annualWages - AZ_STD_DEDUCTION[status]) * AZ_RATE - dependents * AZ_DEPENDENT_CREDIT);
 }
 
-// Colorado: 4.40% flat state tax after federal standard deduction; CO FAMLI 2026 premium 0.88%, employee share 0.44% up to SS wage cap
+// Colorado (DR 1098 for 2026; NFC-26-1772551649): 4.40% after the annual withholding amount that applies without a
+// Form DR 0004, $5,500 ($11,000 married filing jointly). FAMLI 2026 premium 0.88%, employee share 0.44% up to the SS cap
 export const CO_RATE = 0.044;
+export const CO_WITHHOLDING_AMOUNT: Record<FilingStatus, number> = { single: 5500, married: 11000, hoh: 5500 };
 export const CO_FAMLI_RATE = 0.0044;
 
-function coloradoIncomeTax(annualWages: number, status: FilingStatus, allowances: number): number {
-  const taxable = Math.max(0, annualWages - FEDERAL_STANDARD_DEDUCTION[status] - allowances * 1000);
-  return taxable * CO_RATE;
+function coloradoIncomeTax(annualWages: number, status: FilingStatus): number {
+  return Math.max(0, annualWages - CO_WITHHOLDING_AMOUNT[status]) * CO_RATE;
 }
 
-// ---------------------------------------------------------------------------
-// Phase 9 State Withholding Engines (UT, KY, LA, IA, ID, OH, VA, NJ, MA, MD, MN, MO, WI, OR, SC)
-// ---------------------------------------------------------------------------
-
-// Utah: 4.45% flat tax for 2026 (S.B. 60) with Utah Publication 14 withholding credit phaseout (1.3% phaseout above threshold)
+// Utah (Publication 14 rev. June 2026, S.B. 60; NFC-26-1782763921): 4.45% less an allowance of $485 ($970 married)
+// that shrinks by 1.3% of wages over $9,348 ($18,696 married)
 export const UT_RATE = 0.0445;
 function utahIncomeTax(annualWages: number, status: FilingStatus): number {
-  const baseTax = Math.max(0, annualWages) * UT_RATE;
-  const baseAllowance = status === 'married' ? 892 : 446;
-  const phaseoutThreshold = status === 'married' ? 36556 : 18278;
-  const reduction = Math.max(0, (annualWages - phaseoutThreshold) * 0.013);
-  const credit = Math.max(0, baseAllowance - reduction);
-  return Math.max(0, baseTax - credit);
+  const [allowance, over] = status === 'married' ? [970, 18696] : [485, 9348];
+  const credit = Math.max(0, allowance - Math.max(0, annualWages - over) * 0.013);
+  return Math.max(0, annualWages * UT_RATE - credit);
 }
 
-// Kentucky: 3.50% flat tax for 2026 (H.B. 1 of 2025, down from 4.00%) after $3,270 Kentucky standard deduction
+// Kentucky (2026 withholding formula; NFC-26-1770145550): 3.50% (H.B. 1 of 2025) after the $3,360 standard deduction
 export const KY_RATE = 0.035;
-export const KY_STD_DEDUCTION = 3270;
+export const KY_STD_DEDUCTION = 3360;
 function kentuckyIncomeTax(annualWages: number): number {
   return Math.max(0, annualWages - KY_STD_DEDUCTION) * KY_RATE;
 }
 
-// Louisiana: 3.00% flat tax reform (Act 11) after $12,500 Single/HOH and $25,000 Married standard deduction
+// Louisiana (2026 withholding formula; NFC-26-1767639939): the tax rate is 3.00%, withholding is 3.09% of wages over
+// $12,875, or $25,750 for a married employee with one income and for a head of household
 export const LA_RATE = 0.03;
-export const LA_STD_DEDUCTION: Record<FilingStatus, number> = {
-  single: 12500,
-  married: 25000,
-  hoh: 12500,
-};
+export const LA_WITHHOLDING_RATE = 0.0309;
+export const LA_STD_DEDUCTION: Record<FilingStatus, number> = { single: 12875, married: 25750, hoh: 25750 };
 function louisianaIncomeTax(annualWages: number, status: FilingStatus): number {
-  return Math.max(0, annualWages - LA_STD_DEDUCTION[status]) * LA_RATE;
+  return Math.max(0, annualWages - LA_STD_DEDUCTION[status]) * LA_WITHHOLDING_RATE;
 }
 
-// Iowa: 3.80% flat state income tax after standard deduction & $40 per IA W-4 allowance credit
+// Iowa (Withholding Formula effective January 1, 2026): 3.80% after $13,000 / $26,000 (spouse without earned income) /
+// $19,500, less $40 per IA W-4 allowance. The deduction is lower than the federal one on purpose.
 export const IA_RATE = 0.038;
+export const IA_DEDUCTION: Record<FilingStatus, number> = { single: 13000, married: 26000, hoh: 19500 };
 export const IA_ALLOWANCE_CREDIT = 40;
 function iowaIncomeTax(annualWages: number, status: FilingStatus, allowances: number): number {
-  const taxable = Math.max(0, annualWages - FEDERAL_STANDARD_DEDUCTION[status]);
-  return Math.max(0, taxable * IA_RATE - allowances * IA_ALLOWANCE_CREDIT);
+  return Math.max(0, Math.max(0, annualWages - IA_DEDUCTION[status]) * IA_RATE - allowances * IA_ALLOWANCE_CREDIT);
 }
 
-// Idaho: 5.30% flat state income tax (H.B. 40 of 2025, down from 5.695%) above standard deduction & $3,600 per ID W-4 child allowance
+// Idaho (2026 tables, revised during the year; NFC-26-1786997961): 5.30% over $16,100 ($32,200 married). Form ID W-4
+// allowances no longer reduce the wages.
 export const ID_RATE = 0.053;
-function idahoIncomeTax(annualWages: number, status: FilingStatus, allowances: number): number {
-  const taxable = Math.max(0, annualWages - FEDERAL_STANDARD_DEDUCTION[status] - allowances * 3600);
-  return taxable * ID_RATE;
+function idahoIncomeTax(annualWages: number, status: FilingStatus): number {
+  return Math.max(0, annualWages - (status === 'married' ? 32200 : 16100)) * ID_RATE;
 }
 
-// Ohio: 0% up to $26,050, then a flat 2.75% for 2026 (H.B. 96 removed the 3.5% bracket) after $2,400 per OH IT 4 exemption
-const OH_SCHEDULE = scheduleFromBrackets([26050], [0, 0.0275]);
+// Ohio (Employer Withholding Taxes, Percentage Method, effective August 1, 2026; annual amounts in NFC-26-1786990318):
+// $650 per IT 4 exemption, then 1.6% / 2.99% / 3.4%. The withholding table starts at the first dollar, although a
+// return owes nothing on income up to $26,050, so low earners get a refund.
+const OH_SCHEDULE: ScheduleRow[] = [
+  { over: 0, base: 0, rate: 0.016 },
+  { over: 26050, base: 416.8, rate: 0.0299 },
+  { over: 100000, base: 2627.91, rate: 0.034 },
+];
+export const OH_EXEMPTION = 650;
 function ohioIncomeTax(annualWages: number, exemptions: number): number {
-  const taxable = Math.max(0, annualWages - exemptions * 2400);
-  return taxFromSchedule(taxable, OH_SCHEDULE);
+  return taxFromSchedule(annualWages - exemptions * OH_EXEMPTION, OH_SCHEDULE);
 }
 
-// Virginia: 2% up to $3,000, 3% $3,000–$5,000, 5% $5,000–$17,000, 5.75% over $17,000 after $8,500/$17,000 std deduction & $930/exemption
+// Virginia (Income Tax Withholding Guide for Employers, rev. 10/26): one formula for every status, $8,750 and $930 per
+// VA-4 exemption, then 2% / 3% / 5% / 5.75%
 const VA_SCHEDULE = scheduleFromBrackets([3000, 5000, 17000], [0.02, 0.03, 0.05, 0.0575]);
-function virginiaIncomeTax(annualWages: number, status: FilingStatus, exemptions: number): number {
-  const stdDed = status === 'married' ? 17000 : 8500;
-  const taxable = Math.max(0, annualWages - stdDed - exemptions * 930);
-  return taxFromSchedule(taxable, VA_SCHEDULE);
+export const VA_DEDUCTION = 8750;
+function virginiaIncomeTax(annualWages: number, exemptions: number): number {
+  return taxFromSchedule(annualWages - VA_DEDUCTION - exemptions * 930, VA_SCHEDULE);
 }
 
-// New Jersey: Progressive brackets after $1,000 per NJ-W4 allowance + NJ SUI/SDI/FLI employee payroll taxes
+// New Jersey: NJ-WT percentage method, rate tables A (single) and B (married filing jointly, head of household), $1,000
+// per NJ-W4 allowance (annual tables in NFC-21-1615324548, still current). The withholding rates are a little above the
+// tax rates of 1.4% to 10.75%.
 const NJ_SCHEDULES: Record<'single' | 'married', ScheduleRow[]> = {
-  single: scheduleFromBrackets(
-    [20000, 35000, 40000, 75000, 500000, 1000000],
-    [0.014, 0.0175, 0.035, 0.05525, 0.0637, 0.0897, 0.1075]
-  ),
-  married: scheduleFromBrackets(
-    [20000, 50000, 70000, 80000, 150000, 500000, 1000000],
-    [0.014, 0.0175, 0.0245, 0.035, 0.05525, 0.0637, 0.0897, 0.1075]
-  ),
+  single: scheduleFromBrackets([20000, 35000, 40000, 75000, 500000, 1000000], [0.015, 0.02, 0.039, 0.061, 0.07, 0.099, 0.118]),
+  married: scheduleFromBrackets([20000, 50000, 70000, 80000, 150000, 500000, 1000000], [0.015, 0.02, 0.027, 0.039, 0.061, 0.07, 0.099, 0.118]),
 };
-export const NJ_SUI_FLI_RATE = 0.00515; // 0.425% SUI/WF + 0.09% FLI employee withholding
-export const NJ_WAGE_CAP = 168600;
+// Worker contributions for calendar 2026 (NJ Department of Labor, rate information): unemployment 0.3825% and workforce
+// funds 0.0425% on the first $44,800; disability 0.19% and family leave 0.23% on the first $171,100
+export const NJ_UI_WF_RATE = 0.00425;
+export const NJ_UI_WAGE_BASE = 44800;
+export const NJ_TDI_RATE = 0.0019;
+export const NJ_FLI_RATE = 0.0023;
+export const NJ_TDI_FLI_WAGE_BASE = 171100;
 function newJerseyIncomeTax(annualWages: number, status: FilingStatus, allowances: number): number {
-  const s = status === 'married' || status === 'hoh' ? 'married' : 'single';
-  const taxable = Math.max(0, annualWages - allowances * 1000);
-  return taxFromSchedule(taxable, NJ_SCHEDULES[s]);
+  return taxFromSchedule(annualWages - allowances * 1000, NJ_SCHEDULES[status === 'single' ? 'single' : 'married']);
 }
 
-// Massachusetts: 5.00% flat income tax after M-4 exemption ($4,400 Single, $8,800 Married, $6,800 HOH + $1,000/allowance) + 4% over $1M + 0.46% MA PFML
+// Massachusetts (Circular M effective January 1, 2026; NFC-26-1769797447): wages less up to $2,000 of Social Security and
+// Medicare tax, less $4,400 for one M-4 exemption or $1,000 each plus $3,400 for more; 5%, and 9% over $1,107,750; $120 less
+// for a head of household. Form M-4 counts a spouse who is not employed as four exemptions. PFML employee share 0.46%.
 export const MA_RATE = 0.05;
 export const MA_PFML_EMPLOYEE_RATE = 0.0046;
-function massachusettsIncomeTax(annualWages: number, status: FilingStatus, exemptions: number): number {
-  const baseExemption = status === 'married' ? 8800 : status === 'hoh' ? 6800 : 4400;
-  const extraExemptions = Math.max(0, exemptions - 1) * 1000;
-  const taxable = Math.max(0, annualWages - baseExemption - extraExemptions);
-  const surtax = Math.max(0, taxable - 1000000) * 0.04;
-  return taxable * MA_RATE + surtax;
+export const MA_FICA_DEDUCTION_MAX = 2000;
+export const MA_SURTAX_OVER = 1107750;
+const MA_SCHEDULE = scheduleFromBrackets([MA_SURTAX_OVER], [MA_RATE, 0.09]);
+function massachusettsIncomeTax(annualWages: number, ficaWages: number, status: FilingStatus, exemptions: number): number {
+  if (exemptions >= 1 && annualWages < 8000) return 0;
+  const fica = Math.min(MA_FICA_DEDUCTION_MAX, ficaWages * (FEDERAL_2026.socialSecurityRate + FEDERAL_2026.medicareRate));
+  const exemption = exemptions <= 0 ? 0 : 3400 + exemptions * 1000;
+  return Math.max(0, taxFromSchedule(annualWages - fica - exemption, MA_SCHEDULE) - (status === 'hoh' ? 120 : 0));
 }
 
-// Maryland: State brackets (2%–5.75%) + 3.05% avg county local tax after $2,550/$5,150 std deduction & $3,200/exemption
+// Maryland (2026 withholding formula; NFC-26-1783003892): wages less $3,400 and $3,200 per MW507 exemption. Withholding
+// starts at 4.75% and rises from $100,000 ($150,000 married or head of household). County tax uses the same base; 3.05% is
+// the average of the 22 counties and Baltimore City that have a single rate in the bulletin (2.25% to 3.30%).
 const MD_SCHEDULES: Record<'single' | 'married', ScheduleRow[]> = {
-  single: scheduleFromBrackets(
-    [1000, 2000, 3000, 100000, 125000, 150000, 250000],
-    [0.02, 0.03, 0.04, 0.0475, 0.05, 0.0525, 0.055, 0.0575]
-  ),
-  married: scheduleFromBrackets(
-    [1000, 2000, 3000, 150000, 175000, 225000, 300000],
-    [0.02, 0.03, 0.04, 0.0475, 0.05, 0.0525, 0.055, 0.0575]
-  ),
+  single: scheduleFromBrackets([100000, 125000, 150000, 250000, 500000, 1000000], [0.0475, 0.05, 0.0525, 0.055, 0.0575, 0.0625, 0.065]),
+  married: scheduleFromBrackets([150000, 175000, 225000, 300000, 600000, 1200000], [0.0475, 0.05, 0.0525, 0.055, 0.0575, 0.0625, 0.065]),
 };
+export const MD_STD_DEDUCTION = 3400;
 export const MD_AVG_LOCAL_RATE = 0.0305;
-function marylandTaxableIncome(annualWages: number, status: FilingStatus, exemptions: number): number {
-  const stdDed = status === 'married' || status === 'hoh' ? 5150 : 2550;
-  return Math.max(0, annualWages - stdDed - exemptions * 3200);
+function marylandTaxableIncome(annualWages: number, exemptions: number): number {
+  return annualWages < 5000 ? 0 : Math.max(0, annualWages - MD_STD_DEDUCTION - exemptions * 3200);
 }
 function marylandStateIncomeTax(annualWages: number, status: FilingStatus, exemptions: number): number {
-  const s = status === 'married' || status === 'hoh' ? 'married' : 'single';
-  return taxFromSchedule(marylandTaxableIncome(annualWages, status, exemptions), MD_SCHEDULES[s]);
+  return taxFromSchedule(marylandTaxableIncome(annualWages, exemptions), MD_SCHEDULES[status === 'single' ? 'single' : 'married']);
 }
-function marylandLocalIncomeTax(annualWages: number, status: FilingStatus, exemptions: number): number {
-  return marylandTaxableIncome(annualWages, status, exemptions) * MD_AVG_LOCAL_RATE;
+function marylandLocalIncomeTax(annualWages: number, exemptions: number): number {
+  return marylandTaxableIncome(annualWages, exemptions) * MD_AVG_LOCAL_RATE;
 }
 
-// Minnesota: 5.35%, 6.80%, 7.85%, 9.85% brackets after standard deduction & $5,150/allowance + 0.44% MN Paid Leave
-const MN_SCHEDULES: Record<FilingStatus, ScheduleRow[]> = {
-  single: scheduleFromBrackets([32570, 106990, 198630], [0.0535, 0.068, 0.0785, 0.0985]),
-  married: scheduleFromBrackets([47620, 189180, 330410], [0.0535, 0.068, 0.0785, 0.0985]),
-  hoh: scheduleFromBrackets([40100, 161130, 264050], [0.0535, 0.068, 0.0785, 0.0985]),
+// Minnesota (2026 Withholding Tax Instructions and Tables, Computer Formula): $5,300 per W-4MN allowance, then the annual
+// chart. There is no separate standard deduction: the form gives a single filer with one job two allowances and a married
+// one-earner filer three, which together with the 0% band make up the state's standard deduction. Paid Leave 0.44%.
+const MN_SCHEDULES: Record<'single' | 'married', ScheduleRow[]> = {
+  single: [
+    { over: 0, base: 0, rate: 0 },
+    { over: 4700, base: 0, rate: 0.0535 },
+    { over: 38010, base: 1782.09, rate: 0.068 },
+    { over: 114130, base: 6958.25, rate: 0.0785 },
+    { over: 207850, base: 14315.27, rate: 0.0985 },
+  ],
+  married: [
+    { over: 0, base: 0, rate: 0 },
+    { over: 14700, base: 0, rate: 0.0535 },
+    { over: 63400, base: 2605.45, rate: 0.068 },
+    { over: 208180, base: 12450.49, rate: 0.0785 },
+    { over: 352630, base: 23789.82, rate: 0.0985 },
+  ],
 };
-export const MN_STD_DEDUCTION: Record<FilingStatus, number> = {
-  single: 14950,
-  married: 29900,
-  hoh: 22500,
-};
+export const MN_ALLOWANCE = 5300;
 export const MN_PAID_LEAVE_RATE = 0.0044;
 function minnesotaIncomeTax(annualWages: number, status: FilingStatus, allowances: number): number {
-  const taxable = Math.max(0, annualWages - MN_STD_DEDUCTION[status] - allowances * 5150);
-  return taxFromSchedule(taxable, MN_SCHEDULES[status]);
+  return taxFromSchedule(annualWages - allowances * MN_ALLOWANCE, MN_SCHEDULES[status === 'married' ? 'married' : 'single']);
 }
 
-// Missouri: Progressive brackets up to 4.70% top rate in 2026 after federal standard deduction
-const MO_SCHEDULE = scheduleFromBrackets(
-  [1313, 2626, 3939, 5252, 6565, 7878, 9191],
-  [0, 0.02, 0.025, 0.03, 0.035, 0.04, 0.045, 0.047]
-);
+// Missouri (2026 Withholding Formula; NFC-26-1773783048): the federal standard deduction (one income for a married
+// employee), then eight bands up to 4.70%, with the base amounts as printed
+const MO_SCHEDULE: ScheduleRow[] = [
+  { over: 0, base: 0, rate: 0 },
+  { over: 1348, base: 0, rate: 0.02 },
+  { over: 2696, base: 27, rate: 0.025 },
+  { over: 4044, base: 61, rate: 0.03 },
+  { over: 5392, base: 101, rate: 0.035 },
+  { over: 6740, base: 148, rate: 0.04 },
+  { over: 8088, base: 202, rate: 0.045 },
+  { over: 9436, base: 263, rate: 0.047 },
+];
 function missouriIncomeTax(annualWages: number, status: FilingStatus): number {
-  const taxable = Math.max(0, annualWages - FEDERAL_STANDARD_DEDUCTION[status]);
-  return taxFromSchedule(taxable, MO_SCHEDULE);
+  return taxFromSchedule(annualWages - FEDERAL_STANDARD_DEDUCTION[status], MO_SCHEDULE);
 }
 
-// Wisconsin: 3.50%, 4.40%, 5.30%, 7.65% brackets after standard deduction & $700 per WT-4 exemption
-const WI_SCHEDULES: Record<'single' | 'married', ScheduleRow[]> = {
-  single: scheduleFromBrackets([14320, 28640, 315310], [0.035, 0.044, 0.053, 0.0765]),
-  married: scheduleFromBrackets([19090, 38190, 420420], [0.035, 0.044, 0.053, 0.0765]),
-};
+// Wisconsin (Publication W-166, 1/26, alternate method; tables effective since January 1, 2022): a deduction of $6,702 that
+// shrinks by 12% of earnings over $17,780 ($9,461 and 20% over $25,727 married), $400 per WT-4 exemption, then 3.54% to 7.65%
+const WI_SCHEDULE: ScheduleRow[] = [
+  { over: 0, base: 0, rate: 0.0354 },
+  { over: 12760, base: 451.7, rate: 0.0465 },
+  { over: 25520, base: 1045.04, rate: 0.053 },
+  { over: 280950, base: 14582.83, rate: 0.0765 },
+];
 function wisconsinIncomeTax(annualWages: number, status: FilingStatus, exemptions: number): number {
-  const s = status === 'married' ? 'married' : 'single';
-  const stdDed = status === 'married' ? 24590 : status === 'hoh' ? 17090 : 13230;
-  const taxable = Math.max(0, annualWages - stdDed - exemptions * 700);
-  return taxFromSchedule(taxable, WI_SCHEDULES[s]);
+  const deduction =
+    status === 'married'
+      ? annualWages >= 73032 ? 0 : 9461 - 0.2 * Math.max(0, annualWages - 25727)
+      : annualWages >= 73630 ? 0 : 6702 - 0.12 * Math.max(0, annualWages - 17780);
+  return taxFromSchedule(annualWages - Math.max(0, deduction) - exemptions * 400, WI_SCHEDULE);
 }
 
-// Oregon: 4.75%, 6.75%, 8.75%, 9.90% after federal tax subtraction (up to $8,250) & std deduction + 0.60% Paid Leave OR + 0.10% Transit
-const OR_SCHEDULES: Record<'single' | 'married', ScheduleRow[]> = {
-  single: scheduleFromBrackets([4400, 11050, 125000], [0.0475, 0.0675, 0.0875, 0.099]),
-  married: scheduleFromBrackets([8800, 22100, 250000], [0.0475, 0.0675, 0.0875, 0.099]),
+// Oregon (Withholding Tax Formulas, 150-206-436, effective January 1, 2026): wages less federal tax withheld (up to $8,750,
+// phased out from $125,000 single and $250,000 married) and $2,910 ($5,820 married, or single with three or more allowances);
+// separate tables below and from $50,000; $263 per allowance, none above $100,000 ($200,000 married). Paid Leave Oregon 0.60%,
+// statewide transit tax 0.10%.
+const OR_TABLES: Record<'single' | 'married', { under50k: ScheduleRow[]; from50k: ScheduleRow[] }> = {
+  single: {
+    under50k: [
+      { over: 0, base: 263, rate: 0.0475 },
+      { over: 4550, base: 479, rate: 0.0675 },
+      { over: 11400, base: 941, rate: 0.0875 },
+    ],
+    from50k: [
+      { over: 11400, base: 678, rate: 0.0875 },
+      { over: 125000, base: 10618, rate: 0.099 },
+    ],
+  },
+  married: {
+    under50k: [
+      { over: 0, base: 263, rate: 0.0475 },
+      { over: 9100, base: 695, rate: 0.0675 },
+      { over: 22800, base: 1620, rate: 0.0875 },
+    ],
+    from50k: [
+      { over: 22800, base: 1357, rate: 0.0875 },
+      { over: 250000, base: 21237, rate: 0.099 },
+    ],
+  },
 };
+export const OR_FEDERAL_SUBTRACTION_MAX = 8750;
+export const OR_ALLOWANCE_CREDIT = 263;
 export const OR_PAID_LEAVE_RATE = 0.006;
 export const OR_TRANSIT_TAX_RATE = 0.001;
-function oregonIncomeTax(annualWages: number, status: FilingStatus, allowances: number): number {
-  const s = status === 'married' || status === 'hoh' ? 'married' : 'single';
-  const fedSub = Math.min(8250, federalIncomeTax(annualWages, status));
-  const stdDed = status === 'married' ? 5670 : status === 'hoh' ? 4560 : 2835;
-  const taxable = Math.max(0, annualWages - fedSub - stdDed);
-  const tax = taxFromSchedule(taxable, OR_SCHEDULES[s]);
-  return Math.max(0, tax - allowances * 249);
+function oregonFederalSubtraction(annualWages: number, status: FilingStatus): number {
+  // five equal steps down to zero: $5,000 wide from $125,000 (single), $10,000 wide from $250,000 (married)
+  const [from, width] = status === 'married' ? [250000, 10000] : [125000, 5000];
+  const steps = annualWages < from ? 0 : Math.min(5, Math.floor((annualWages - from) / width) + 1);
+  return OR_FEDERAL_SUBTRACTION_MAX * (1 - steps / 5);
+}
+function oregonIncomeTax(annualWages: number, status: FilingStatus, allowances: number, federalWithheld = federalIncomeTax(annualWages, status)): number {
+  const married = status === 'married';
+  const wide = married || allowances >= 3;
+  const base = annualWages - Math.min(oregonFederalSubtraction(annualWages, status), federalWithheld) - (wide ? 5820 : 2910);
+  const tables = OR_TABLES[wide ? 'married' : 'single'];
+  const credits = annualWages > (married ? 200000 : 100000) ? 0 : allowances;
+  return Math.max(0, taxFromSchedule(base, annualWages < 50000 ? tables.under50k : tables.from50k) - credits * OR_ALLOWANCE_CREDIT);
 }
 
-// South Carolina: 0% up to $3,560, 3.0% $3,560–$17,830, 6.0% over $17,830 after standard deduction & $4,700 per SC W-4 allowance
-const SC_SCHEDULE = scheduleFromBrackets([3560, 17830], [0, 0.03, 0.06]);
-function southCarolinaIncomeTax(annualWages: number, status: FilingStatus, allowances: number): number {
-  const taxable = Math.max(0, annualWages - FEDERAL_STANDARD_DEDUCTION[status] - allowances * 4700);
-  return taxFromSchedule(taxable, SC_SCHEDULE);
+// South Carolina (WH-1603F, 2026 withholding formula, rev. 11/4/25): with one or more SC W-4 allowances, 10% of wages up to
+// $7,500 and $5,000 per allowance, then 0% / 3% / 6%. Act H. 4216 cut the 2026 tax to 1.99% and 5.21% in March 2026, but the
+// Department of Revenue kept the 2026 withholding tables; the lower rates reach paychecks with the 2027 formula. The SC W-4
+// worksheet gives a single filer with one job two allowances and a married one-earner filer three.
+const SC_SCHEDULE: ScheduleRow[] = [
+  { over: 0, base: 0, rate: 0 },
+  { over: 3640, base: 0, rate: 0.03 },
+  { over: 18230, base: 437.7, rate: 0.06 },
+];
+export const SC_ALLOWANCE = 5000;
+function southCarolinaIncomeTax(annualWages: number, allowances: number): number {
+  const standard = allowances > 0 ? Math.min(7500, annualWages * 0.1) : 0;
+  return taxFromSchedule(annualWages - standard - allowances * SC_ALLOWANCE, SC_SCHEDULE);
 }
 
 // ---------------------------------------------------------------------------
@@ -513,27 +550,28 @@ export const STATE_RULES_2026: Record<StateCode, StateRule> = {
   IN: (c) => [{ key: 'state', label: 'Indiana state income tax (2.95%)', annual: indianaIncomeTax(c.taxableWages, c.allowances) }],
   AZ: (c) => [{ key: 'state', label: 'Arizona income tax (2.50%)', annual: arizonaIncomeTax(c.taxableWages, c.filingStatus, c.allowances) }],
   CO: (c) => [
-    { key: 'state', label: 'Colorado income tax (4.40%)', annual: coloradoIncomeTax(c.taxableWages, c.filingStatus, c.allowances) },
+    { key: 'state', label: 'Colorado income tax (4.40%)', annual: coloradoIncomeTax(c.taxableWages, c.filingStatus) },
     { key: 'pfl', label: 'CO FAMLI Paid Leave (0.44%)', annual: Math.min(c.ficaWages, SOCIAL_SECURITY_WAGE_BASE) * CO_FAMLI_RATE },
   ],
   UT: (c) => [{ key: 'state', label: 'Utah income tax (4.45%)', annual: utahIncomeTax(c.taxableWages, c.filingStatus) }],
   KY: (c) => [{ key: 'state', label: 'Kentucky income tax (3.50%)', annual: kentuckyIncomeTax(c.taxableWages) }],
-  LA: (c) => [{ key: 'state', label: 'Louisiana income tax (3.00%)', annual: louisianaIncomeTax(c.taxableWages, c.filingStatus) }],
+  LA: (c) => [{ key: 'state', label: 'Louisiana income tax (3.09% withholding)', annual: louisianaIncomeTax(c.taxableWages, c.filingStatus) }],
   IA: (c) => [{ key: 'state', label: 'Iowa income tax (3.80%)', annual: iowaIncomeTax(c.taxableWages, c.filingStatus, c.allowances) }],
-  ID: (c) => [{ key: 'state', label: 'Idaho income tax (5.30%)', annual: idahoIncomeTax(c.taxableWages, c.filingStatus, c.allowances) }],
-  OH: (c) => [{ key: 'state', label: 'Ohio state income tax (2.75% over $26,050)', annual: ohioIncomeTax(c.taxableWages, c.allowances) }],
-  VA: (c) => [{ key: 'state', label: 'Virginia income tax', annual: virginiaIncomeTax(c.taxableWages, c.filingStatus, c.allowances) }],
+  ID: (c) => [{ key: 'state', label: 'Idaho income tax (5.30%)', annual: idahoIncomeTax(c.taxableWages, c.filingStatus) }],
+  OH: (c) => [{ key: 'state', label: 'Ohio state income tax', annual: ohioIncomeTax(c.taxableWages, c.allowances) }],
+  VA: (c) => [{ key: 'state', label: 'Virginia income tax', annual: virginiaIncomeTax(c.taxableWages, c.allowances) }],
   NJ: (c) => [
     { key: 'state', label: 'New Jersey income tax', annual: newJerseyIncomeTax(c.taxableWages, c.filingStatus, c.allowances) },
-    { key: 'sdi', label: 'NJ SUI/SDI/FLI Payroll Tax (0.515%)', annual: Math.min(c.ficaWages, NJ_WAGE_CAP) * NJ_SUI_FLI_RATE },
+    { key: 'sdi', label: 'NJ Unemployment, Workforce & Disability (0.425% + 0.19%)', annual: Math.min(c.ficaWages, NJ_UI_WAGE_BASE) * NJ_UI_WF_RATE + Math.min(c.ficaWages, NJ_TDI_FLI_WAGE_BASE) * NJ_TDI_RATE },
+    { key: 'pfl', label: 'NJ Family Leave Insurance (0.23%)', annual: Math.min(c.ficaWages, NJ_TDI_FLI_WAGE_BASE) * NJ_FLI_RATE },
   ],
   MA: (c) => [
-    { key: 'state', label: 'Massachusetts income tax (5.00%)', annual: massachusettsIncomeTax(c.taxableWages, c.filingStatus, c.allowances) },
+    { key: 'state', label: 'Massachusetts income tax (5.00%)', annual: massachusettsIncomeTax(c.taxableWages, c.ficaWages, c.filingStatus, c.allowances) },
     { key: 'pfl', label: 'MA Paid Family & Medical Leave (0.46%)', annual: Math.min(c.ficaWages, SOCIAL_SECURITY_WAGE_BASE) * MA_PFML_EMPLOYEE_RATE },
   ],
   MD: (c) => [
     { key: 'state', label: 'Maryland state income tax', annual: marylandStateIncomeTax(c.taxableWages, c.filingStatus, c.allowances) },
-    { key: 'local', label: 'MD Avg County Local Tax (3.05%)', annual: marylandLocalIncomeTax(c.taxableWages, c.filingStatus, c.allowances) },
+    { key: 'local', label: 'MD Avg County Local Tax (3.05%)', annual: marylandLocalIncomeTax(c.taxableWages, c.allowances) },
   ],
   MN: (c) => [
     { key: 'state', label: 'Minnesota income tax', annual: minnesotaIncomeTax(c.taxableWages, c.filingStatus, c.allowances) },
@@ -546,7 +584,7 @@ export const STATE_RULES_2026: Record<StateCode, StateRule> = {
     { key: 'pfl', label: 'Paid Leave Oregon (0.60%)', annual: Math.min(c.ficaWages, SOCIAL_SECURITY_WAGE_BASE) * OR_PAID_LEAVE_RATE },
     { key: 'local', label: 'OR Statewide Transit Tax (0.10%)', annual: c.ficaWages * OR_TRANSIT_TAX_RATE },
   ],
-  SC: (c) => [{ key: 'state', label: 'South Carolina income tax', annual: southCarolinaIncomeTax(c.taxableWages, c.filingStatus, c.allowances) }],
+  SC: (c) => [{ key: 'state', label: 'South Carolina income tax', annual: southCarolinaIncomeTax(c.taxableWages, c.allowances) }],
 };
 
 /** Withholding rules for the jurisdictions without a paycheck page, bound to the 2026 federal figures */
@@ -567,7 +605,7 @@ export const YEAR_2026: TaxYearDefinition = {
     { label: 'SSA 2026 wage base', url: 'https://www.ssa.gov/cola/' },
   ],
   federalPending: [],
-  asOf: '2026-11-06',
+  asOf: '2026-12-08',
 };
 
 export const __test = {

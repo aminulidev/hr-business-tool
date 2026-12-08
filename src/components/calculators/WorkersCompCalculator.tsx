@@ -1,238 +1,155 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import { motion } from '@/components/motion';
-import { ShieldCheck, Info } from 'lucide-react';
-import TryExample from './TryExample';
-import { BarChart as RechartsBarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip as RechartsTooltip } from 'recharts';
+/** Workers' comp premium estimate. The math and the state index are in src/lib/payroll/workers-comp.ts. */
 
+import { useMemo, useState } from 'react';
+import { Plus, X } from 'lucide-react';
+import CalcHistoryPanel from './CalcHistoryPanel';
+import { Actions, Field, Headline, Kpi, Note, Result, Th, num, pct, usd } from './suite-ui';
+import { SelectField, pos } from './premium-ui';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import ComparePanel, { CompareRow } from './ComparePanel';
 import { useCalcHistory } from '@/hooks/useCalcHistory';
-import CalcHistoryPanel from './CalcHistoryPanel';
-import { formatCurrency, formatPercent } from '@/lib/utils';
+import { WC_INDEX_YEAR, WC_MEDIAN_INDEX, WC_STATE_FUND_ONLY, WC_STATE_INDEX, computeWorkersComp } from '@/lib/payroll/workers-comp';
 
-// Common class codes with typical rates (per $100 payroll) for reference
-const CLASS_CODES = [
-  { code: '8810', label: 'Clerical / Office', rate: '0.30' },
-  { code: '8742', label: 'Sales / Outside Reps', rate: '0.55' },
-  { code: '8380', label: 'Auto Service / Mechanics', rate: '2.50' },
-  { code: '5645', label: 'Carpentry / Light Construction', rate: '8.50' },
-  { code: '5403', label: 'Carpentry / Residential', rate: '14.50' },
-  { code: '8017', label: 'Retail Store', rate: '1.20' },
-  { code: '7380', label: 'Drivers / Trucking', rate: '5.80' },
-  { code: '5022', label: 'Masonry / Stone Work', rate: '7.20' },
-  { code: '8832', label: 'Physicians / Medical', rate: '0.75' },
-  { code: '8868', label: 'Teachers / Schools', rate: '0.45' },
-];
+interface ClassRow { name: string; payroll: string; rate: string }
+interface Inputs { classes: ClassRow[]; mod: string; adjustment: string; fees: string; overtimePay: string; employees: string; state: string }
+/** What the older calculator saved */
+interface OldInputs { annualPayroll?: string; ratePerHundred?: string; emr?: string }
 
-interface WcSnap { annualPayroll: number; rate: number; emr: number; basePremium: number; modifiedPremium: number; perEmployee: number; employees: number; label: string; }
+const MAX_CLASSES = 6;
+const DEFAULTS: Inputs = {
+  classes: [{ name: 'All staff', payroll: '500000', rate: WC_MEDIAN_INDEX.toFixed(2) }],
+  mod: '1.00', adjustment: '0', fees: '0', overtimePay: '0', employees: '10', state: '',
+};
+const EXAMPLE: Inputs = {
+  classes: [{ name: 'Office', payroll: '180000', rate: '0.20' }, { name: 'Field crew', payroll: '620000', rate: '6.50' }],
+  mod: '1.15', adjustment: '-5', fees: '250', overtimePay: '45000', employees: '14', state: '',
+};
+const NO_STATE = 'none';
+const STATE_OPTIONS = [{ value: NO_STATE, label: 'Choose a state' }, ...WC_STATE_INDEX.map((s) => ({ value: s.state, label: s.state })).sort((a, b) => a.label.localeCompare(b.label))];
 
 export default function WorkersCompCalculator() {
-  const [annualPayroll, setAnnualPayroll] = useState('500000');
-  const [ratePerHundred, setRatePerHundred] = useState('2.5');
-  const [emr, setEmr] = useState('1.0');
-  const [employees, setEmployees] = useState('10');
-  const [selectedCode, setSelectedCode] = useState('');
-  const [calculated, setCalculated] = useState(true);
-  const [compareA, setCompareA] = useState<WcSnap | null>(null);
-  const [compareB, setCompareB] = useState<WcSnap | null>(null);
-  const { history, saveEntry, clearHistory, deleteEntry } = useCalcHistory<{ annualPayroll: string; ratePerHundred: string; emr: string; employees: string }>('workers-comp-calculator');
+  const [v, setV] = useState<Inputs>(DEFAULTS);
+  const set = (key: Exclude<keyof Inputs, 'classes'>) => (value: string) => setV((prev) => ({ ...prev, [key]: value }));
+  const setRow = (i: number, key: keyof ClassRow) => (value: string) => setV((prev) => ({ ...prev, classes: prev.classes.map((c, n) => (n === i ? { ...c, [key]: value } : c)) }));
+  const { history, saveEntry, clearHistory, deleteEntry } = useCalcHistory<Partial<Inputs> & OldInputs>('workers-comp-calculator');
 
-  const payrollNum = parseFloat(annualPayroll.replace(/,/g, '')) || 0;
-  const rateNum = parseFloat(ratePerHundred) || 0;
-  const emrNum = parseFloat(emr) || 1.0;
-  const empNum = parseFloat(employees) || 0;
+  const r = useMemo(
+    () => computeWorkersComp({
+      classes: v.classes.map((c) => ({ payroll: pos(c.payroll), rate: pos(c.rate) })),
+      mod: pos(v.mod) || 1,
+      adjustmentPct: num(v.adjustment),
+      fees: pos(v.fees),
+      overtimePay: pos(v.overtimePay),
+      employees: pos(v.employees),
+    }),
+    [v],
+  );
+  const ready = r.manualPremium > 0;
+  const rank = WC_STATE_INDEX.findIndex((s) => s.state === v.state);
+  const state = rank >= 0 ? WC_STATE_INDEX[rank] : null;
 
-  const basePremium = (payrollNum / 100) * rateNum;
-  const modifiedPremium = basePremium * emrNum;
-  const perEmployee = empNum > 0 ? modifiedPremium / empNum : 0;
-  const effectiveRate = payrollNum > 0 ? (modifiedPremium / payrollNum) * 100 : 0;
-
-  const handleCodeSelect = (code: string) => {
-    setSelectedCode(code);
-    const found = CLASS_CODES.find(c => c.code === code);
-    if (found) { setRatePerHundred(found.rate); setCalculated(false); }
-  };
-
-    const handleTryExample = () => {
-    setAnnualPayroll('500000');
-    setRatePerHundred('2.5');
-    setEmr('1.0');
-    setEmployees('10');
-    setCalculated(true);
-  };
-
-  const handleCalculate = () => {
-    if (payrollNum > 0 && rateNum > 0) {
-      setCalculated(true);
-      saveEntry({ annualPayroll, ratePerHundred, emr, employees }, `Payroll: ${formatCurrency(payrollNum)} · Rate: $${rateNum}/$100 · Premium: ${formatCurrency(modifiedPremium)}`);
-    }
-  };
-  const handleReset = () => { setAnnualPayroll(''); setRatePerHundred(''); setEmr('1.0'); setEmployees(''); setSelectedCode(''); setCalculated(false); };
-  const handleRestore = (i: { annualPayroll: string; ratePerHundred: string; emr: string; employees: string }) => {
-    setAnnualPayroll(i.annualPayroll); setRatePerHundred(i.ratePerHundred); setEmr(i.emr); setEmployees(i.employees); setCalculated(true);
-  };
-  const snap = (): WcSnap => ({ annualPayroll: payrollNum, rate: rateNum, emr: emrNum, basePremium, modifiedPremium, perEmployee, employees: empNum, label: `$${rateNum}/$100 · EMR ${emrNum}` });
+  const restore = ({ annualPayroll, ratePerHundred, emr, ...i }: Partial<Inputs> & OldInputs) =>
+    setV({
+      ...DEFAULTS,
+      ...i,
+      classes: Array.isArray(i.classes) && i.classes.length > 0 ? i.classes : [{ name: 'All staff', payroll: annualPayroll ?? '', rate: ratePerHundred ?? '' }],
+      mod: i.mod ?? emr ?? DEFAULTS.mod,
+      employees: i.employees ?? '',
+    });
 
   return (
     <div className="w-full">
       <div className="p-4 sm:p-6 space-y-6">
-        {/* Class Code Quick Reference */}
-        <div className="rounded-xl border border-border/50 bg-muted/20 p-4 space-y-3">
-          <div className="flex items-center gap-2">
-            <Info className="h-4 w-4 text-muted-foreground" />
-            <p className="text-sm font-medium">Quick Reference: Common Class Codes</p>
-          </div>
-          <Select value={selectedCode} onValueChange={handleCodeSelect}>
-            <SelectTrigger><SelectValue placeholder="Select a job classification to auto-fill rate…" /></SelectTrigger>
-            <SelectContent>
-              {CLASS_CODES.map(c => (
-                <SelectItem key={c.code} value={c.code}>
-                  {c.code} — {c.label} (${c.rate}/$100)
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <p className="text-xs text-muted-foreground">Rates are illustrative averages. Actual rates vary by state and insurer.</p>
+        <div className="space-y-3">
+          <p className="text-sm font-medium">Payroll by job class</p>
+          {v.classes.map((c, i) => (
+            <div key={i} className="grid grid-cols-2 sm:grid-cols-[1.2fr_1fr_1fr_auto] gap-3 items-end">
+              <div className="space-y-1.5 col-span-2 sm:col-span-1">
+                <Label htmlFor={`wc-name-${i}`} className="text-xs text-muted-foreground">Job class or code</Label>
+                <Input id={`wc-name-${i}`} value={c.name} onChange={(e) => setRow(i, 'name')(e.target.value)} className="text-sm" />
+              </div>
+              <Field id={`wc-payroll-${i}`} label="Annual payroll" prefix="$" value={c.payroll} onChange={setRow(i, 'payroll')} />
+              <Field id={`wc-rate-${i}`} label="Rate per $100" prefix="$" value={c.rate} onChange={setRow(i, 'rate')} step="0.01" />
+              {v.classes.length > 1 && (
+                <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${c.name || `class ${i + 1}`}`} onClick={() => setV((prev) => ({ ...prev, classes: prev.classes.filter((_, n) => n !== i) }))}><X className="h-4 w-4" /></Button>
+              )}
+            </div>
+          ))}
+          <p className="text-xs text-muted-foreground">
+            Take the rates from your quote or the information page of your policy. The starting rate of ${WC_MEDIAN_INDEX.toFixed(2)} is only the middle state in a {WC_INDEX_YEAR} comparison of 50 job classes.
+          </p>
+          {v.classes.length < MAX_CLASSES && (
+            <Button type="button" variant="outline" size="sm" onClick={() => setV((prev) => ({ ...prev, classes: [...prev.classes, { name: '', payroll: '', rate: '' }] }))}><Plus className="h-4 w-4 mr-1" /> Add a job class</Button>
+          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="annual-payroll">Annual Payroll</Label>
-            <div className="relative">
-              <span className="absolute left-3 top-[18px] -translate-y-1/2 text-muted-foreground text-sm">$</span>
-              <Input id="annual-payroll" type="number" step="10000" min="0" placeholder="500,000"
-                value={annualPayroll} onChange={(e) => { setAnnualPayroll(e.target.value); setCalculated(true); }} className="pl-7" />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="rate-per-hundred">Rate per $100 of Payroll</Label>
-            <div className="relative">
-              <span className="absolute left-3 top-[18px] -translate-y-1/2 text-muted-foreground text-sm">$</span>
-              <Input id="rate-per-hundred" type="number" step="0.01" min="0" placeholder="1.20"
-                value={ratePerHundred} onChange={(e) => { setRatePerHundred(e.target.value); setCalculated(true); }} className="pl-7" />
-            </div>
-            <p className="text-xs text-muted-foreground">From your policy declarations or class code table</p>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="emr">Experience Modification Rate (EMR)</Label>
-            <Input id="emr" type="number" step="0.01" min="0.5" max="3" placeholder="1.00"
-              value={emr} onChange={(e) => { setEmr(e.target.value); setCalculated(true); }} />
-            <p className="text-xs text-muted-foreground">1.0 = average · &lt;1.0 = discount · &gt;1.0 = surcharge</p>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="num-employees">Number of Employees <span className="text-muted-foreground font-normal">optional</span></Label>
-            <Input id="num-employees" type="number" step="1" min="1" placeholder="25"
-              value={employees} onChange={(e) => { setEmployees(e.target.value); setCalculated(true); }} />
-          </div>
+          <Field id="wc-mod" label="Experience mod" value={v.mod} onChange={set('mod')} step="0.01" help="1.00 if you have none; small and new businesses often do not" />
+          <Field id="wc-employees" label="Employees" value={v.employees} onChange={set('employees')} step="1" help="For the cost per person" />
+          <Field id="wc-overtime" label="Overtime pay in that payroll" prefix="$" value={v.overtimePay} onChange={set('overtimePay')} help="Paid at time and a half; the extra half is left out" />
+          <Field id="wc-adjust" label="Insurer credit (−) or debit (+)" suffix="%" value={v.adjustment} onChange={set('adjustment')} min="-100" />
+          <Field id="wc-fees" label="Fees and assessments" prefix="$" value={v.fees} onChange={set('fees')} />
+          <SelectField id="wc-state" label="Compare with a state" value={v.state || NO_STATE} onChange={(s) => set('state')(s === NO_STATE ? '' : s)} options={STATE_OPTIONS} />
         </div>
-
-        {emrNum !== 1.0 && (
-          <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
-            className={`rounded-lg p-3 text-sm border ${emrNum < 1 ? 'bg-emerald-500/5 border-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-red-500/5 border-red-500/20 text-red-700 dark:text-red-300'}`}>
-            {emrNum < 1
-              ? `✅ EMR ${emrNum} — Your safety record earns a ${formatPercent((1 - emrNum) * 100)} premium discount.`
-              : `⚠️ EMR ${emrNum} — Your claims history adds a ${formatPercent((emrNum - 1) * 100)} surcharge to your base premium.`}
-          </motion.div>
+        {state && (
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-border/50 bg-muted/30 p-4 text-sm">
+            <p className="flex-1">
+              {state.state} ranks {rank + 1} of 51 with an index rate of ${state.index.toFixed(2)} per $100, {Math.round((state.index / WC_MEDIAN_INDEX) * 100)}% of the middle state.
+              {WC_STATE_FUND_ONLY.includes(state.state) && ' Coverage there comes from the state fund, not from private insurers.'}
+              {state.state === 'Texas' && ' Most private employers in Texas may go without coverage.'}
+            </p>
+            <Button type="button" variant="outline" size="sm" onClick={() => setRow(0, 'rate')(state.index.toFixed(2))}>Use ${state.index.toFixed(2)}</Button>
+          </div>
         )}
 
-        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 mt-6">
-          <TryExample onClick={handleTryExample} />
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            <Button onClick={handleCalculate} disabled={payrollNum <= 0 || rateNum <= 0}
-              className="bg-gradient-to-r from-teal-500 to-teal-700 hover:from-teal-600 hover:to-teal-800 text-white shadow-lg shadow-teal-500/25 flex-1 sm:flex-none">
-              Calculate Premium
-            </Button>
-            <Button variant="outline" onClick={handleReset} className="shrink-0">Reset</Button>
-          </div>
-        </div>
+        <Actions
+          onExample={() => setV(EXAMPLE)}
+          onSave={() => saveEntry(v, `${usd(r.total)} a year on ${usd(r.payroll)} of payroll · mod ${(pos(v.mod) || 1).toFixed(2)}`)}
+          disabled={!ready}
+        />
 
-        {calculated && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}
-            className="result-display" aria-live="polite">
-            <div className="rounded-2xl border border-teal-500/20 bg-teal-500/5 p-6 space-y-6">
-              <div className="text-center space-y-2">
-                <p className="text-sm text-muted-foreground font-medium">Estimated Annual Premium</p>
-                <p className="text-4xl font-bold text-teal-600">{formatCurrency(modifiedPremium)}</p>
-                <div className="flex justify-center gap-2 flex-wrap">
-                  <Badge variant="outline" className="bg-teal-500/10 border-teal-500/30 text-teal-600">
-                    Effective rate: {formatPercent(effectiveRate)} of payroll
-                  </Badge>
-                  {emrNum !== 1 && (
-                    <Badge variant="outline" className={emrNum < 1 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600' : 'bg-red-500/10 border-red-500/30 text-red-600'}>
-                      Base: {formatCurrency(basePremium)} (EMR {emrNum}×)
-                    </Badge>
-                  )}
-                </div>
-                <div className="flex justify-center gap-2 pt-2">
-                  <Button variant="outline" size="sm" onClick={() => setCompareA(snap())} className="h-7 text-[10px] px-2 border-primary/30 bg-primary/5 text-primary">{compareA ? '↺ Set A' : '+ Save A'}</Button>
-                  <Button variant="outline" size="sm" onClick={() => setCompareB(snap())} className="h-7 text-[10px] px-2 border-amber-500/30 bg-amber-500/5 text-amber-600">{compareB ? '↺ Set B' : '+ Save B'}</Button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                {[
-                  { label: 'Annual Payroll', value: formatCurrency(payrollNum) },
-                  { label: 'Base Premium', value: formatCurrency(basePremium) },
-                  { label: 'After EMR Adj.', value: formatCurrency(modifiedPremium) },
-                  ...(empNum > 0 ? [{ label: 'Cost per Employee', value: formatCurrency(perEmployee) }] : [{ label: 'Rate / $100', value: `$${rateNum}` }]),
-                ].map((m) => (
-                  <div key={m.label} className="rounded-xl bg-background border border-border/50 p-4 text-center">
-                    <p className="text-xs text-muted-foreground mb-1">{m.label}</p>
-                    <p className="text-lg font-bold">{m.value}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="h-48 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <RechartsBarChart
-                    data={[
-                      { name: 'Base Premium', amount: basePremium },
-                      { name: 'After EMR', amount: modifiedPremium },
-                    ]}
-                    margin={{ top: 8, right: 8, left: 8, bottom: 8 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                    <YAxis tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} tick={{ fontSize: 11 }} />
-                    <RechartsTooltip formatter={(v: number) => [formatCurrency(v), 'Premium']} contentStyle={{ borderRadius: '8px', border: 'none' }} />
-                    <Bar dataKey="amount" fill="#14b8a6" radius={[4, 4, 0, 0]} />
-                  </RechartsBarChart>
-                </ResponsiveContainer>
-              </div>
-
-              <div className="rounded-lg bg-muted/30 border border-border/30 p-3 text-xs text-muted-foreground">
-                <Info className="inline h-3.5 w-3.5 mr-1" />
-                This is an estimate only. Actual premiums are set by your state's rating bureau and insurer. Rates shown use illustrative averages — always verify with your insurance carrier for precise quotes.
-              </div>
+        {ready && (
+          <Result>
+            <Headline label="Estimated annual premium" value={usd(r.total)}>
+              {usd(r.perMonth)} a month, {pct(r.pctOfPayroll, 2)} of payroll
+            </Headline>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <Kpi label="Before the mod" value={usd(r.manualPremium)} sub="manual premium" />
+              <Kpi label="Effect of the mod" value={`${r.modEffect > 0 ? '+' : ''}${usd(r.modEffect)}`} color={r.modEffect > 0 ? 'text-red-600' : 'text-emerald-600'} />
+              <Kpi label="Per employee" value={usd(r.perEmployee)} sub="a year" />
+              <Kpi label="Per hour worked" value={usd(r.perHour, 2)} sub="2,080 hours each" />
             </div>
-          </motion.div>
+            <div className="overflow-x-auto rounded-xl border border-border/50 bg-background">
+              <table className="w-full text-sm">
+                <thead className="bg-muted/50 text-xs text-muted-foreground"><tr><Th>Job class</Th><Th right>Payroll</Th><Th right>Rate per $100</Th><Th right>Premium</Th></tr></thead>
+                <tbody>
+                  {r.lines.map((l, i) => l.payroll > 0 && (
+                    <tr key={i} className="border-t border-border/40">
+                      <td className="px-3 py-2">{v.classes[i]?.name || `Class ${i + 1}`}</td>
+                      <td className="px-3 py-2 text-right">{usd(l.payroll)}</td>
+                      <td className="px-3 py-2 text-right">{usd(l.rate, 2)}</td>
+                      <td className="px-3 py-2 text-right">{usd(l.premium)}</td>
+                    </tr>
+                  ))}
+                  {r.modEffect !== 0 && <tr className="border-t border-border/40"><td className="px-3 py-2" colSpan={3}>Experience mod of {pos(v.mod).toFixed(2)}</td><td className="px-3 py-2 text-right">{usd(r.modEffect)}</td></tr>}
+                  {r.adjustment !== 0 && <tr className="border-t border-border/40"><td className="px-3 py-2" colSpan={3}>Insurer {r.adjustment < 0 ? 'credit' : 'debit'} of {Math.abs(num(v.adjustment))}%</td><td className="px-3 py-2 text-right">{usd(r.adjustment)}</td></tr>}
+                  {pos(v.fees) > 0 && <tr className="border-t border-border/40"><td className="px-3 py-2" colSpan={3}>Fees and assessments</td><td className="px-3 py-2 text-right">{usd(pos(v.fees))}</td></tr>}
+                  <tr className="border-t border-border font-semibold"><td className="px-3 py-2" colSpan={3}>Estimated annual premium</td><td className="px-3 py-2 text-right">{usd(r.total)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <Note>
+              {r.excluded > 0 && `${usd(r.excluded)} of overtime premium was left out of the payroll, shared across the classes. `}
+              An estimate, not a quote. Insurers may also apply a minimum premium or a size discount, and they adjust the premium after the year-end payroll audit.
+            </Note>
+          </Result>
         )}
+
+        <CalcHistoryPanel history={history} onRestore={restore} onClear={clearHistory} onDelete={deleteEntry} />
       </div>
-
-      {compareA && compareB && (() => {
-        const rows: CompareRow[] = [
-          { label: 'Annual Payroll', valueA: formatCurrency(compareA.annualPayroll), valueB: formatCurrency(compareB.annualPayroll), numA: compareA.annualPayroll, numB: compareB.annualPayroll },
-          { label: 'Rate per $100', valueA: `$${compareA.rate}`, valueB: `$${compareB.rate}`, numA: compareA.rate, numB: compareB.rate, higherIsBetter: false },
-          { label: 'EMR', valueA: `${compareA.emr}×`, valueB: `${compareB.emr}×`, numA: compareA.emr, numB: compareB.emr, higherIsBetter: false },
-          { label: 'Base Premium', valueA: formatCurrency(compareA.basePremium), valueB: formatCurrency(compareB.basePremium), numA: compareA.basePremium, numB: compareB.basePremium, higherIsBetter: false },
-          { label: 'Modified Premium', valueA: formatCurrency(compareA.modifiedPremium), valueB: formatCurrency(compareB.modifiedPremium), numA: compareA.modifiedPremium, numB: compareB.modifiedPremium, higherIsBetter: false },
-        ];
-        return (
-          <div className="px-4 pb-6 sm:px-6">
-            <ComparePanel rows={rows} labelA={compareA.label} labelB={compareB.label}
-              onClear={() => { setCompareA(null); setCompareB(null); }}
-              onSwap={() => { const t = compareA; setCompareA(compareB); setCompareB(t); }} />
-          </div>
-        );
-      })()}
-      <CalcHistoryPanel history={history} onRestore={handleRestore} onClear={clearHistory}
-          onDelete={deleteEntry} />
     </div>
   );
 }

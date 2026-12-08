@@ -650,6 +650,11 @@ function StatePaycheckForm({ state, defaults }: { state: StateCode; defaults: St
       {result && (
         <div className="mt-4 px-4 sm:px-6">
           <PaycheckScenarioCompare mode="hourly" base={scenarioBase} baseScenario={currentScenario} scenario={scenario} onChange={setScenario} />
+          <p className="mt-3 text-sm text-muted-foreground">
+            <Link href="/compare/take-home-pay-by-state" className="font-medium text-emerald-700 underline underline-offset-2 dark:text-emerald-300">
+              See how {page.name} ranks among all 50 states for take-home pay
+            </Link>
+          </p>
         </div>
       )}
     </div>

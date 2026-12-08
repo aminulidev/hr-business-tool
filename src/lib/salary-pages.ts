@@ -46,7 +46,7 @@ const usd = (n: number, decimals = 0) =>
  * shared payroll engine, whose golden tests (payroll/withholding/2026.test.ts) and
  * generated-content tests (state-pages.test.ts) ran green on this date.
  */
-export const SALARY_PAGES_REVIEWED = '2026-11-06';
+export const SALARY_PAGES_REVIEWED = '2026-12-08';
 
 export const SALARY_TIERS: SalaryTierConfig[] = [
   ...HOURLY_TIERS.map((hr): SalaryTierConfig => ({

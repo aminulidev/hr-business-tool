@@ -16,12 +16,12 @@
 //   child amount. $2,300 is the 2027 child tax credit (Rev. Proc. 2026-35,
 //   section 3.05), the figure the form has always carried. Other dependents: $500.
 //
-// State figures: no state had published 2027 withholding tables when this file
-// was written (Nov 17, 2026), so every state runs on its 2026 rule. When a state
+// State figures: South Carolina's 2027 formula is in (WH-1603F, rev. 10/28/26).
+// Every other state runs on its 2026 rule until its 2027 tables are out. When a state
 // publishes, write its 2027 rule here, put it in `stateRules` and add the code to
 // `statesPublished`. `docs/tax-year-rollover.md` has the full checklist.
 
-import { scheduleFromBrackets, type FederalTables, type TaxYearDefinition } from './engine';
+import { scheduleFromBrackets, taxFromSchedule, type FederalTables, type TaxYearDefinition } from './engine';
 import { MORE_STATE_RULES_2026, STATE_RULES_2026 } from './2026';
 
 const FEDERAL_RATES = [0.1, 0.12, 0.22, 0.24, 0.32, 0.35, 0.37];
@@ -42,12 +42,24 @@ export const FEDERAL_2027: FederalTables = {
   w4OtherDependentCredit: 500,
 };
 
+// South Carolina (WH-1603F, 2027 withholding formula, rev. 10/28/26): the first tables with the rates of Act H. 4216 of 2026.
+// With one or more SC W-4 allowances, 10% of wages up to $3,750 (the South Carolina Income Adjusted Deduction) and $2,250 per
+// allowance; then 1.99% up to $19,000 and 5.21% above.
+const SC_SCHEDULE_2027 = scheduleFromBrackets([19000], [0.0199, 0.0521]);
+export function southCarolinaIncomeTax2027(annualWages: number, allowances: number): number {
+  const deduction = allowances > 0 ? Math.min(3750, annualWages * 0.1) : 0;
+  return taxFromSchedule(annualWages - deduction - allowances * 2250, SC_SCHEDULE_2027);
+}
+
 export const YEAR_2027: TaxYearDefinition = {
   year: 2027,
   federal: FEDERAL_2027,
   // Carried over from 2026. Replace a state's entry with its 2027 rule when the state publishes one.
-  stateRules: { ...STATE_RULES_2026 },
-  statesPublished: [],
+  stateRules: {
+    ...STATE_RULES_2026,
+    SC: (c) => [{ key: 'state', label: 'South Carolina income tax', annual: southCarolinaIncomeTax2027(c.taxableWages, c.allowances) }],
+  },
+  statesPublished: ['SC'],
   moreStateRules: { ...MORE_STATE_RULES_2026 },
   moreStatesPublished: [],
   stateRulesFrom: 2026,

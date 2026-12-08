@@ -81,7 +81,7 @@ export const CATEGORY_HUBS: CategoryHubConfig[] = [
       {
         title: 'State Income Tax & Local Payroll Deductions Across 30 States',
         paragraphs: [
-          'Beyond federal taxes, your net take-home pay depends heavily on the state where you work. Nine states—including Texas, Florida, Washington, Tennessee, and Nevada—levy 0% state income tax on wages (though Washington deducts WA PFML and WA Cares payroll premiums). Meanwhile, flat-tax states like Pennsylvania (3.07%), Indiana (2.95%), Arizona (2.50%), Michigan (4.25%), North Carolina (4.25%), Colorado (4.40%), Illinois (4.95%), and Georgia (5.19%) apply a single rate above their state exemption, while California and New York use graduated brackets.',
+          'Beyond federal taxes, your net take-home pay depends heavily on the state where you work. Nine states—including Texas, Florida, Washington, Tennessee, and Nevada—levy 0% state income tax on wages (though Washington deducts WA PFML and WA Cares payroll premiums). Meanwhile, flat-tax states like Pennsylvania (3.07%), Indiana (2.95%), Arizona (2.50%), Michigan (4.25%), North Carolina (3.99%), Colorado (4.40%), Illinois (4.95%), and Georgia (4.99%) apply a single rate above their state exemption, while California and New York use graduated brackets.',
         ],
       },
     ],

@@ -1,48 +1,91 @@
 import type { CalculatorSeoData } from './types';
 import { SRC } from './sources';
+import { BLS_WAGES_PER_HOUR, BLS_WC_PER_HOUR, WC_INDEX_YEAR, WC_MEDIAN_INDEX, WC_STATE_INDEX, computeWorkersComp } from '@/lib/payroll/workers-comp';
+
+// Premiums are computed by the function the calculator runs. Class rates in the
+// examples are made up and say so: real ones depend on the state and insurer.
+
+const usd = (n: number, d = 0) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: d, maximumFractionDigits: d });
+
+const simple = computeWorkersComp({ classes: [{ payroll: 500000, rate: 1.5 }], employees: 10 });
+const crew = computeWorkersComp({ classes: [{ payroll: 180000, rate: 0.2 }, { payroll: 620000, rate: 6.5 }], mod: 1.15, employees: 14 });
+const oneClass = computeWorkersComp({ classes: [{ payroll: 800000, rate: 6.5 }], mod: 1.15 });
+const ot = computeWorkersComp({ classes: [{ payroll: 400000, rate: 5 }], overtimePay: 60000 });
+const otAll = computeWorkersComp({ classes: [{ payroll: 400000, rate: 5 }] });
+const audit = [1000000, 1150000].map((payroll) => computeWorkersComp({ classes: [{ payroll, rate: 4 }], mod: 0.95 }).total);
+
+const PAYROLLS = [50000, 100000, 250000, 500000, 1000000];
+const RATES = [0.25, 0.5, 1, 1.5, 2.5, 5, 7.5, 10, 15];
+const MODS = [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5];
+const premium = (payroll: number, rate: number, mod = 1) => usd(computeWorkersComp({ classes: [{ payroll, rate }], mod }).total);
+
+const top = WC_STATE_INDEX[0];
+const bottom = WC_STATE_INDEX[WC_STATE_INDEX.length - 1];
+
 const seoData = {
-  breadcrumbs: [{ label: 'Calculators' }, { label: 'Workers Comp Calculator' }],
-  tableOfContents: [
-    { id: 'how-to-calculate', label: 'How to Calculate' },
-    { id: 'formula', label: 'Formula' },
-    { id: 'worked-examples', label: 'Worked Examples' },
-    { id: 'frequently-asked-questions', label: 'FAQs' },
-    { id: 'related-calculators', label: 'Related Calculators' },
-  ],
   howToSteps: [
-    'Enter your total payroll for the policy period (typically one year). Use gross payroll before deductions — workers comp is calculated on gross wages, including overtime and bonuses.',
-    'Enter the class code rate per $100 of payroll. This rate is set by your state rating bureau (NCCI in most states, or the state\'s own bureau in monopolistic states like OH, WA, WY, ND).',
-    'Optionally, enter your experience modification factor (MOD). A MOD of 1.00 is average; below 1.00 earns a credit; above 1.00 incurs a debit.',
-    'Click "Calculate" to see your estimated annual premium, monthly cost, and per-employee breakdown.',
-    'Review the worked examples below to see how premium varies by industry class code and how the experience MOD multiplies your base rate.',
+    'Enter the annual payroll of each job class on its own line. A company with an office and a field crew has at least two.',
+    'Enter the rate per $100 of payroll for each class. It is on your quote, or on the information page of your current policy.',
+    'Enter your experience mod. Use 1.00 if you do not have one.',
+    'Enter the overtime pay that is inside the payroll. Only the straight-time part is rated, so the extra half is taken out.',
+    'Add the insurer\'s credit or debit and any fees from the quote if you have them.',
+    'Read the premium per year, month, employee and hour. Choose a state to see how its rates compare with others.',
   ],
-  formula: 'Premium = (Payroll / 100) × Class Code Rate × Experience MOD\nMonthly Premium = Annual Premium / 12\nPer-Employee Cost = Annual Premium / Headcount',
-  formulaDescription: "Workers compensation premium is calculated by dividing your gross payroll by 100, multiplying by the class code rate (set by your state\'s rating bureau), and then multiplying by your experience modification factor (MOD). Class code rates vary by industry — an office worker might cost $0.15 per $100 of payroll, a construction worker $5-$25 per $100, and a roofing worker $15-$30+ per $100. Premiums are typically audited annually.",
+  formula:
+    'Manual Premium = Sum over Job Classes of (Payroll ÷ 100 × Rate)\n' +
+    'Modified Premium = Manual Premium × Experience Mod\n' +
+    'Annual Premium = Modified Premium ± Insurer Credit or Debit + Fees\n' +
+    'Rated Payroll = Gross Payroll − Extra Pay for Overtime',
+  formulaDescription:
+    'Workers\' compensation insurance is priced per $100 of payroll. Each kind of work has its own class code and rate, because the risk of injury differs. The experience mod then raises or lowers the result according to your own past claims. ' +
+    `For example, $500,000 of payroll at $1.50 per $100 is 5,000 × $1.50 = ${usd(simple.total)} a year, or ${usd(simple.perEmployee!)} for each of 10 employees.`,
   workedExamples: [
-    { title: 'Small Office Business (Clerical, $500K Payroll)', description: 'A 10-person accounting firm with $500,000 annual payroll. Office clerical class code 8810 at $0.15 per $100. Premium = ($500,000 / 100) × $0.15 × 1.00 MOD = $750/year. Monthly cost: $62.50. Per-employee cost: $75/year. This is the cheapest workers comp category — office work has very low injury rates.' },
-    { title: 'Restaurant (Hospitality, $400K Payroll)', description: 'A restaurant with $400,000 annual payroll. Restaurant class code 9079 at $1.85 per $100. Premium = ($400,000 / 100) × $1.85 × 1.00 = $7,400/year. Monthly cost: $617. Per-employee cost (15 staff): $493/year. Restaurant rates are mid-range — kitchen burns and slips account for most claims.' },
-    { title: 'Construction Contractor (High Risk, $1M Payroll)', description: 'A 20-person construction company with $1,000,000 annual payroll. Construction class code 5403 at $7.20 per $100. Premium = ($1,000,000 / 100) × $7.20 × 1.00 = $72,000/year. Monthly cost: $6,000. Per-employee cost: $3,600/year. Construction is among the most expensive class codes due to fall, equipment, and heavy-lift injury risk.' },
-    { title: 'Roofing Contractor (Highest Risk, $800K Payroll)', description: 'A 12-person roofing company with $800,000 annual payroll. Roofing class code 5551 at $18.50 per $100. Premium = ($800,000 / 100) × $18.50 × 1.00 = $148,000/year. Monthly cost: $12,333. Per-employee cost: $12,333/year. Roofing has the highest injury severity of any common class code — falls from heights routinely generate six-figure claims.' },
-    { title: 'Trucking Company with MOD Debit', description: 'A trucking company with $1,500,000 annual payroll. Trucking class code 7219 at $5.80 per $100. Due to multiple claims in the past 3 years, the MOD is 1.35 (35% debit). Premium = ($1,500,000 / 100) × $5.80 × 1.35 = $117,450/year. Without the debit (MOD=1.00): $87,000/year. The MOD debit added $30,450 — a 35% premium increase that compounds for 3 years until the claims age out.' },
-    { title: 'Tech Startup with MOD Credit', description: 'A 50-person software company with $7,500,000 annual payroll. Clerical class code 8810 at $0.15 per $100. With a clean safety record, the MOD is 0.85 (15% credit). Premium = ($7,500,000 / 100) × $0.15 × 0.85 = $9,562/year. Without the credit (MOD=1.00): $11,250/year. The MOD credit saved $1,688/year.' },
+    { title: 'One Job Class, No Experience Mod', description: `$500,000 of payroll, 10 employees and an example rate of $1.50. $500,000 ÷ 100 = 5,000, and 5,000 × $1.50 = ${usd(simple.total)} a year. That is ${usd(simple.perMonth)} a month, ${usd(simple.perEmployee!)} per employee and ${usd(simple.perHour!, 2)} per hour worked.` },
+    { title: 'Contractor with an Office and a Field Crew', description: `Example rates: $0.20 for $180,000 of office pay and $6.50 for $620,000 of crew pay. ${usd(crew.lines[0].premium)} + ${usd(crew.lines[1].premium)} = ${usd(crew.manualPremium)}. A mod of 1.15 adds ${usd(crew.modEffect)}, for a total of ${usd(crew.total)}. Rating the office staff in the crew class by mistake would cost ${usd(oneClass.total)}, or ${usd(oneClass.total - crew.total)} more.` },
+    { title: 'Payroll with Overtime', description: `$400,000 of payroll at an example rate of $5.00, including $60,000 of overtime paid at time and a half. One third of the overtime pay, ${usd(ot.excluded)}, is the extra half and is not rated. The premium is ${usd(ot.total)} instead of ${usd(otAll.total)}. Your records have to show overtime separately for this.` },
+    { title: 'Year-End Audit', description: `A policy was priced on $1,000,000 of payroll at an example rate of $4.00 and a mod of 0.95: ${usd(audit[0])}. The actual payroll was $1,150,000, which makes ${usd(audit[1])}. The insurer bills the difference of ${usd(audit[1] - audit[0])}. With a lower payroll than estimated, the insurer returns the difference.` },
+  ],
+  benchmarkTables: [
+    {
+      title: 'Workers Comp Premium by Rate and Payroll',
+      subtitle: 'Annual premium for an experience mod of 1.00 and no fees',
+      headers: ['Rate per $100', ...PAYROLLS.map((p) => `${usd(p)} payroll`)],
+      rows: RATES.map((r) => [usd(r, 2), ...PAYROLLS.map((p) => premium(p, r))]),
+      note: 'Find the rate on your quote. Multiply by your experience mod if you have one.',
+    },
+    {
+      title: 'What the Experience Mod Does to the Premium',
+      subtitle: 'The same policy at different mods',
+      headers: ['Experience mod', '$5,000 manual premium', '$25,000 manual premium', '$100,000 manual premium', 'Change'],
+      rows: MODS.map((m) => [m.toFixed(2), ...[5000, 25000, 100000].map((p) => usd(p * m)), m === 1 ? 'None' : `${m > 1 ? '+' : '−'}${Math.round(Math.abs(m - 1) * 100)}%`]),
+    },
+    {
+      title: `Workers Comp Rates by State (${WC_INDEX_YEAR} Index)`,
+      subtitle: 'Index rate per $100 of payroll for the same mix of 50 job classes in every state, highest first',
+      headers: ['Rank', 'State', 'Index rate per $100', 'Compared with the middle state', 'Per $100,000 of payroll'],
+      rows: WC_STATE_INDEX.map((s, i) => [String(i + 1), s.state, usd(s.index, 2), `${Math.round((s.index / WC_MEDIAN_INDEX) * 100)}%`, usd(s.index * 1000)]),
+      note: 'Source: Oregon Department of Consumer and Business Services, which publishes this study every two years. It compares states and is not the average rate paid in a state. Your own rate depends on your job classes and insurer. The percentages are worked out from the rounded rates.',
+    },
   ],
   faqs: [
-    { question: 'What is workers compensation insurance?', answer: 'Workers compensation insurance (often called "workers comp") is a state-mandated insurance program that provides wage replacement and medical benefits to employees who are injured on the job. In exchange for these guaranteed benefits, employees generally give up the right to sue their employer for negligence. Every state except Texas requires employers to carry workers comp coverage.' },
-    { question: 'How are workers comp class codes determined?', answer: 'Class codes are 3- or 4-digit numbers assigned by the National Council on Compensation Insurance (NCCI) or your state\'s rating bureau. Each code represents a specific type of work with a historically-determined injury frequency and severity. For example, code 8810 is clerical office work (low risk), code 5403 is construction (high risk), and code 5551 is roofing (very high risk). Misclassifying employees to a lower-risk code is fraud.' },
-    { question: 'What is the experience modification factor (MOD)?', answer: 'The experience MOD (also called "experience modifier" or "EMR") is a multiplier applied to your workers comp premium based on your claims history relative to other businesses in your industry. A MOD of 1.00 means your claims are average for your industry. Below 1.00 is a credit — you pay less than the manual rate. Above 1.00 is a debit — you pay more. The MOD is recalculated annually using 3 years of claims data (excluding the most recent year), so a single bad year affects your premium for 3 years.' },
-    { question: 'What states use NCCI vs their own rating bureau?', answer: 'NCCI writes class codes and experience MODs for 33 states. Four states are "monopolistic" — they operate their own state-run workers comp fund and do not allow private insurers: Ohio (OH), Washington (WA), Wyoming (WY), and North Dakota (ND). Other states with independent bureaus include California (WCIRB), Pennsylvania (PCRB), Michigan (MWC), Minnesota (MII), Indiana (ICB), New York (NYCIRB), New Jersey (NJCRIB), Wisconsin (WCRB), and Texas (TDI).' },
-    { question: 'Is workers comp required for independent contractors?', answer: 'Generally no — true independent contractors are not employees and are not required to be covered under your workers comp policy. However, misclassifying employees as contractors is a common compliance problem. Most states use the "ABC test" to determine worker classification. Misclassification penalties include back-premium, fines, and in some states, criminal liability.' },
-    { question: 'What happens during a workers comp audit?', answer: 'At the end of each policy year, the insurer conducts a payroll audit to verify your actual payroll matched the estimated payroll used to set the premium. The auditor reviews payroll records (W-2s, 1099s, general ledger) by class code. If actual payroll was higher than estimated, you owe a true-up payment. If lower, you receive a refund.' },
-    { question: 'How can I reduce my workers comp premium?', answer: 'Five tactics: (1) Implement a written safety program — insurers discount 5-15% for documented safety training. (2) File small claims out-of-pocket — claims under $1,000 typically cost more in long-term MOD impact than paying out-of-pocket. (3) Build a return-to-work program — light-duty jobs for injured workers reduce lost-time claim duration. (4) Shop the market every 2-3 years — workers comp rates vary widely between insurers. (5) Request a class code review if your operations have changed.' },
-    { question: 'What is the difference between workers comp and general liability insurance?', answer: 'Workers comp covers injuries to YOUR employees while they are working. General liability covers injuries to third parties (customers, visitors, vendors) on your premises or resulting from your operations. A customer slipping in your store is a general liability claim; an employee slipping in the back office is a workers comp claim. Both are typically required for a small business.' },
+    { question: 'How do you calculate workers comp premium?', answer: 'Divide the annual payroll of each job class by 100 and multiply by its rate. Add the classes together, multiply by your experience mod, then apply the insurer\'s credit or debit and fees. Example: $300,000 ÷ 100 × $2.00 = $6,000, and with a mod of 0.90 it is $5,400.' },
+    { question: 'How much does workers comp cost per employee?', answer: `Private employers paid an average of ${usd(BLS_WC_PER_HOUR, 2)} per hour worked in June 2026, according to the Bureau of Labor Statistics. That is about ${usd(BLS_WC_PER_HOUR * 2080)} a year for a full-time employee, or ${((BLS_WC_PER_HOUR / BLS_WAGES_PER_HOUR) * 100).toFixed(1)}% of wages. The average hides a wide range: office work costs a small fraction of it and roofing many times more.` },
+    { question: 'Which state has the highest workers comp rates?', answer: `${top.state}, with an index rate of ${usd(top.index, 2)} per $100 of payroll in the ${WC_INDEX_YEAR} Oregon study, followed by ${WC_STATE_INDEX[1].state} (${usd(WC_STATE_INDEX[1].index, 2)}) and ${WC_STATE_INDEX[2].state} (${usd(WC_STATE_INDEX[2].index, 2)}). ${bottom.state} is the lowest at ${usd(bottom.index, 2)}. The study compares the same job classes in every state.` },
+    { question: 'What is an experience mod?', answer: 'A number that compares your past claims with those expected of a business like yours. 1.00 is average, 0.85 lowers the premium by 15% and 1.20 raises it by 20%. It normally looks at three years of claims and leaves out the current policy year, so a bad year follows you for several renewals. Small businesses often do not have a mod, and then the factor is 1.00.' },
+    { question: 'What payroll counts for workers comp?', answer: 'Wages, salaries, commissions, bonuses, holiday, vacation and sick pay, and the straight-time part of overtime. The extra pay for overtime, tips and severance pay are generally left out. Some states differ, so check the rules your insurer sends with the audit.' },
+    { question: 'Where do I find my class code and rate?', answer: 'On the information page of your policy, which lists every class code with its payroll and rate. Without a policy, ask an agent for a quote that shows them. Codes usually have four digits, for example 8810 for clerical office employees. In states that do not use the national system, the state\'s own bureau sets them.' },
+    { question: 'Is workers comp required in every state?', answer: 'Nearly every state requires it, with different rules for very small employers and some kinds of work. Texas is the main exception: it does not require most private employers to have coverage, but an employer without it loses protection from most injury lawsuits. In North Dakota, Ohio, Washington and Wyoming, coverage comes from the state fund and not from private insurers.' },
+    { question: 'How can I lower my workers comp premium?', answer: 'Check that every employee is in the right class, since one misplaced job can change the premium more than any discount. Keep overtime separate in your records so the extra half is not rated. Prevent injuries and bring people back on light duty, because claims raise the mod for years. Compare quotes before renewal: rates and credits differ between insurers.' },
+    { question: 'What happens at the workers comp audit?', answer: 'The premium starts from an estimate of your payroll. After the policy year the insurer checks the actual payroll by class and charges or returns the difference. Have payroll records by employee and class, overtime totals and certificates of insurance for subcontractors ready.' },
   ],
   relatedTools: [
-    { slug: 'payroll-calculator', title: 'Payroll Calculator', description: 'Calculate gross payroll for premium basis', icon: 'CreditCard' },
-    { slug: 'employee-turnover-calculator', title: 'Employee Turnover Calculator', description: 'Cost of attrition vs safety investment', icon: 'Users' },
-    { slug: 'cost-per-hire-calculator', title: 'Cost per Hire Calculator', description: 'Measure recruiting ROI', icon: 'Briefcase' },
-    { slug: 'roi-calculator', title: 'ROI Calculator', description: 'Evaluate return on safety programs', icon: 'BarChart3' },
-    { slug: 'overtime-calculator', title: 'Overtime Calculator', description: 'Overtime adds to workers comp basis', icon: 'Timer' },
+    { slug: 'labor-cost-calculator', title: 'Labor Cost Calculator', description: 'Wages plus taxes, insurance and benefits per hour', icon: 'Wallet' },
+    { slug: 'payroll-calculator', title: 'Payroll Calculator', description: 'Gross to net pay and the employer\'s share of taxes', icon: 'CreditCard' },
+    { slug: 'employee-turnover-calculator', title: 'Employee Turnover Calculator', description: 'Turnover rate and what it costs', icon: 'Users' },
+    { slug: 'hazard-pay-calculator', title: 'Hazard Pay Calculator', description: 'Extra pay for dangerous work', icon: 'Shield' },
+    { slug: 'overtime-calculator', title: 'Overtime Calculator', description: 'Overtime pay after 40 hours', icon: 'Timer' },
   ],
-  sources: [SRC.ncci, SRC.dolOwcp],
+  sources: [SRC.oregonWcRanking, SRC.blsEcecJune2026, SRC.beaconPremiumAudit, SRC.tdiWorkersComp, SRC.ncci],
 } satisfies CalculatorSeoData;
+
 export default seoData;

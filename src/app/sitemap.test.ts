@@ -34,6 +34,12 @@ describe('sitemap.xml', () => {
     for (const tier of SALARY_TIERS) expect(urls.has(`${SITE_URL}/salary/${tier.slug}`), tier.slug).toBe(true);
   });
 
+  it('includes the take-home pay ranking but not its CSV file', async () => {
+    const urls = (await sitemap()).map((e) => e.url);
+    expect(urls).toContain(`${SITE_URL}/compare/take-home-pay-by-state`);
+    expect(urls.some((u) => u.endsWith('.csv'))).toBe(false);
+  });
+
   it('includes the editorial policy and no personal author pages (Phase 13.1)', async () => {
     const urls = new Set((await sitemap()).map((e) => e.url));
     expect(urls.has(`${SITE_URL}/editorial-policy`)).toBe(true);

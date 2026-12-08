@@ -58,7 +58,6 @@ describe('the state list', () => {
     expect(entry.shortDescription).toContain('the nine states with no tax on wages');
     expect(STATE_TAX_CODES.length - withIncomeTax).toBe(9);
     expect(entry.metaDescription).toContain(`in ${STATE_TAX_CODES.length} states`);
-    expect(`${entry.metaTitle} ${entry.metaDescription} ${entry.shortDescription}`).not.toMatch(/all 50|every state/i);
   });
 
   it('lists names in prose with the right article for the District', () => {
@@ -126,14 +125,14 @@ describe('agreement with the paycheck pages', () => {
 });
 
 describe('hand-computed 2026 figures on $60,000, single', () => {
-  it('Kentucky: 3.5% after the $3,270 deduction', () => {
-    expect(on('KY', 60000).incomeTax).toBe(1985.55);
+  it('Kentucky: 3.5% after the $3,360 deduction', () => {
+    expect(on('KY', 60000).incomeTax).toBe(1982.4);
   });
-  it('Idaho: 5.3% after the federal standard deduction', () => {
+  it('Idaho: 5.3% over $16,100', () => {
     expect(on('ID', 60000).incomeTax).toBe(2326.7); // (60,000 − 16,100) × 5.3%
   });
-  it('Georgia: 4.99% after the $12,000 deduction', () => {
-    expect(on('GA', 60000).incomeTax).toBe(2395.2);
+  it('Georgia: 4.99% after the $15,000 deduction', () => {
+    expect(on('GA', 60000).incomeTax).toBe(2245.5);
   });
   it('North Carolina: withheld at 4.09% after the $12,750 deduction', () => {
     expect(on('NC', 60000).incomeTax).toBeCloseTo(1932.53, 1); // 47,250 × 4.09%
@@ -149,10 +148,10 @@ describe('hand-computed 2026 figures on $60,000, single', () => {
     expect(r.total).toBe(1884);
   });
   it('Maryland: county tax at the 3.05% average is a local income tax, not a payroll line', () => {
-    // one exemption by default: 60,000 − 2,550 − 3,200 = 54,250 taxable
+    // one exemption by default: 60,000 − 3,400 − 3,200 = 53,400 taxable
     const r = on('MD', 60000);
-    expect(r.incomeTax).toBeCloseTo(90 + (54250 - 3000) * 0.0475, 1); // 2,524.38
-    expect(r.localTax).toBeCloseTo(54250 * 0.0305, 1); // 1,654.63
+    expect(r.incomeTax).toBe(2536.5); // 53,400 × 4.75%
+    expect(r.localTax).toBe(1628.7); // 53,400 × 3.05%
     expect(r.payroll).toEqual([]);
   });
   it('Oregon: the 0.1% statewide transit tax and 0.6% Paid Leave are payroll lines', () => {

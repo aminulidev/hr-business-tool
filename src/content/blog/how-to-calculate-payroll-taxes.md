@@ -1,6 +1,6 @@
 ---
 title: "The Ultimate Guide to Calculating Payroll Taxes in 2026"
-date: "2026-04-26"
+date: "2026-12-08"
 excerpt: "Understanding payroll tax calculations is critical for any business owner. Learn how to accurately calculate FICA, FUTA, and state withholdings for your employees in 2026."
 author: "QuickBizCalc Team"
 category: "Payroll"
@@ -71,9 +71,9 @@ SUTA rates vary dramatically by state and by employer. When you first register a
 |---|---|---|
 | California | 3.4% | $7,000 |
 | Texas | 2.7% | $9,000 |
-| New York | 3.4% | $12,800 |
+| New York | 4.1% | $17,600 |
 | Florida | 2.7% | $7,000 |
-| Illinois | 3.175% | $13,590 |
+| Illinois | 3.35% | $14,250 |
 
 Actively managing your SUTA rate by contesting improper unemployment claims can save thousands annually, especially for businesses with seasonal workforces.
 
@@ -108,7 +108,7 @@ Let's walk through a complete payroll tax calculation for a single employee.
 - Filing status: Single
 - Annual salary: $65,000
 - Pay frequency: Semi-monthly (24 pay periods per year)
-- State: Georgia (5.49% flat state income tax)
+- State: Georgia (4.99% flat state income tax for 2026)
 - W-4: Standard withholding, no additional adjustments
 
 **Gross pay per period:**
@@ -121,32 +121,34 @@ $65,000 ÷ 24 = **$2,708.33**
 
 **Step 2: Calculate federal income tax withholding**
 Using the IRS 2026 Percentage Method for semi-monthly Single filers with standard W-4:
-- Adjusted wage: ~$2,708.33
-- Based on 2026 tables, estimated federal withholding: **~$282** (varies based on exact bracket and W-4 elections)
+- For the year: $65,000 − $16,100 standard deduction = $48,900 taxable
+- 10% of the first $12,400 plus 12% of the other $36,500 = $5,620
+- Per paycheck: $5,620 ÷ 24 = **$234.17**
 
 **Step 3: Calculate state income tax withholding (Georgia)**
-- $2,708.33 × 5.49% = **$148.69**
+- For the year: ($65,000 − $15,000 Georgia standard deduction) × 4.99% = $2,495
+- Per paycheck: $2,495 ÷ 24 = **$103.96**
 
 **Summary — Employee's semi-monthly paycheck:**
 | Item | Amount |
 |---|---|
 | Gross Pay | $2,708.33 |
-| Federal Income Tax (est.) | −$282.00 |
+| Federal Income Tax | −$234.17 |
 | Social Security (6.2%) | −$167.92 |
 | Medicare (1.45%) | −$39.27 |
-| Georgia State Tax (5.49%) | −$148.69 |
-| **Net (Take-Home) Pay** | **~$2,070.45** |
+| Georgia State Tax (4.99%) | −$103.96 |
+| **Net (Take-Home) Pay** | **$2,163.01** |
 
 **Employer costs per pay period (additional, not deducted from employee):**
 | Item | Amount |
 |---|---|
 | Social Security (6.2%) | $167.92 |
 | Medicare (1.45%) | $39.27 |
-| FUTA (0.6%, first $7k only) | ~$7.50 (limited to first few periods) |
+| FUTA (0.6%, first $7,000 of the year only) | $16.25 |
 | SUTA (varies by state) | varies |
-| **Total Employer Payroll Tax** | **~$214.69+** |
+| **Total Employer Payroll Tax** | **$223.44 + SUTA** |
 
-The total cost to the employer for this employee is not $65,000/year — it's closer to **$70,000–$71,000+** when employer-side taxes are included.
+The total cost to the employer for this employee is not $65,000/year — it's about **$70,015 plus state unemployment tax** when employer-side taxes are included.
 
 > **Tool:** Our [payroll calculator](/calculators/payroll-calculator) handles all of this math automatically. Enter gross pay, filing status, pay frequency, and state, and get an instant breakdown of every withholding and employer contribution.
 

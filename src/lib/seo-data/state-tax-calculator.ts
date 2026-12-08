@@ -55,7 +55,7 @@ const ONE_RATE_STATES = INCOME_TAX_STATES.map((code) => {
   .map(({ code, rates }) => ({ code, rate: rates[0] }))
   .sort((a, b) => a.rate - b.rate);
 
-/** The 30 modeled income-tax states ranked by income tax on $100,000, single */
+/** The income-tax states ranked by income tax on $100,000, single */
 const RANKED = INCOME_TAX_STATES.map((code) => ({ code, tax: on(code, 100000).incomeTax })).sort((a, b) => b.tax - a.tax);
 const top = RANKED.slice(0, 5);
 const bottom = RANKED.slice(-5).reverse();
@@ -84,7 +84,7 @@ function single(state: StateTaxCode, wages: number, status: FilingStatus, who: s
 }
 
 // Each state's own withholding publication: the one linked on its paycheck page, or the one cited with its engine rule
-const stateSources: SeoSource[] = INCOME_TAX_STATES.map((code) =>
+export const stateSources: SeoSource[] = INCOME_TAX_STATES.map((code) =>
   hasPaycheckPage(code) ? STATE_PAYCHECK_PAGES[code].sources[0] : MORE_STATE_SOURCES[code as WithholdingOnlyState]!,
 );
 
@@ -100,7 +100,7 @@ const seoData = {
     'Read the state income tax for the year, the effective rate, and the rate on your next $1,000 of wages. The result updates as you type.',
     'Switch between annual, monthly and bi-weekly to see what the tax means per paycheck.',
     'Check the line-by-line cards for other state deductions, such as disability insurance or paid family leave, and the table that repeats the comparison at other incomes.',
-    'If your state is not listed, choose "Another state" and enter a flat rate from your state revenue department.',
+    'To try a flat rate of your own, or for the District of Columbia, choose "Another state" and enter the rate.',
   ],
   formula:
     `States with no income tax on wages (${NO_TAX_NAMES.join(', ')}):\nState Income Tax = $0\n\nStates with an income tax:\nState Income Tax = the state's ${TAX_YEAR} withholding formula applied to a full year of wages\n(wages − the state's standard deduction and allowances, then the state's rate or bracket schedule, less any credits the formula gives)\n\nAnother state:\nState Income Tax = Annual Wages × the flat rate you enter\n\nEffective Rate = State Income Tax ÷ Annual Wages\nRate on the next $1,000 = (Tax on Wages + $1,000 − Tax on Wages) ÷ $1,000`,
@@ -171,11 +171,11 @@ const seoData = {
     },
     {
       question: 'Which states withhold at a single flat rate?',
-      answer: `In ${ONE_RATE_STATES.length} of the modeled states, every dollar of wages between the state's deduction and $600,000 is withheld at one rate: ${list(ONE_RATE_STATES.map((s) => `${name(s.code)} (${pct(s.rate)})`))}. A flat rate does not mean the same share of pay at every income, because the rate applies only after a deduction or exemption. The other modeled states use brackets or a credit that shrinks as income rises.${ONE_RATE_STATES.some((s) => s.code === 'NC') ? " North Carolina's figure is its withholding rate, which the state sets slightly above the tax rate." : ''}`,
+      answer: `In ${ONE_RATE_STATES.length} of the modeled states, every dollar of wages between the state's deduction and $600,000 is withheld at one rate: ${list(ONE_RATE_STATES.map((s) => `${name(s.code)} (${pct(s.rate)})`))}. A flat rate does not mean the same share of pay at every income, because the rate applies only after a deduction or exemption. The other modeled states use brackets or a credit that shrinks as income rises.${ONE_RATE_STATES.some((s) => s.code === 'NC') ? " The figures for North Carolina and Louisiana are withholding rates, which those states set slightly above the tax rate." : ''}`,
     },
     {
       question: 'How does this calculator work out state income tax?',
-      answer: `It runs each state's ${TAX_YEAR} withholding formula, the method the state revenue department publishes for employers, over a full year of your wages, using the number of allowances a filer with no dependents normally claims on that state's form. For the 30 states that have a paycheck calculator on this site it is the same engine, so the two always agree. The result is the tax withheld from pay in a year, not the final tax on a return.`,
+      answer: `It runs each state's ${TAX_YEAR} withholding formula, the method the state revenue department publishes for employers, over a full year of your wages, using the number of allowances a filer with no dependents normally claims on that state's form. For the 30 states that have a paycheck calculator on this site it is the same engine, so the two always agree. The result is the tax withheld from pay in a year, not the final tax on a return. Arizona has no withholding formula, because employees choose a percentage there, so its figure is the tax on the wages.`,
     },
     {
       question: 'Does the calculator include city and county income taxes?',
@@ -186,9 +186,9 @@ const seoData = {
       answer: `Several states fund disability insurance, paid family leave, unemployment benefits or workers' compensation with a deduction from wages. On $100,000 of wages the calculator shows such a deduction in ${list(PAYROLL_STATES.filter(({ r }) => r.payrollTotal > 0).map(({ code }) => name(code)))}. The largest is in ${name(PAYROLL_STATES.reduce((a, b) => (b.r.payrollTotal > a.r.payrollTotal ? b : a)).code)}: ${usd(Math.max(...PAYROLL_STATES.map(({ r }) => r.payrollTotal)))} a year. These are listed line by line under the result and in the second table above.${UP_TO_STATES.length ? ` In ${list(UP_TO_STATES)} the law lets the employer take up to a set share from wages; the calculator shows that maximum, so your own deduction can be lower.` : ''}`,
     },
     {
-      question: UNMODELED_STATES.length ? 'My state is not in the list. What should I do?' : 'Does the calculator cover every state?',
+      question: 'Does the calculator cover every state?',
       answer: UNMODELED_STATES.length
-        ? `The calculator does not model ${listStateNames(UNMODELED_STATES)}. For ${UNMODELED_STATES.length === 1 ? 'it' : 'each of them'} we could not confirm a ${TAX_YEAR} withholding formula from the tax agency's own publication, and rather than show a figure we have not verified, the calculator offers "Another state": enter a flat rate from that agency and the calculator applies it to your wages. A state is added by name once its withholding formula has been checked.`
+        ? `${STATE_TAX_CODES.length === 50 ? 'All 50 states are in the list. ' : ''}The calculator does not model ${listStateNames(UNMODELED_STATES)}. For ${UNMODELED_STATES.length === 1 ? 'it' : 'each of them'} we could not confirm a ${TAX_YEAR} withholding formula from the tax agency's own publication, and rather than show a figure we have not verified, the calculator offers "Another state": enter a flat rate from that agency and the calculator applies it to your wages.`
         : `Yes: every state and the District of Columbia, each from its own ${TAX_YEAR} withholding publication. "Another state" remains for trying a flat rate of your own.`,
     },
     {

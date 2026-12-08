@@ -372,6 +372,12 @@ export default async function SalaryBreakdownPage({ params }: PageProps) {
               </p>
             </div>
             <Link
+              href="/compare/take-home-pay-by-state"
+              className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
+            >
+              All 50 States, Ranked <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <Link
               href="/category/payroll-taxes"
               className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
             >
