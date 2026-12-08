@@ -53,6 +53,7 @@ import ReverseSolverCard from './ReverseSolverCard';
 import PaycheckScenarioCompare from './PaycheckScenarioCompare';
 import { TaxYearNotice, TaxYearSwitch } from './TaxYearSwitch';
 import { parseScenarioParams, writeScenarioParams, type CompareScenario } from '@/lib/payroll/scenario-params';
+import { copyText } from '@/lib/copy-text';
 
 const FREQ_LABELS: Record<PayFrequency, string> = {
   weekly: 'Weekly (52 paychecks)',
@@ -179,11 +180,11 @@ function StatePaycheckForm({ state, defaults }: { state: StateCode; defaults: St
 
     const shareUrl = url.toString();
     window.history.replaceState({}, '', shareUrl);
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(shareUrl);
-    }
-    setLinkCopied(true);
-    setTimeout(() => setLinkCopied(false), 2500);
+    void copyText(shareUrl).then((ok) => {
+      if (!ok) return;
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2500);
+    });
   };
 
   const changeFilingStatus = (status: FilingStatus) => {

@@ -166,6 +166,15 @@ const compare = {
   retirement: calculatePaycheck({ ...compareBase, preTaxRetirementAnnual: 52000 * 0.06 }),
 };
 
+// "$18 an hour is how much a year after taxes" (Dec 2026 search data): the answer for the common rates
+const AFTER_TAX_RATES = [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 30, 32, 35, 40, 45, 50];
+const afterTax = (hourlyRate: number) => calculatePaycheck({ ...w4Base, state: 'none', hourlyRate });
+const usd0 = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const afterTaxAnswer = (hourlyRate: number) => {
+  const r = afterTax(hourlyRate);
+  return `$${hourlyRate} an hour is ${usd0(r.grossAnnual)} a year before taxes and about ${usd0(r.netAnnual)} after federal income tax, Social Security and Medicare: ${usd0(r.netAnnual / 12)} a month or ${usd(r.netPerPeriod)} every two weeks.`;
+};
+
 const seoData = {
   howToSteps: [
     'Enter your hourly rate, your regular hours per week (40 for full time), and any overtime hours. Overtime is paid at 1.5× your rate.',
@@ -197,11 +206,31 @@ const seoData = {
 
   workedExamples: scenarios.map(describe),
 
-  benchmarkTables: [employer.table],
+  benchmarkTables: [
+    {
+      title: `Hourly Pay After Taxes in ${TAX_YEAR}: Year, Month and Paycheck`,
+      subtitle: 'Single filer, 40 hours a week for 52 weeks, standard W-4, no state income tax and no other deductions',
+      headers: ['Hourly rate', 'Yearly pay before tax', 'After tax / year', 'After tax / month', 'After tax / two weeks', 'After tax / week', 'Kept per hour'],
+      rows: AFTER_TAX_RATES.map((rate) => {
+        const r = afterTax(rate);
+        return [`$${rate}/hr`, usd0(r.grossAnnual), usd0(r.netAnnual), usd0(r.netAnnual / 12), usd(r.netPerPeriod), usd(r.netAnnual / 52), usd(r.netAnnual / 2080)];
+      }),
+      note: 'This is the result in the nine states without a tax on wages, apart from state programs such as Washington paid leave. Elsewhere, choose the state in the calculator to take its tax off as well.',
+    },
+    employer.table,
+  ],
 
   deepDiveSections: [employer.deepDive],
 
   faqs: [
+    {
+      question: '$18 an hour is how much a year after taxes?',
+      answer: `${afterTaxAnswer(18)} That is for a single filer working 40 hours a week all year, before any state income tax.`,
+    },
+    {
+      question: 'How much is $20 or $30 an hour after taxes?',
+      answer: `${afterTaxAnswer(20)} ${afterTaxAnswer(30)} Both assume a single filer, 40 hours a week and no state income tax. The table above has the other rates.`,
+    },
     {
       question: `How much do I need to earn per hour to take home ${usd(REVERSE_TARGET)} every two weeks?`,
       answer:

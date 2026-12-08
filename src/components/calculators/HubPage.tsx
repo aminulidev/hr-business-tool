@@ -230,7 +230,7 @@ export default function HubPage({ calculators: activeCalculators }: { calculator
           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs font-semibold mb-4"
         >
           <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-          <span>2026 IRS &amp; FLSA Verified · {activeCalculators.length} Free Calculators</span>
+          <span>2026 IRS &amp; FLSA Figures · {activeCalculators.length} Free Calculators</span>
         </motion.div>
 
         <motion.h1
@@ -695,7 +695,7 @@ export default function HubPage({ calculators: activeCalculators }: { calculator
             <h3 className="text-xl sm:text-2xl font-bold text-foreground pt-4">Who uses QuickBizCalc?</h3>
             <p className="leading-relaxed">Our typical users are US-based hourly employees checking their next paycheck, small business owners running payroll for 1-10 employees, HR directors benchmarking turnover and cost-per-hire against industry averages, freelance consultants tracking billable hours and utilization rate, and sales reps modeling commission under tiered or quota-based plans. The most-visited calculators on the site are the <Link href="/calculators/hourly-paycheck-calculator" className="text-emerald-600 hover:underline">hourly paycheck calculator</Link>, the <Link href="/calculators/time-card-calculator-with-lunch" className="text-emerald-600 hover:underline">time card calculator with lunch</Link>, and the <Link href="/calculators/business-day-calculator" className="text-emerald-600 hover:underline">business day calculator</Link>.</p>
             <h3 className="text-xl sm:text-2xl font-bold text-foreground pt-4">Are these calculators accurate for the 2026 tax year?</h3>
-            <p className="leading-relaxed">Yes. Our tax calculators use the 2026 federal income tax brackets, the 2026 Social Security wage base ($184,500), and the 2026 FICA rates (6.2% + 1.45% = 7.65% employee portion). Every calculator page includes a Statutory Sources section citing the IRS publication, FLSA section, or SSA regulation that the formula is based on.</p>
+            <p className="leading-relaxed">Yes. Our tax calculators use the 2026 federal income tax brackets, the 2026 Social Security wage base ($184,500), and the 2026 FICA rates (6.2% + 1.45% = 7.65% employee portion). Every payroll and tax calculator lists its sources, such as the IRS publication, Department of Labor rule or Social Security notice its figures come from.</p>
             <h3 className="text-xl sm:text-2xl font-bold text-foreground pt-4">Can I embed these calculators on my own website?</h3>
             <p className="leading-relaxed">Yes — every calculator has an Embed button in the top-right of the page that generates a one-line iframe snippet you can paste into your own website or blog. Embedding is free for personal and commercial use, and the embedded calculator includes a small &quot;Powered by QuickBizCalc&quot; attribution link.</p>
             <h3 className="text-xl sm:text-2xl font-bold text-foreground pt-4">How is QuickBizCalc monetized?</h3>

@@ -12,6 +12,7 @@ import {
 } from '@/lib/payroll/withholding';
 import { STATE_CODES, STATE_META } from '@/lib/payroll/state-meta';
 import { ArrowRight, Calculator, Check, DollarSign, Link2, MapPin } from 'lucide-react';
+import { copyText } from '@/lib/copy-text';
 
 interface SalaryBreakdownInteractiveProps {
   initialHourlyRate: number;
@@ -104,11 +105,11 @@ function SalaryBreakdownForm({
 
     const shareUrl = url.toString();
     window.history.replaceState({}, '', shareUrl);
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(shareUrl);
-    }
-    setLinkCopied(true);
-    setTimeout(() => setLinkCopied(false), 2500);
+    void copyText(shareUrl).then((ok) => {
+      if (!ok) return;
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2500);
+    });
   };
 
   const statePage = STATE_META[state];

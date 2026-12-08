@@ -210,7 +210,7 @@ export default function EmployerCostPanel({ state, stateName, paycheck, payFrequ
         <Info className="h-4 w-4 shrink-0 mt-0.5" />
         <p>
           Employer figures use the {paycheck.taxYear} FICA match (Pub. 15), FUTA at {pct(cost.futaRateApplied)} on the first $7,000
-          {creditReduction ? ` (the U.S. DOL's potential ${pct(creditReduction)} credit reduction for ${where}; the final list is set after November 10, ${EMPLOYER_STATE_FIGURES_YEAR})` : ''},
+          {creditReduction ? ` (including the U.S. DOL's final ${EMPLOYER_STATE_FIGURES_YEAR} credit reduction of ${pct(creditReduction)} for ${where})` : ''},
           and {where === 'this state' ? 'the SUI rate you enter' : `${where}'s new-employer SUI rate and wage base`}
           {profile?.extras.length ? `, plus ${profile.extras.map((e) => e.label.replace(/ \(.*\)$/, '')).join(' and ')}` : ''}.
           Experience-rated employers should enter their own SUI rate. Not included: workers' compensation, health insurance, retirement match, and local employer taxes such as the Newark, Jersey City or Oregon transit payroll taxes.

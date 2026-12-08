@@ -17,6 +17,7 @@ import {
   type PayFrequency,
 } from '@/lib/payroll/withholding';
 import { STATE_CODES, STATE_PAYCHECK_PAGES } from '@/lib/payroll/state-pages';
+import { hasPaycheckPage, listStateNames, STATE_TAX_CODES, STATE_TAX_STATES } from '@/lib/payroll/state-tax';
 import { buildEmployerCostContent } from '@/lib/payroll/employer-cost-content';
 import { solveSalaryForNet, targetPerPeriod } from '@/lib/payroll/reverse-solver';
 import { BULK_COLUMNS, BULK_EXAMPLE_CSV, BULK_MAX_ROWS, parseBulkCsv, runBulkPayroll } from '@/lib/payroll/bulk-payroll';
@@ -132,6 +133,8 @@ const scenarios: Scenario[] = [
   },
 ];
 
+/** States with a withholding rule in the state tax calculator but no paycheck page */
+const moreStates = listStateNames(STATE_TAX_CODES.filter((c) => !hasPaycheckPage(c) && !STATE_TAX_STATES[c].noIncomeTax).map((c) => STATE_TAX_STATES[c].name));
 const exactStateNames = STATE_CODES.map((c) => STATE_PAYCHECK_PAGES[c].name).sort().join(', ');
 
 // Employer-side content (Phase 16.1): the calculator's default $65,000 salary
@@ -164,6 +167,22 @@ const bulk = runBulkPayroll(parseBulkCsv(BULK_EXAMPLE_CSV).rows, 'bi-weekly');
 const bulkNet = bulk.reduce((s, r) => s + r.paycheck.netPerPeriod, 0);
 const bulkCost = bulk.reduce((s, r) => s + r.employer.totalCostPerPeriod, 0);
 
+// Tax on a salary (Dec 2026). The salary tax, after-tax income and payroll
+// deduction calculators were merged into this page in October 2026; this table
+// and the FAQs below answer what people searched for on those three.
+const TAX_TABLE_SALARIES = [25000, 30000, 35000, 40000, 45000, 50000, 55000, 60000, 66000, 70000, 75000, 80000, 90000, 100000, 120000, 150000, 200000];
+const onSalary = (salary: number, filingStatus: FilingStatus = 'single') => {
+  const r = calculatePaycheck({ ...w4Base, state: 'none', hourlyRate: salary / 2080, filingStatus });
+  const line = (key: string) => r.deductions.find((d) => d.key === key)?.annual ?? 0;
+  const fica = r.deductions.filter((d) => /social-security|medicare/.test(d.key)).reduce((s, d) => s + d.annual, 0);
+  return { r, federal: line('federal'), fica };
+};
+const usd0 = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const taxAnswer = (salary: number) => {
+  const { r, federal, fica } = onSalary(salary);
+  return `On a ${usd0(salary)} salary a single filer with no other adjustments pays about ${usd0(federal)} of federal income tax and ${usd0(fica)} of Social Security and Medicare in ${TAX_YEAR}, ${usd0(federal + fica)} in all (${pct(r.effectiveRate)}). That leaves ${usd0(r.netAnnual)} a year, or ${usd(r.netAnnual / 12)} a month, before any state income tax.`;
+};
+
 const seoData = {
   howToSteps: [
     'Enter your gross annual salary, the amount in your offer letter before any taxes or deductions.',
@@ -188,6 +207,16 @@ const seoData = {
   workedExamples: scenarios.map(describe),
 
   benchmarkTables: [
+    {
+      title: `Tax on Your Salary in ${TAX_YEAR}: Federal Tax, FICA and After-Tax Pay`,
+      subtitle: 'Single filer, standard deduction, no state income tax and no pre-tax deductions, with the married take-home for comparison',
+      headers: ['Salary', 'Federal income tax', 'Social Security & Medicare', 'After-tax pay / year', 'After-tax / month', 'Every two weeks', 'Married / year'],
+      rows: TAX_TABLE_SALARIES.map((s) => {
+        const { r, federal, fica } = onSalary(s);
+        return [usd0(s), usd0(federal), usd0(fica), usd0(r.netAnnual), usd0(r.netAnnual / 12), usd(r.netPerPeriod), usd0(onSalary(s, 'married').r.netAnnual)];
+      }),
+      note: `Married is a joint return with one income. States with an income tax take more; pick yours in the calculator. The same table for any other salary comes from typing it in above.`,
+    },
     employer.table,
     {
       title: 'Bulk Payroll CSV Columns (Up to 25 Employees)',
@@ -201,6 +230,24 @@ const seoData = {
   deepDiveSections: [employer.deepDive],
 
   faqs: [
+    {
+      question: 'How much tax do I pay on a $66,000 salary?',
+      answer: taxAnswer(66000),
+    },
+    {
+      question: 'How much tax is taken out of a $40,000 salary?',
+      answer: taxAnswer(40000),
+    },
+    {
+      question: 'How do I calculate my after-tax income?',
+      answer:
+        'Start with gross pay. Subtract pre-tax deductions such as a 401(k) and health premiums, then federal income tax, Social Security (6.2%), Medicare (1.45%), state income tax if your state has one, and any after-tax deductions. What is left is after-tax income, also called net or take-home pay. Enter the salary and state above and each of those lines appears per paycheck and per year.',
+    },
+    {
+      question: 'What deductions are taken from a paycheck?',
+      answer:
+        'Three kinds. Required taxes: federal income tax, Social Security, Medicare, and state or local income tax and paid-leave premiums where they exist. Pre-tax deductions you choose: a traditional 401(k), and health, dental, HSA or FSA contributions through a Section 125 plan. After-tax deductions: Roth 401(k) contributions, union dues, some insurance, and court-ordered garnishments. The calculator has a field for each group.',
+    },
     {
       question: `What salary do I need to take home ${usd(REVERSE_MONTHLY)} a month?`,
       answer:
@@ -274,8 +321,8 @@ const seoData = {
     {
       question: 'My state is not listed. What rate should I use?',
       answer:
-        'Alaska, Florida, Nevada, New Hampshire, South Dakota, Tennessee, Texas, Washington, and Wyoming do not tax wages, so choose "No state income tax". Flat-tax states can enter their rate directly: Colorado 4.4%, Michigan 4.25%, Pennsylvania 3.07%, Indiana 2.95%, Utah 4.45%, North Carolina 3.99% (withheld at 4.09%). ' +
-        `For states with brackets, use last year's effective state rate (state tax divided by state wages). Exact ${TAX_YEAR} tables are built in for ${exactStateNames}.`,
+        `Exact ${TAX_YEAR} tables are built in for ${exactStateNames}. Alaska, New Hampshire, South Dakota and Wyoming do not tax wages, so choose "No state income tax" there. ` +
+        `For any other state, choose "Other state" and enter a rate. The state tax calculator on this site gives the amount withheld in ${moreStates}; divide it by your salary to get the rate. Otherwise use last year's effective state rate, which is state tax divided by state wages.`,
     },
     {
       question: 'Is this calculator for employers running payroll or for employees?',

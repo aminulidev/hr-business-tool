@@ -60,7 +60,7 @@ FUTA is an employer-only tax — it is never deducted from an employee's paychec
 
 However, employers who pay their state unemployment taxes (SUTA) on time and in full receive a **5.4% credit**, reducing the effective FUTA rate to just **0.6%**, or **$42 per employee per year** maximum.
 
-**Important:** If your state is a "credit reduction state" (a state that has borrowed from the federal unemployment fund and hasn't repaid), your FUTA credit may be reduced, increasing your effective rate. The IRS publishes the credit reduction states annually.
+**Important:** If your state is a "credit reduction state" (a state that has borrowed from the federal unemployment fund and hasn't repaid), your FUTA credit may be reduced, increasing your effective rate. For 2026 the only one is California, with a 1.5% reduction that brings the rate to 2.1%, or $147 per employee. The list is set each November; see [2027 payroll changes](/blog/2027-payroll-changes).
 
 ## 3. State Unemployment Tax (SUTA)
 

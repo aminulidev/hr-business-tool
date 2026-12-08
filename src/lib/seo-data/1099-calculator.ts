@@ -19,12 +19,17 @@ function contractorExample(who: string, input: Form1099Input, after = ''): strin
       : r.stateTax === 0
         ? `${stateTaxName(input.state)} has no income tax.`
         : `Estimated ${stateTaxName(input.state)} income tax = ${usd(r.stateTax)}.`;
-  return `${who} Net profit = ${usd0(r.netSE)}. The self-employment tax base is 92.35% of that: ${usd(r.secaTaxable)}. Self-employment tax = ${usd(r.secaTax)} (${usd(r.ssPortion)} Social Security${capped ? `, which stops at the ${usd0(SOCIAL_SECURITY_WAGE_BASE)} wage base,` : ''} plus ${usd(r.medicarePortion)} Medicare). Half of it, ${usd(r.secaDeduction)}, is deductible, and the 20% qualified business income deduction is ${usd(r.qbiDeduction)}. After the ${usd0(r.standardDeduction)} standard deduction, taxable income is ${usd(r.taxableIncome)} and federal income tax is ${usd(r.federalTax)}. ${stateText} Total tax = ${usd(r.totalTax)}, which is ${(r.effectiveRate * 100).toFixed(2)}% of net profit. Net take-home = ${usd(r.afterTax)}, with four estimated payments of ${usd(r.quarterly)}.${after}`;
+  return `${who} Net profit = ${usd0(r.netSE)}. The self-employment tax base is 92.35% of that: ${usd(r.secaTaxable)}. Self-employment tax = ${usd(r.secaTax)} (${usd(r.ssPortion)} Social Security${capped ? `, which stops at the ${usd0(SOCIAL_SECURITY_WAGE_BASE)} wage base,` : ''} plus ${usd(r.medicarePortion)} Medicare). Half of it, ${usd(r.secaDeduction)}, is deductible, and the qualified business income deduction is ${usd(r.qbiDeduction)}. After the ${usd0(r.standardDeduction)} standard deduction, taxable income is ${usd(r.taxableIncome)} and federal income tax is ${usd(r.federalTax)}. ${stateText} Total tax = ${usd(r.totalTax)}, which is ${(r.effectiveRate * 100).toFixed(2)}% of net profit. Net take-home = ${usd(r.afterTax)}, with four estimated payments of ${usd(r.quarterly)}.${after}`;
 }
 
 const parityW2 = computeW2({ grossAnnual: 100000, filingStatus: 'single', state: 'TX' });
 const parity1099 = compute1099({ grossIncome: 100000, filingStatus: 'single', state: 'TX' });
 const parityGap = parityW2.netAnnual - parity1099.afterTax;
+
+const RESERVE_TIERS = [20000, 30000, 40000, 50000, 60000, 75000, 100000, 125000, 150000, 180000];
+/** Tax saved by $1,000 of expenses for a single Texas contractor at a given income */
+const savedPer1000 = (grossIncome: number) =>
+  compute1099({ grossIncome, filingStatus: 'single', state: 'TX' }).totalTax - compute1099({ grossIncome, businessExpenses: 1000, filingStatus: 'single', state: 'TX' }).totalTax;
 
 const seoData = {
   breadcrumbs: [{ label: 'Calculators' }, { label: '1099 Calculator' }],
@@ -46,8 +51,8 @@ const seoData = {
     'Inspect the IRS Form 1040-ES quarterly estimated tax payment schedule to see exact payment amounts and calendar deadlines (April 15, June 15, September 15, January 15).',
     'Review the detailed reconciliation breakdown to observe how above-the-line half-SECA deduction and QBI reduce your taxable income.',
   ],
-  formula: 'Schedule C Net Profit:\nNet Self-Employment Income = 1099 Gross Revenue - Allowable Business Expenses\n\nSECA Self-Employment Tax (IRC § 1401):\nSECA Taxable Base = Net Profit × 92.35% (0.9235)\nSocial Security Portion (OASDI) = 12.4% × Min(SECA Taxable Base, $184,500 Statutory Cap)\nMedicare Portion (HI) = 2.9% × SECA Taxable Base (the 0.9% Additional Medicare Tax on high earnings is not included)\nTotal SECA Tax = Social Security Portion + Medicare Portion\n\nAbove-the-Line Tax Deduction:\nOne-Half SECA Deduction (IRC § 164(f)) = Total SECA Tax ÷ 2\n\nSection 199A Qualified Business Income (QBI) Deduction:\nQBI Deduction = Net Profit × 20% (taken in full; the limits that reduce it for high earners and service businesses are not modeled)\n\nFederal Income Tax Withholding:\nTaxable Federal Income = Max(0, Net Profit - Half-SECA Deduction - QBI Deduction - Standard Deduction)\nFederal Income Tax = ∑ (Taxable Federal Income in Bracket_i × Statutory Rate_i)\n\nQuarterly Form 1040-ES Estimated Payments:\nQuarterly Payment = (Total SECA Tax + Federal Income Tax + State Tax) ÷ 4',
-  formulaDescription: 'Independent contractors and freelancers receiving 1099-NEC compensation are considered self-employed sole proprietors under the Internal Revenue Code. Unlike W-2 employees whose employers absorb half of FICA taxes, 1099 contractors pay the entire 15.3% Self-Employment Contributions Act (SECA) tax (12.4% Social Security up to $184,500 + 2.9% Medicare uncapped). To offset this burden, the IRS grants two substantial statutory tax deductions: (1) An above-the-line deduction equal to 50% of your SECA tax liability under IRC § 164(f), and (2) The Section 199A Qualified Business Income (QBI) deduction, allowing eligible pass-through businesses to deduct 20% of net profits from federal income tax.',
+  formula: 'Schedule C Net Profit:\nNet Self-Employment Income = 1099 Gross Revenue - Allowable Business Expenses\n\nSECA Self-Employment Tax (IRC § 1401):\nSECA Taxable Base = Net Profit × 92.35% (0.9235)\nSocial Security Portion (OASDI) = 12.4% × Min(SECA Taxable Base, $184,500 Statutory Cap)\nMedicare Portion (HI) = 2.9% × SECA Taxable Base (the 0.9% Additional Medicare Tax on high earnings is not included)\nTotal SECA Tax = Social Security Portion + Medicare Portion\n\nAbove-the-Line Tax Deduction:\nOne-Half SECA Deduction (IRC § 164(f)) = Total SECA Tax ÷ 2\n\nSection 199A Qualified Business Income (QBI) Deduction:\nBusiness Income = Net Profit - Half-SECA Deduction\nQBI Deduction = 20% × the smaller of Business Income and (Business Income - Standard Deduction)\n(it shrinks above $201,750 of taxable income, or $403,500 on a joint return)\n\nFederal Income Tax Withholding:\nTaxable Federal Income = Max(0, Net Profit - Half-SECA Deduction - QBI Deduction - Standard Deduction)\nFederal Income Tax = ∑ (Taxable Federal Income in Bracket_i × Statutory Rate_i)\n\nQuarterly Form 1040-ES Estimated Payments:\nQuarterly Payment = (Total SECA Tax + Federal Income Tax + State Tax) ÷ 4',
+  formulaDescription: 'Independent contractors and freelancers receiving 1099-NEC compensation are considered self-employed sole proprietors under the Internal Revenue Code. Unlike W-2 employees whose employers absorb half of FICA taxes, 1099 contractors pay the entire 15.3% Self-Employment Contributions Act (SECA) tax (12.4% Social Security up to $184,500 + 2.9% Medicare uncapped). To offset this burden, the IRS grants two substantial statutory tax deductions: (1) An above-the-line deduction equal to 50% of your SECA tax liability under IRC § 164(f), and (2) The Section 199A Qualified Business Income (QBI) deduction, allowing eligible pass-through businesses to deduct up to 20% of business income from taxable income.',
   workedExamples: [
     {
       title: 'Freelance Software Developer Earning $110,000 with $15,000 Expenses',
@@ -68,7 +73,7 @@ const seoData = {
       description: contractorExample(
         'A single locum tenens physician in Florida earns $350,000 with $30,000 in expenses.',
         { grossIncome: 350000, businessExpenses: 30000, filingStatus: 'single', state: 'FL' },
-        ' At this income the result understates the tax: the calculator takes the 20% qualified business income deduction in full and leaves out the 0.9% Additional Medicare Tax, while a service business with high income can lose part or all of that deduction.',
+        ' At this income almost nothing is left of the 20% business income deduction: without employees it is gone above $276,750 of taxable income, apart from a $400 minimum, and a medical practice above that income does not get even that. The result leaves out the 0.9% Additional Medicare Tax.',
       ),
     },
     {
@@ -80,22 +85,20 @@ const seoData = {
     },
     {
       title: '1099 Contractor vs. W-2 Employee Compensation Parity ($100k Benchmark)',
-      description: `A $100,000 W-2 salary against a $100,000 1099 contract, both for a single filer in Texas with no pre-tax deductions and no business expenses. The employee pays ${usd(parityW2.totalFica)} in FICA and ${usd(parityW2.federalTax)} in federal income tax and keeps ${usd(parityW2.netAnnual)}. The contractor pays ${usd(parity1099.secaTax)} in self-employment tax and, after the half-SECA and 20% qualified business income deductions, ${usd(parity1099.federalTax)} in federal income tax, and keeps ${usd(parity1099.afterTax)}: ${usd(Math.abs(parityGap))} ${parityGap >= 0 ? 'less' : 'more'} than the employee. Tax is only part of the gap. The contractor also pays for health insurance, time off and retirement savings without an employer contribution, which this comparison does not price.`,
+      description: `A $100,000 W-2 salary against a $100,000 1099 contract, both for a single filer in Texas with no pre-tax deductions and no business expenses. The employee pays ${usd(parityW2.totalFica)} in FICA and ${usd(parityW2.federalTax)} in federal income tax and keeps ${usd(parityW2.netAnnual)}. The contractor pays ${usd(parity1099.secaTax)} in self-employment tax and, after the half-SECA and qualified business income deductions, ${usd(parity1099.federalTax)} in federal income tax, and keeps ${usd(parity1099.afterTax)}: ${usd(Math.abs(parityGap))} ${parityGap >= 0 ? 'less' : 'more'} than the employee. Tax is only part of the gap. The contractor also pays for health insurance, time off and retirement savings without an employer contribution, which this comparison does not price.`,
     },
   ],
   benchmarkTables: [
     {
-      title: '2026 1099 Contractor Tax & Take-Home Pay Benchmarks (Single Filer, 15% Expenses, 5% State Tax)',
-      description: 'Reference guide showing how much of every 1099 invoice to set aside in a dedicated tax savings account across common gross contractor income tiers.',
-      headers: ['Gross 1099 Income', 'Net Schedule C (85%)', 'SECA Tax (15.3%)', 'Fed + 5% State Tax', 'Recommended Tax Reserve %', 'Net Annual Take-Home'],
-      rows: [
-        ['$50,000', '$42,500', '$6,005', '$2,980', '21.1% of Net', '$33,515'],
-        ['$75,000', '$63,750', '$9,008', '$5,890', '23.4% of Net', '$48,852'],
-        ['$100,000', '$85,000', '$12,010', '$9,420', '25.2% of Net', '$63,570'],
-        ['$150,000', '$127,500', '$18,015', '$18,650', '28.8% of Net', '$90,835'],
-        ['$200,000', '$170,000', '$24,020', '$28,900', '31.1% of Net', '$117,080'],
-        ['$300,000', '$255,000', '$29,962', '$58,400', '34.7% of Net', '$166,638'],
-      ],
+      title: '2026 1099 Tax and Take-Home Pay by Income',
+      subtitle: 'Single filer, no business expenses: what to set aside for tax in a state without an income tax and at a 5% state rate',
+      headers: ['1099 profit', 'Self-employment tax', 'Federal income tax', 'Set aside, no state tax', 'Keep, no state tax', 'Set aside, 5% state', 'Each quarter, 5% state'],
+      rows: RESERVE_TIERS.map((grossIncome) => {
+        const none = compute1099({ grossIncome, filingStatus: 'single', state: 'TX' });
+        const five = compute1099({ grossIncome, filingStatus: 'single', state: 'other', customStateRatePct: 5 });
+        return [usd0(grossIncome), usd0(none.secaTax), usd0(none.federalTax), `${usd0(none.totalTax)} (${(none.effectiveRate * 100).toFixed(1)}%)`, usd0(none.afterTax), `${usd0(five.totalTax)} (${(five.effectiveRate * 100).toFixed(1)}%)`, usd0(five.quarterly)];
+      }),
+      note: 'Profit is 1099 income after business expenses. Includes the deduction for half of self-employment tax and the 20% business income deduction, which at these incomes is 20% of taxable income.',
     },
   ],
   deepDiveSections: [
@@ -103,12 +106,13 @@ const seoData = {
       id: 'deep-dive',
       title: 'High-Impact Schedule C & Above-the-Line Deductions for 1099 Contractors',
       paragraphs: [
-        'Every $1,000 in legitimate Schedule C business expenses reduces both your 15.3% SECA tax and your marginal federal/state income tax—yielding a combined tax savings of $320 to $450 per $1,000 deducted. Unlike W-2 employees (who cannot deduct unreimbursed work expenses), 1099 contractors can deduct any "ordinary and necessary" expense incurred to operate their business under IRC § 162.',
-        'Beyond standard Schedule C operational write-offs (software, laptops, travel, home office, and business mileage), high-earning 1099 contractors can shelter up to $70,000+ per year from federal and state income tax using a Solo 401(k) or SEP IRA, while deducting 100% of self-employed health, dental, and vision insurance premiums on Form 1040 Schedule 1.',
+        `Every $1,000 of Schedule C expenses lowers both self-employment tax and income tax. For a single contractor without state tax it saves about ${usd0(savedPer1000(50000))} at $50,000 of income and ${usd0(savedPer1000(120000))} at $120,000. ` +
+          'Unlike W-2 employees (who cannot deduct unreimbursed work expenses), 1099 contractors can deduct any "ordinary and necessary" expense incurred to operate their business under IRC § 162.',
+        'Beyond standard Schedule C operational write-offs (software, laptops, travel, home office, and business mileage), high-earning 1099 contractors can put up to $72,000 for 2026 ($75,000 for 2027) into a Solo 401(k) or SEP IRA, depending on profit, while deducting 100% of self-employed health, dental, and vision insurance premiums on Form 1040 Schedule 1.',
       ],
       highlights: [
         'Home Office Deduction (Form 8829): Deduct $5/sq ft up to 300 sq ft ($1,500 simplified) or the exact square-footage percentage of your rent, mortgage interest, utilities, and home insurance.',
-        'Solo 401(k) Contributions: Contribute up to $23,500 as an "employee" plus up to 20% of net self-employment earnings as the "employer" to slash taxable income.',
+        'Solo 401(k) Contributions: Contribute up to $24,500 for 2026 ($25,500 for 2027) as an "employee" plus up to 20% of net self-employment earnings as the "employer" to slash taxable income.',
         '100% Self-Employed Health Insurance Deduction: Deduct medical, dental, and long-term care premiums for yourself, your spouse, and dependents above-the-line without itemizing.',
       ],
     },
@@ -128,7 +132,7 @@ const seoData = {
     },
     {
       question: 'How does the 20% Section 199A Qualified Business Income (QBI) deduction work?',
-      answer: 'Enacted under the Tax Cuts and Jobs Act (TCJA), the Section 199A QBI deduction permits eligible sole proprietors, single-member LLCs, and S-corporation owners to deduct up to 20% of their qualified net business profit directly from their federal taxable income. For 2026, the full 20% deduction is available for all businesses with 2026 taxable income under $201,750 (Single) or $403,500 (Married Filing Jointly). Above these limits, the deduction phases out for Specified Service Trades or Businesses (SSTBs), including health, law, accounting, consulting, athletics, and financial services.',
+      answer: 'Enacted under the Tax Cuts and Jobs Act (TCJA), the Section 199A QBI deduction permits eligible sole proprietors, single-member LLCs, and S-corporation owners to deduct up to 20% of their business income on the federal return. Business income is profit after half of your self-employment tax, and the deduction cannot be more than 20% of your taxable income, so with no other income it comes out below 20% of profit. For 2026 it starts to shrink above $201,750 of taxable income ($403,500 on a joint return). A contractor without employees loses it by $276,750 ($553,500 joint), and service businesses such as health, law, accounting and consulting lose it faster inside that range. From 2026 there is also a $400 minimum for an active business with at least $1,000 of business income.',
     },
     {
       question: 'When are IRS Form 1040-ES quarterly estimated tax payments due?',
@@ -185,7 +189,7 @@ const seoData = {
       icon: 'Shield',
     },
   ],
-  sources: [SRC.irsSelfEmploymentTax, SRC.irsScheduleSE, SRC.irsForm1099Nec, SRC.irsRevProc2025_32],
+  sources: [SRC.irsNotice2026_66, SRC.irsSelfEmploymentTax, SRC.irsScheduleSE, SRC.irsForm1099Nec, SRC.irsRevProc2025_32],
 } satisfies CalculatorSeoData;
 
 export default seoData;

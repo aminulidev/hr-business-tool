@@ -43,6 +43,20 @@ export const metadata: Metadata = {
 
 const guides = [
   {
+    slug: '2027-payroll-changes',
+    title: '2027 Payroll Changes: Tax Brackets, Social Security, 401(k) and Minimum Wage',
+    excerpt:
+      'What changes on paychecks in January 2027, with the official figures, what is not published yet, and a checklist for the first payroll of the year.',
+    category: 'Payroll',
+    icon: FileText,
+    color: 'emerald',
+    relatedCalculators: [
+      { label: 'Payroll Calculator', href: '/calculators/payroll-calculator' },
+      { label: 'Hourly Paycheck Calculator', href: '/calculators/hourly-paycheck-calculator' },
+    ],
+    readTime: '7 min read',
+  },
+  {
     slug: 'time-card-calculator-guide',
     title: 'How to Use a Time Card Calculator: Complete Guide',
     excerpt:

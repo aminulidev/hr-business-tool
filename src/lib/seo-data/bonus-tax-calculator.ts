@@ -79,7 +79,7 @@ const seoData = {
         {
           question: 'Can I contribute my bonus to my 401(k)?',
           answer:
-            'Yes, and this is often a smart move. You can direct part or all of your bonus to your 401(k) to reduce current taxable income. Note that 401(k) contributions have an annual limit ($23,500 for 2025, $31,000 if 50+). Check if your plan allows bonus-only contributions.',
+            'Yes, and this is often a smart move. You can direct part or all of your bonus to your 401(k) to reduce current taxable income. Note that 401(k) contributions have an annual limit ($24,500 for 2026 and $25,500 for 2027, or $32,500 and $34,000 from age 50). Check if your plan allows bonus-only contributions.',
         },
         {
           question: 'How does a signing bonus differ from a regular bonus?',
